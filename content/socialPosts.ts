@@ -115,4 +115,39 @@ export const SOCIAL_DRAFTS: SocialDraft[] = [
     imageUrl: "https://www.yourcosite.com/social/015-prices.jpg",
     suggestedAt: "2026-12-06T17:30:00Z",
   },
+  {
+    inboxId: "016-campaigns",
+    caption:
+      "New in YourCoSite: Campaigns.\n\nPut an offer or a message on your site and decide when it starts and when it ends. Pick from eight ways to show it: a top bar, a rolling text band, a box at the bottom, a big hero area, cards, a badge, crossing bands, or a box that slides in.\n\nYou write the texts yourself. Some of them can show a countdown to the end date. For the box that slides in, you choose how often the same person sees it.\n\nYou find it under Campaigns in the editor menu. Shown here with a made up barbershop.\n\nTry it at yourcosite.com\n\n#website #smallbusiness #webdesign #nocode",
+    imageUrl: "https://www.yourcosite.com/social/016-campaigns.jpg",
+    suggestedAt: "2026-12-07T17:30:00Z",
+  },
+  {
+    inboxId: "017-find-us",
+    caption:
+      "Make it easy to reach you.\n\n1. Put your address, opening hours and phone number in one place, and link to it from the menu.\n2. Use the same details everywhere: on your site, on Google and on social media.\n3. Check the page on your phone. Can you find the number in a few seconds?\n\nA customer who wants to get in touch should never have to guess.\n\nYour site, built through a conversation: yourcosite.com\n\n#websitetips #smallbusiness #localbusiness #webdesign",
+    imageUrl: "https://www.yourcosite.com/social/017-find-us.jpg",
+    suggestedAt: "2026-12-08T17:30:00Z",
+  },
+  {
+    inboxId: "018-holidays",
+    caption:
+      "Before the holidays: update your site.\n\n1. Change your opening hours for the days you are closed or open late.\n2. Add a short notice near the top, so nobody misses it.\n3. Take it down again when the holidays are over.\n\nA few minutes now saves you a lot of questions later.\n\nYour site, built through a conversation: yourcosite.com\n\n#websitetips #smallbusiness #holidays #webdesign",
+    imageUrl: "https://www.yourcosite.com/social/018-holidays.jpg",
+    suggestedAt: "2026-12-09T17:30:00Z",
+  },
+  {
+    inboxId: "019-ideas",
+    caption:
+      "Not sure what to ask for?\n\nOpen Tips in the YourCoSite editor and you will see examples of what Millie can do, sorted by topic: text, colors and style, layout, buttons and menu. Click an example and it lands in the message box. Change the words so they fit your site, and send.\n\nShown with a made up barbershop.\n\nTry it at yourcosite.com\n\n#website #smallbusiness #AI #nocode",
+    imageUrl: "https://www.yourcosite.com/social/019-ideas.jpg",
+    suggestedAt: "2026-12-11T17:30:00Z",
+  },
+  {
+    inboxId: "020-people",
+    caption:
+      "Let your customers meet you.\n\n1. Add a photo of yourself or your team, taken where you work.\n2. Write two or three lines about who you are and why you do this.\n3. Use a first name or two. It makes it easier to get in touch.\n\nPeople like to know who they are dealing with, especially in a small business.\n\nYour site, built through a conversation: yourcosite.com\n\n#websitetips #smallbusiness #aboutus #webdesign",
+    imageUrl: "https://www.yourcosite.com/social/020-people.jpg",
+    suggestedAt: "2026-12-13T17:30:00Z",
+  },
 ];
