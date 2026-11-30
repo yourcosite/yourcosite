@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ImportSiteCard from "./ImportSiteCard";
 import { PLAN_LABELS, formatMoney, planPrice } from "@/lib/pricing";
 import { billingCurrencyFor, COUNTRY_NAMES, isCountry } from "@/lib/i18n/country";
 
@@ -608,6 +609,8 @@ export default function CustomerDetailClient({
             )}
             <Link href="/admin/meddelanden" className="text-[12.5px] font-semibold text-ink underline mt-3 inline-block">Öppna inkorgen</Link>
           </div>
+
+          {canEdit && <ImportSiteCard customerId={customer.id} />}
 
           {canEdit && (
             <div className="bg-surface border border-line rounded-2xl p-5.5">
