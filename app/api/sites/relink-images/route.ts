@@ -5,6 +5,7 @@ import { isValidSiteContent } from "@/lib/contentModel";
 import { assignUploadedImages } from "@/lib/assignUploadedImages";
 import { ensureImageSlots } from "@/lib/ensureImageSlots";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // Kopplar om kundens uppladdade foton till en REDAN byggd sajt, utan att
 // skriva om några texter (inget nytt AI-anrop — helt gratis och snabbt).
@@ -21,7 +22,7 @@ async function POST_handler() {
   const { data: site, error: siteError } = await supabase
     .from("sites")
     .select("id, content, hero_image_url")
-    .eq("owner_id", user.id)
+    .in("owner_id", await actingOwnerIds(supabase, user.id))
     .not("content", "is", null)
     .order("created_at", { ascending: false })
     .limit(1)

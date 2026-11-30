@@ -1,3 +1,4 @@
+import { actingOwnerIds } from "@/lib/accountAccess";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Delad av /webbplats (förhandsvisning med webbläsarram) och
@@ -20,7 +21,7 @@ export async function getCurrentPublishedSite(supabase: SupabaseClient, userId: 
       .from("sites")
       .select("*")
       .eq("id", siteId)
-      .eq("owner_id", userId)
+      .in("owner_id", await actingOwnerIds(supabase, userId))
       .not("content", "is", null)
       .maybeSingle();
     if (requested) return requested;
@@ -29,7 +30,7 @@ export async function getCurrentPublishedSite(supabase: SupabaseClient, userId: 
   const { data: site } = await supabase
     .from("sites")
     .select("*")
-    .eq("owner_id", userId)
+    .in("owner_id", await actingOwnerIds(supabase, userId))
     .not("content", "is", null)
     .order("created_at", { ascending: false })
     .limit(1)

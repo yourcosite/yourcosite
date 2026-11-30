@@ -8,6 +8,7 @@ import { getAnthropicClient, CLAUDE_MODEL } from "@/lib/anthropic";
 import { siteLocale } from "@/lib/i18n/site-server";
 import { LANGUAGE_ENGLISH } from "@/lib/i18n/config";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // "Be Millie skriva ett utkast" bland bokningsvillkoren (app/bokningar).
 // Skriver bara ett FÖRSLAG som kunden själv läser, ändrar och tar ansvar för
@@ -41,7 +42,7 @@ async function POST_handler(request: Request) {
   const current = typeof body.current === "string" ? body.current.trim().slice(0, 8000) : "";
   const siteId = typeof body.siteId === "string" ? body.siteId : "";
   if (!/^[0-9a-f-]{36}$/i.test(siteId)) return NextResponse.json({ error: t("Saknar sajt.") }, { status: 400 });
-  const { data: site } = await supabase.from("sites").select("id, name").eq("id", siteId).eq("owner_id", user.id).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id, name").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
   if (!site) return NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 404 });
   if (!instruction && !current) {
     return NextResponse.json({ error: t("Skriv kort vad villkoren ska innehålla, till exempel avbokning senast 24 timmar innan.") }, { status: 400 });

@@ -8,6 +8,7 @@ import { siteLocale } from "@/lib/i18n/site-server";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { CURRENCIES, isCurrency } from "@/lib/i18n/country";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // Ägarens hantering av bokningen (sidan /bokningar). Allt går via
 // inloggad användare och Row Level Security; sajten kontrolleras också
@@ -25,7 +26,7 @@ async function ownedSite(siteId: unknown) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: NextResponse.json({ error: t("Inte inloggad.") }, { status: 401 }) } as const;
   if (!isUuid(siteId)) return { error: NextResponse.json({ error: t("Saknar sajt.") }, { status: 400 }) } as const;
-  const { data: site } = await supabase.from("sites").select("id, name").eq("id", siteId).eq("owner_id", user.id).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id, name").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
   if (!site) return { error: NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 404 }) } as const;
   return { supabase, user, site } as const;
 }

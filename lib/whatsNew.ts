@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-11-30-anvandare",
+    date: "2026-11-30",
+    icon: "👥",
+    title: msg("Fler användare på kontot"),
+    text: msg("Under Inställningar, Användare, kan du nu bjuda in kollegor via e-post. Redaktör kan redigera sajten, svara på bokningar och se statistik. Admin kan dessutom bjuda in andra, publicera, hantera domän och ta bort sajten. Fakturering och att ta bort kontot är fortfarande bara ägarens."),
+  },
+  {
     id: "2026-11-28-kampanjer",
     date: "2026-11-28",
     icon: "📣",

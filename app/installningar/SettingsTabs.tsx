@@ -9,11 +9,14 @@ import LanguageTab from "./LanguageTab";
 import PasswordTab from "./PasswordTab";
 import TwoFactorTab from "./TwoFactorTab";
 import DeleteAccountTab from "./DeleteAccountTab";
+import MembersTab, { type Membership } from "./MembersTab";
+import NewPin, { useNewPin } from "@/components/NewPin";
 
-type Tab = "konto" | "sprak" | "losenord" | "tvafaktor" | "notiser" | "radera";
+type Tab = "konto" | "anvandare" | "sprak" | "losenord" | "tvafaktor" | "notiser" | "radera";
 
 const TABS: { id: Tab; label: string; danger?: boolean }[] = [
   { id: "konto", label: msg("Konto") },
+  { id: "anvandare", label: msg("Användare") },
   { id: "sprak", label: msg("Språk") },
   { id: "losenord", label: msg("Lösenord") },
   { id: "tvafaktor", label: msg("Tvåstegsverifiering") },
@@ -42,6 +45,8 @@ export default function SettingsTabs({
   notifyBilling,
   notifyTips,
   siteCount,
+  memberships,
+  accountCreatedAt,
 }: {
   fullName: string;
   email: string;
@@ -59,9 +64,12 @@ export default function SettingsTabs({
   notifyBilling: boolean;
   notifyTips: boolean;
   siteCount: number;
+  memberships: Membership[];
+  accountCreatedAt: string | null;
 }) {
   const t = useT();
   const [active, setActive] = useState<Tab>("konto");
+  const usersPin = useNewPin("users-2026-11", accountCreatedAt);
 
   return (
     <>
@@ -70,8 +78,8 @@ export default function SettingsTabs({
           <button
             key={tab.id}
             type="button"
-            onClick={() => setActive(tab.id)}
-            className={`text-left px-3 py-2 rounded-lg text-[13.5px] font-semibold whitespace-nowrap ${tab.danger ? "md:mt-3.5" : ""} ${
+            onClick={() => { setActive(tab.id); if (tab.id === "anvandare") usersPin.dismiss(); }}
+            className={`relative text-left px-3 py-2 rounded-lg text-[13.5px] font-semibold whitespace-nowrap ${tab.danger ? "md:mt-3.5" : ""} ${
               active === tab.id
                 ? tab.danger
                   ? "bg-warm/10 text-warm"
@@ -82,6 +90,7 @@ export default function SettingsTabs({
             }`}
           >
             {t(tab.label)}
+            {tab.id === "anvandare" && <NewPin id="users-2026-11" show={usersPin.show} onDismiss={usersPin.dismiss} />}
           </button>
         ))}
       </div>
@@ -101,6 +110,7 @@ export default function SettingsTabs({
           billingEmail={billingEmail}
         />
       )}
+      {active === "anvandare" && <MembersTab memberships={memberships} />}
       {active === "sprak" && <LanguageTab />}
       {active === "losenord" && <PasswordTab />}
       {active === "tvafaktor" && <TwoFactorTab />}

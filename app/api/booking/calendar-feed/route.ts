@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // Ger kunden sajtens kalenderlänk (skapas första gången) och kan byta ut den.
 // Kräver att supabase/kalenderflode.sql är körd.
@@ -25,7 +26,7 @@ async function handle(request: Request, regenerate: boolean) {
   }
   if (!/^[0-9a-f-]{36}$/i.test(siteId)) return NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 400 });
 
-  const { data: site } = await supabase.from("sites").select("id").eq("id", siteId).eq("owner_id", user.id).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
   if (!site) return NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 404 });
 
   const admin = createAdminClient();

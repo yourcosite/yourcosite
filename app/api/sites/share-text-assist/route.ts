@@ -9,6 +9,7 @@ import { siteLocale } from "@/lib/i18n/site-server";
 import { LANGUAGE_ENGLISH } from "@/lib/i18n/config";
 import { isValidSiteContent } from "@/lib/contentModel";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // "Förslag från Millie" för rubrik och text vid delning (Inställningar).
 // Skriver bara ett förslag som kunden själv läser, ändrar och sparar. Sparar
@@ -43,7 +44,7 @@ async function POST_handler(request: Request) {
   const body = await request.json().catch(() => ({}));
   const siteId = typeof body.siteId === "string" ? body.siteId : "";
   if (!/^[0-9a-f-]{36}$/i.test(siteId)) return NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 400 });
-  const { data: site } = await supabase.from("sites").select("id, name, content").eq("id", siteId).eq("owner_id", user.id).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id, name, content").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
   if (!site || !isValidSiteContent((site as any).content)) return NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 404 });
 
   const content = (site as any).content;

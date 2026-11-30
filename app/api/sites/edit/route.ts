@@ -24,6 +24,7 @@ import { SOCIAL_PLATFORMS } from "@/lib/socialPlatforms";
 import { applyMenuOps, cleanCategories, type MenuOp } from "@/lib/menuOps";
 import { applyFixtureOps, type FixtureOp } from "@/lib/fixtureOps";
 import { extractFixtures } from "@/lib/fixtureExtract";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // Chattredigeraren (/redigera) — till skillnad från /api/sites/generate
 // (som skriver EN HELT NY sajt från onboardingens brief) tar den här
@@ -893,11 +894,13 @@ async function POST_handler(request: Request) {
 
   // Månadens ändringar per sajt: 30 ingår, fler köps som tillägg (se lib/changeLimit.ts).
   let siteCreatedAt: string | null = null;
+  let usageOwnerId: string = user.id; // ändringar räknas på kontots ägare, inte på den som redigerar
   if (siteId) {
-    const { data: siteRow } = await supabase.from("sites").select("created_at").eq("id", siteId).eq("owner_id", user.id).maybeSingle();
+    const { data: siteRow } = await supabase.from("sites").select("created_at, owner_id").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
     siteCreatedAt = siteRow?.created_at ?? null;
+    if (siteRow?.owner_id) usageOwnerId = siteRow.owner_id;
   }
-  const usageBefore = await getChangeUsage(supabase, user.id, siteCreatedAt ?? user.created_at, siteCreatedAt ? siteId : null);
+  const usageBefore = await getChangeUsage(supabase, usageOwnerId, siteCreatedAt ?? user.created_at, siteCreatedAt ? siteId : null);
   if (usageBefore.enabled && usageBefore.used >= usageBefore.limit) {
     return NextResponse.json(
       {
@@ -1297,7 +1300,7 @@ async function POST_handler(request: Request) {
   if (saveError) return NextResponse.json({ error: saveError.message }, { status: 500 });
 
   // En ändring räknas först när den faktiskt sparats.
-  await recordChange(supabase, user.id, site.id);
+  await recordChange(supabase, (site as any).owner_id ?? user.id, site.id);
   const usageAfter = usageBefore.enabled ? { used: usageBefore.used + 1, limit: usageBefore.limit } : null;
 
   // Sajtens språk (cookiebanner, bokning, kundmejl) följer med när kunden
