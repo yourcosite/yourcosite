@@ -22,12 +22,34 @@ async function listFolder(admin: ReturnType<typeof createAdminClient>, folder: s
   return names;
 }
 
+async function copyImages(admin: ReturnType<typeof createAdminClient>, fromId: string, toId: string) {
+  let copied = 0;
+  let skipped = 0;
+  let failed = 0;
+  try {
+    const have = new Set(await listFolder(admin, toId));
+    for (const name of await listFolder(admin, fromId)) {
+      if (have.has(name)) {
+        skipped++;
+        continue;
+      }
+      const { error } = await admin.storage.from("uploads").copy(`${fromId}/${name}`, `${toId}/${name}`);
+      if (error) failed++;
+      else copied++;
+    }
+  } catch (e: any) {
+    failed++;
+    console.warn("[import-site] bildkopiering:", e?.message || e);
+  }
+  return { copied, skipped, failed };
+}
+
 async function POST_handler(request: Request, { params }: { params: { id: string } }) {
   const check = await requireRole(["admin", "superadmin"]);
   if (check.error) return check.error;
 
   const body = await request.json().catch(() => ({}));
-  const action = body?.action === "move" ? "move" : "list";
+  const action = body?.action === "move" ? "move" : body?.action === "images" ? "images" : "list";
   const fromEmail = typeof body?.fromEmail === "string" ? body.fromEmail.trim().toLowerCase() : "";
   if (!fromEmail) return NextResponse.json({ error: "Ange e-postadressen till kontot sajten ligger på." }, { status: 400 });
 
@@ -37,6 +59,19 @@ async function POST_handler(request: Request, { params }: { params: { id: string
   const { data: source } = await admin.from("profiles").select("id, email").ilike("email", fromEmail).maybeSingle();
   if (!source) return NextResponse.json({ error: "Hittar inget konto med den e-postadressen." }, { status: 404 });
   if (source.id === target.id) return NextResponse.json({ error: "Det är samma konto." }, { status: 400 });
+
+  if (action === "images") {
+    const r = await copyImages(admin, source.id, target.id);
+    await logActivity(admin, {
+      actorId: check.user.id,
+      actorName: check.actorName,
+      action: `kopierade bilder från ${source.email}`,
+      targetType: "customer",
+      targetId: target.id,
+      targetLabel: target.full_name || target.email || target.id,
+    });
+    return NextResponse.json({ ok: true, ...r });
+  }
 
   if (action === "list") {
     const { data: sites } = await admin
@@ -66,25 +101,7 @@ async function POST_handler(request: Request, { params }: { params: { id: string
     if (r.error) console.warn(`[import-site] ${table}:`, r.error.message);
   }
 
-  // 2. Kopiera uppladdade bilder (originalen ligger kvar)
-  let copied = 0;
-  let skipped = 0;
-  let failed = 0;
-  try {
-    const have = new Set(await listFolder(admin, target.id));
-    for (const name of await listFolder(admin, source.id)) {
-      if (have.has(name)) {
-        skipped++;
-        continue;
-      }
-      const { error } = await admin.storage.from("uploads").copy(`${source.id}/${name}`, `${target.id}/${name}`);
-      if (error) failed++;
-      else copied++;
-    }
-  } catch (e: any) {
-    failed++;
-    console.warn("[import-site] bildkopiering:", e?.message || e);
-  }
+  const { copied, skipped, failed } = await copyImages(admin, source.id, target.id);
 
   await logActivity(admin, {
     actorId: check.user.id,

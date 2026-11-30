@@ -32,6 +32,19 @@ export default function ImportSiteCard({ customerId }: { customerId: string }) {
     if (data.sites.length === 0) setMsg("Kontot har inga sajter.");
   };
 
+  const copyOnly = async () => {
+    if (!confirm(`Kopiera alla uppladdade bilder från ${email} till den här kunden? Inget flyttas eller tas bort.`)) return;
+    setBusy("images"); setErr(null); setMsg(null);
+    const { ok, data } = await call({ action: "images" });
+    setBusy(null);
+    if (!ok) return setErr(data.error ?? "Något gick fel.");
+    setMsg(
+      `Bilder kopierade: ${data.copied}` +
+        (data.skipped ? `, fanns redan: ${data.skipped}` : "") +
+        (data.failed ? `, misslyckades: ${data.failed}` : "") + "."
+    );
+  };
+
   const move = async (s: SiteRow) => {
     if (!confirm(`Flytta sajten "${s.name}" från ${email} till den här kunden? Bilder kopieras, originalen ligger kvar.`)) return;
     setBusy(s.id); setErr(null); setMsg(null);
@@ -67,6 +80,13 @@ export default function ImportSiteCard({ customerId }: { customerId: string }) {
           className="bg-surface border border-line text-ink font-semibold text-[13px] px-4 py-2.5 rounded-lg disabled:opacity-60"
         >
           {busy === "list" ? "Söker…" : "Hitta sajter"}
+        </button>
+        <button
+          onClick={copyOnly}
+          disabled={!email.trim() || busy !== null}
+          className="bg-surface border border-line text-ink font-semibold text-[13px] px-4 py-2.5 rounded-lg disabled:opacity-60"
+        >
+          {busy === "images" ? "Kopierar…" : "Kopiera bara bilder"}
         </button>
       </div>
       {sites && sites.length > 0 && (
