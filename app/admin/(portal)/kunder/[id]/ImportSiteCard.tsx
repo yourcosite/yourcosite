@@ -32,8 +32,22 @@ export default function ImportSiteCard({ customerId }: { customerId: string }) {
     if (data.sites.length === 0) setMsg("Kontot har inga sajter.");
   };
 
+  const cleanup = async () => {
+    setBusy("cleanup"); setErr(null); setMsg(null);
+    const dry = await call({ action: "cleanup" });
+    if (!dry.ok) { setBusy(null); return setErr(dry.data.error ?? "Något gick fel."); }
+    const n = dry.data.toDelete as number;
+    if (n === 0) { setBusy(null); return setMsg("Inget att rensa."); }
+    const okGo = confirm(`${n} bilder som sajten inte använder tas bort ur kundens bildbibliotek (${dry.data.keep} behålls). Originalen på ${email} rörs inte. Ta bort?`);
+    if (!okGo) { setBusy(null); return; }
+    const res = await call({ action: "cleanup", confirm: true });
+    setBusy(null);
+    if (!res.ok) return setErr(res.data.error ?? "Något gick fel.");
+    setMsg(`Rensat: ${res.data.deleted} bilder borttagna` + (res.data.failed ? `, misslyckades: ${res.data.failed}` : "") + ".");
+  };
+
   const copyOnly = async () => {
-    if (!confirm(`Kopiera alla uppladdade bilder från ${email} till den här kunden? Inget flyttas eller tas bort.`)) return;
+    if (!confirm(`Kopiera de bilder som kundens sajt använder från ${email} till kundens bildbibliotek? Inget flyttas eller tas bort.`)) return;
     setBusy("images"); setErr(null); setMsg(null);
     const { ok, data } = await call({ action: "images" });
     setBusy(null);
@@ -64,7 +78,7 @@ export default function ImportSiteCard({ customerId }: { customerId: string }) {
     <div className="bg-surface border border-line rounded-2xl p-5.5">
       <div className="font-semibold text-[15.5px] mb-1.5">Flytta in sajt från annat konto</div>
       <p className="text-[13px] text-ink-dim mb-3">
-        Till exempel en sajt du byggt på ditt testkonto. Sajten och dess bokningar byter ägare och bilderna kopieras till kundens bildbibliotek.
+        Till exempel en sajt du byggt på ditt testkonto. Sajten och dess bokningar byter ägare och de bilder sajten använder kopieras till kundens bildbibliotek.
       </p>
       <div className="flex gap-2 flex-wrap">
         <input
@@ -87,6 +101,13 @@ export default function ImportSiteCard({ customerId }: { customerId: string }) {
           className="bg-surface border border-line text-ink font-semibold text-[13px] px-4 py-2.5 rounded-lg disabled:opacity-60"
         >
           {busy === "images" ? "Kopierar…" : "Kopiera bara bilder"}
+        </button>
+        <button
+          onClick={cleanup}
+          disabled={!email.trim() || busy !== null}
+          className="bg-surface border border-line text-warm font-semibold text-[13px] px-4 py-2.5 rounded-lg disabled:opacity-60"
+        >
+          {busy === "cleanup" ? "Rensar…" : "Rensa oanvända kopior"}
         </button>
       </div>
       {sites && sites.length > 0 && (

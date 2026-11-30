@@ -22,13 +22,36 @@ async function listFolder(admin: ReturnType<typeof createAdminClient>, folder: s
   return names;
 }
 
-async function copyImages(admin: ReturnType<typeof createAdminClient>, fromId: string, toId: string) {
+// Vilka av filerna i en lista som sajterna faktiskt använder (namnet finns i
+// sajtens innehåll, logga/huvudbild eller uppladdade filer).
+async function referencedNames(admin: ReturnType<typeof createAdminClient>, ownerId: string, names: string[]): Promise<Set<string>> {
+  const { data: sites } = await admin
+    .from("sites")
+    .select("id, content, logo_url, hero_image_url, inspiration_image_urls")
+    .eq("owner_id", ownerId);
+  const ids = (sites ?? []).map((x: any) => x.id);
+  let blob = JSON.stringify(sites ?? []);
+  if (ids.length) {
+    const { data: assets } = await admin.from("site_assets").select("file_url, file_name").in("site_id", ids);
+    blob += JSON.stringify(assets ?? []);
+  }
+  const used = new Set<string>();
+  for (const n of names) if (blob.includes(n) || blob.includes(encodeURIComponent(n))) used.add(n);
+  return used;
+}
+
+async function copyImages(admin: ReturnType<typeof createAdminClient>, fromId: string, toId: string, onlyUsed = false) {
   let copied = 0;
   let skipped = 0;
   let failed = 0;
   try {
     const have = new Set(await listFolder(admin, toId));
-    for (const name of await listFolder(admin, fromId)) {
+    let names = await listFolder(admin, fromId);
+    if (onlyUsed) {
+      const used = await referencedNames(admin, toId, names);
+      names = names.filter((n) => used.has(n));
+    }
+    for (const name of names) {
       if (have.has(name)) {
         skipped++;
         continue;
@@ -49,7 +72,7 @@ async function POST_handler(request: Request, { params }: { params: { id: string
   if (check.error) return check.error;
 
   const body = await request.json().catch(() => ({}));
-  const action = body?.action === "move" ? "move" : body?.action === "images" ? "images" : "list";
+  const action = body?.action === "move" ? "move" : body?.action === "images" ? "images" : body?.action === "cleanup" ? "cleanup" : "list";
   const fromEmail = typeof body?.fromEmail === "string" ? body.fromEmail.trim().toLowerCase() : "";
   if (!fromEmail) return NextResponse.json({ error: "Ange e-postadressen till kontot sajten ligger på." }, { status: 400 });
 
@@ -60,8 +83,35 @@ async function POST_handler(request: Request, { params }: { params: { id: string
   if (!source) return NextResponse.json({ error: "Hittar inget konto med den e-postadressen." }, { status: 404 });
   if (source.id === target.id) return NextResponse.json({ error: "Det är samma konto." }, { status: 400 });
 
+  if (action === "cleanup") {
+    // Kopior i kundens mapp som också finns i källkontots mapp men som kundens
+    // sajter inte använder. Filer kunden laddat upp själv (finns inte i
+    // källmappen) rörs inte.
+    const theirs = await listFolder(admin, target.id);
+    const src = new Set(await listFolder(admin, source.id));
+    const copies = theirs.filter((n) => src.has(n));
+    const used = await referencedNames(admin, target.id, copies);
+    const unused = copies.filter((n) => !used.has(n));
+    if (body?.confirm !== true) return NextResponse.json({ ok: true, dryRun: true, toDelete: unused.length, keep: copies.length - unused.length });
+    let deleted = 0;
+    for (let i = 0; i < unused.length; i += 50) {
+      const chunk = unused.slice(i, i + 50).map((n) => `${target.id}/${n}`);
+      const { error } = await admin.storage.from("uploads").remove(chunk);
+      if (!error) deleted += chunk.length;
+    }
+    await logActivity(admin, {
+      actorId: check.user.id,
+      actorName: check.actorName,
+      action: `rensade ${deleted} kopierade bilder (från ${source.email})`,
+      targetType: "customer",
+      targetId: target.id,
+      targetLabel: target.full_name || target.email || target.id,
+    });
+    return NextResponse.json({ ok: true, deleted, failed: unused.length - deleted });
+  }
+
   if (action === "images") {
-    const r = await copyImages(admin, source.id, target.id);
+    const r = await copyImages(admin, source.id, target.id, true);
     await logActivity(admin, {
       actorId: check.user.id,
       actorName: check.actorName,
@@ -101,7 +151,7 @@ async function POST_handler(request: Request, { params }: { params: { id: string
     if (r.error) console.warn(`[import-site] ${table}:`, r.error.message);
   }
 
-  const { copied, skipped, failed } = await copyImages(admin, source.id, target.id);
+  const { copied, skipped, failed } = await copyImages(admin, source.id, target.id, true);
 
   await logActivity(admin, {
     actorId: check.user.id,
