@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidSiteContent } from "@/lib/contentModel";
 import { withErrorLog } from "@/lib/errorLog";
 import { isReservedSlug } from "@/lib/reservedSlugs";
+import { actingOwnerIds, canAdmin, roleIn } from "@/lib/accountAccess";
 
 // Publicera eller avpublicera en sajt. En publicerad sajt får en publik adress
 // (<slug>.yourcosite.com) och visas för alla; en egen domän kopplas
@@ -36,8 +37,11 @@ async function POST_handler(request: Request) {
   const publish = body.publish !== false;
   if (!siteId) return NextResponse.json({ error: t("Sajten saknas.") }, { status: 400 });
 
-  const { data: site } = await supabase.from("sites").select("id, name, status, content, slug").eq("id", siteId).eq("owner_id", user.id).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id, name, status, content, slug, owner_id").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
   if (!site) return NextResponse.json({ error: t("Hittade inte sajten.") }, { status: 404 });
+  if (!canAdmin(await roleIn(supabase, user.id, site.owner_id))) {
+    return NextResponse.json({ error: t("Bara kontots ägare och administratörer kan publicera eller ta ner sajten.") }, { status: 403 });
+  }
   if (site.status === "pausad") {
     return NextResponse.json({ error: t("Sajten är pausad. Kontakta oss så hjälper vi dig.") }, { status: 403 });
   }

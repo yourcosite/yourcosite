@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isValidSiteContent, uniquePagePath, type SiteContent } from "@/lib/contentModel";
 import { parentPathOf, movePage, reparentPage, placePage } from "@/lib/pageTree";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds, canAdmin, roleIn } from "@/lib/accountAccess";
 
 // Lägger till, döper om eller tar bort en SIDA direkt — till skillnad från
 // /api/sites/edit (Millie i chatten, som tolkar fri text och kan ändra
@@ -20,7 +21,7 @@ async function PATCH_handler(request: Request, { params }: { params: { id: strin
     .from("sites")
     .select("id, content")
     .eq("id", params.id)
-    .eq("owner_id", user.id)
+    .in("owner_id", await actingOwnerIds(supabase, user.id))
     .maybeSingle();
   if (fetchError) return NextResponse.json({ error: fetchError.message }, { status: 500 });
   if (!site || !isValidSiteContent(site.content)) {
@@ -124,7 +125,12 @@ async function DELETE_handler(request: Request, { params }: { params: { id: stri
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: t("Inte inloggad.") }, { status: 401 });
 
-  const { error } = await supabase.from("sites").delete().eq("id", params.id).eq("owner_id", user.id);
+  const { data: target } = await supabase.from("sites").select("owner_id").eq("id", params.id).in("owner_id", await actingOwnerIds(supabase, user.id)).maybeSingle();
+  if (!target) return NextResponse.json({ error: t("Hittade inte sajten.") }, { status: 404 });
+  if (!canAdmin(await roleIn(supabase, user.id, target.owner_id))) {
+    return NextResponse.json({ error: t("Bara kontots ägare och administratörer kan ta bort en sajt.") }, { status: 403 });
+  }
+  const { error } = await supabase.from("sites").delete().eq("id", params.id).eq("owner_id", target.owner_id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({ ok: true });

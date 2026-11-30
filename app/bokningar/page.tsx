@@ -6,6 +6,7 @@ import BookingClient from "./BookingClient";
 import { createClient } from "@/lib/supabase/server";
 import DefaultSiteButton from "./DefaultSiteButton";
 import { getCurrentPublishedSite } from "@/lib/supabase/currentSite";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function BokningarPage({ searchParams }: { searchParams?: {
     const { data: rows } = await supabase
       .from("sites")
       .select("id, name")
-      .eq("owner_id", user.id)
+      .in("owner_id", await actingOwnerIds(supabase, user.id))
       .order("created_at", { ascending: false });
     allSites = rows ?? [];
   }

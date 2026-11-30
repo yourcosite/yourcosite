@@ -6,11 +6,13 @@ import { rateLimited, TOO_MANY } from "@/lib/rateLimit";
 import { sendEmail, escapeHtml } from "@/lib/email";
 import { addToVercel, checkDns, cleanDomain, removeFromVercel, requiredRecords, vercelConfigured, vercelStatus } from "@/lib/customDomain";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds, canAdmin, roleIn } from "@/lib/accountAccess";
 
 // Kundens egen domän: GET kontrollerar status, POST kopplar en domän, DELETE
 // tar bort den. Bara för publicerade (live) sajter som kunden äger.
-async function owned(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, siteId: string) {
-  const { data } = await supabase.from("sites").select("id, name, status, slug, custom_domain, custom_domain_status").eq("id", siteId).eq("owner_id", userId).maybeSingle();
+async function owned(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, siteId: string, needAdmin = false) {
+  const { data } = await supabase.from("sites").select("id, name, status, slug, custom_domain, custom_domain_status, owner_id").eq("id", siteId).in("owner_id", await actingOwnerIds(supabase, userId)).maybeSingle();
+  if (data && needAdmin && !canAdmin(await roleIn(supabase, userId, data.owner_id))) return null;
   return data;
 }
 
@@ -48,7 +50,7 @@ async function POST_handler(request: Request) {
   }
 
   const body = await request.json().catch(() => ({}));
-  const site = await owned(supabase, user.id, typeof body.siteId === "string" ? body.siteId : "");
+  const site = await owned(supabase, user.id, typeof body.siteId === "string" ? body.siteId : "", true);
   if (!site) return NextResponse.json({ error: t("Hittade inte sajten.") }, { status: 404 });
   if (site.status !== "live") {
     return NextResponse.json({ error: t("Publicera sajten först, sedan kan du koppla en egen domän.") }, { status: 400 });
@@ -88,7 +90,7 @@ async function DELETE_handler(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: t("Inte inloggad.") }, { status: 401 });
   const siteId = new URL(request.url).searchParams.get("siteId") || "";
-  const site = await owned(supabase, user.id, siteId);
+  const site = await owned(supabase, user.id, siteId, true);
   if (!site) return NextResponse.json({ error: t("Hittade inte sajten.") }, { status: 404 });
   if (site.custom_domain) await removeFromVercel(site.custom_domain);
   await createAdminClient().from("sites").update({ custom_domain: null, custom_domain_status: null }).eq("id", site.id);

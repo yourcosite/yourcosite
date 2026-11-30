@@ -5,6 +5,7 @@ import DashboardClient, { type SiteRow } from "./DashboardClient";
 import { createClient } from "@/lib/supabase/server";
 import { isValidSiteContent } from "@/lib/contentModel";
 import { getAllowedSites, MAX_SITES_PER_ACCOUNT } from "@/lib/supabase/onboardingSite";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 export default async function DashboardPage({ searchParams }: { searchParams?: { betalning?: string } }) {
   const t = getT();
@@ -32,7 +33,7 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
       // Personalen (admin/support) får läsa ALLA sajter via RLS — utan det
       // här filtret listades därför andras sajter i deras egen kundzon, och
       // ett klick på dem hittade inte sajten (redigeraren hämtar bara egna).
-      .eq("owner_id", user.id)
+      .in("owner_id", await actingOwnerIds(supabase, user.id))
       .order("created_at", { ascending: false });
     // Kommande bekräftade bokningar per sajt (visas på sajtkorten). Misslyckas
     // frågan (t.ex. innan bokningstabellerna finns) visas helt enkelt inget antal.

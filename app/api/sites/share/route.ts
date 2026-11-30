@@ -2,6 +2,7 @@ import { getT } from "@/lib/i18n/server";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // Delningslänkar till förhandsvisningen av kundens egen sajt. Varje länk är en
 // rad i tabellen share_links, så den kan stängas av när som helst. Länken
@@ -22,7 +23,7 @@ async function GET_handler(request: Request) {
     .from("share_links")
     .select("id, created_at, expires_at")
     .eq("site_id", siteId)
-    .eq("owner_id", user.id)
+    .in("owner_id", await actingOwnerIds(supabase, user.id))
     .is("revoked_at", null)
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false });
@@ -44,9 +45,9 @@ async function POST_handler(request: Request) {
   const siteId = typeof body.siteId === "string" ? body.siteId : "";
   const { data: site } = await supabase
     .from("sites")
-    .select("id")
+    .select("id, owner_id")
     .eq("id", siteId)
-    .eq("owner_id", user.id)
+    .in("owner_id", await actingOwnerIds(supabase, user.id))
     .not("content", "is", null)
     .maybeSingle();
   if (!site) return NextResponse.json({ error: t("Hittade ingen sajt.") }, { status: 404 });
@@ -54,7 +55,7 @@ async function POST_handler(request: Request) {
   const expiresAt = new Date(Date.now() + DAYS * 24 * 3600 * 1000).toISOString();
   const { data: row, error } = await supabase
     .from("share_links")
-    .insert({ site_id: site.id, owner_id: user.id, expires_at: expiresAt })
+    .insert({ site_id: site.id, owner_id: site.owner_id, expires_at: expiresAt })
     .select("id, created_at, expires_at")
     .single();
   if (error || !row) return NextResponse.json({ error: TABLE_MISSING }, { status: 500 });
@@ -78,7 +79,7 @@ async function DELETE_handler(request: Request) {
     .from("share_links")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("owner_id", user.id);
+    .in("owner_id", await actingOwnerIds(supabase, user.id));
   if (error) return NextResponse.json({ error: t("Kunde inte stänga av länken.") }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

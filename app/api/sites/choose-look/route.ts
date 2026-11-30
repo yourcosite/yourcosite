@@ -5,6 +5,7 @@ import { isValidSiteContent } from "@/lib/contentModel";
 import { isSkinId } from "@/lib/skins";
 import { applyHomeRecipe, isHomeRecipeId } from "@/lib/homeRecipes";
 import { withErrorLog } from "@/lib/errorLog";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 // Sparar vilken av de tre stilvarianterna (lib/themeVariants.ts) kunden
 // valde på /forslag. Innehållet (texterna) är redan genererat — det här
@@ -21,7 +22,7 @@ async function POST_handler(request: Request) {
   const { data: site, error: siteError } = await supabase
     .from("sites")
     .select("id, content")
-    .eq("owner_id", user.id)
+    .in("owner_id", await actingOwnerIds(supabase, user.id))
     .not("content", "is", null)
     .order("created_at", { ascending: false })
     .limit(1)

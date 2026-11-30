@@ -5,6 +5,7 @@ import { useT } from "@/components/I18nProvider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { safeNext } from "@/lib/safeNext";
 import Logo from "@/components/Logo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { createClient } from "@/lib/supabase/client";
@@ -30,7 +31,7 @@ export default function LoginPage() {
       if (data?.currentLevel === "aal1" && data?.nextLevel === "aal2") setMfa(true);
     });
   }, []);
-  const finish = () => { router.push("/dashboard"); router.refresh(); };
+  const finish = () => { router.push(safeNext(window.location.search) ?? "/dashboard"); router.refresh(); };
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();

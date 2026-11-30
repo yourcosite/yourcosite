@@ -7,6 +7,7 @@ import { defaultCountryFor, type CountryCode } from "@/lib/i18n/country";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { safeNext } from "@/lib/safeNext";
 import Logo from "@/components/Logo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { createClient } from "@/lib/supabase/client";
@@ -73,7 +74,7 @@ export default function SignupPage() {
         // på standardvärdet http://localhost:3000 om ingen ändrat den i
         // Supabase-dashboarden. Sätter den explicit här så den alltid
         // pekar på rätt domän oavsett den inställningen.
-        emailRedirectTo: `${window.location.origin}/logga-in`,
+        emailRedirectTo: `${window.location.origin}/logga-in${safeNext(window.location.search) ? `?next=${encodeURIComponent(safeNext(window.location.search) as string)}` : ""}`,
         data: {
           full_name: name,
           phone,
@@ -118,7 +119,7 @@ export default function SignupPage() {
       }).catch(() => {});
     }
 
-    router.push("/skapa-konto/paket");
+    router.push(safeNext(window.location.search) ?? "/skapa-konto/paket");
     router.refresh();
   };
 

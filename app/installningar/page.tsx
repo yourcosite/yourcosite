@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import SettingsTabs from "./SettingsTabs";
 import { createClient } from "@/lib/supabase/server";
+import { actingOwnerIds } from "@/lib/accountAccess";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -21,6 +22,7 @@ export default async function SettingsPage() {
   let notifyBilling = true;
   let notifyTips = false;
   let siteCount = 0;
+  let memberships: { memberId: string; ownerName: string; role: "admin" | "editor" }[] = [];
   let country = "SE";
   let extras: Record<string, string> = {};
   const email = user?.email ?? "";
@@ -67,8 +69,24 @@ export default async function SettingsPage() {
     const { count } = await supabase
       .from("sites")
       .select("id", { count: "exact", head: true })
-      .eq("owner_id", user.id);
+      .in("owner_id", await actingOwnerIds(supabase, user.id));
     siteCount = count ?? 0;
+
+    // Konton där användaren är medlem (supabase/flera-anvandare.sql). Fungerar
+    // även innan SQL-filen körts (då blir listan tom).
+    try {
+      const { data: ms } = await supabase.from("account_members").select("id, owner_id, role").eq("user_id", user.id);
+      if (ms && ms.length) {
+        const { data: owners } = await supabase.from("profiles").select("id, full_name, company_name, email").in("id", ms.map((m: any) => m.owner_id));
+        const by = new Map((owners ?? []).map((o: any) => [o.id, o]));
+        memberships = ms.map((m: any) => {
+          const o: any = by.get(m.owner_id);
+          return { memberId: m.id, ownerName: o?.company_name || o?.full_name || o?.email || "", role: m.role };
+        });
+      }
+    } catch {
+      /* tabellen saknas än */
+    }
   }
 
   return (
@@ -91,6 +109,8 @@ export default async function SettingsPage() {
           notifyBilling={notifyBilling}
           notifyTips={notifyTips}
           siteCount={siteCount}
+          memberships={memberships}
+          accountCreatedAt={user?.created_at ?? null}
           country={country}
           extras={extras}
         />
