@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import {
   CAMPAIGN_META,
@@ -15,6 +15,7 @@ import {
   type CampaignType,
 } from "@/lib/campaigns";
 import type { SiteContent } from "@/lib/contentModel";
+import CampaignSlot from "@/components/CampaignLayer";
 
 // Panelen Kampanjer: lista, skapa och ändra kampanjytor, med schema.
 // Sparar hela listan via /api/sites/edit-campaigns.
@@ -22,6 +23,49 @@ import type { SiteContent } from "@/lib/contentModel";
 const input = "w-full min-w-0 border border-line rounded-lg bg-bg px-3 py-2 text-[13.5px] text-ink";
 const btn = "text-[12.5px] font-semibold rounded-full px-3 py-1.5 border border-line bg-surface text-ink hover:border-ink disabled:opacity-50";
 const btnPrimary = "text-[13px] font-bold rounded-full px-4 py-2 bg-accent text-accent-ink disabled:opacity-50";
+
+// Liten levande förhandsvisning av en kampanjtyp i typvalet: exempelkampanjen
+// ritas med samma kod som på sajten, förminskad. Klick går till kortet.
+const thumbButton = (_link: string, color: string, children: React.ReactNode) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
+  const n = m ? parseInt(m[1], 16) : 0xc6ff5e;
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return (
+    <span style={{ background: color, color: lum > 0.6 ? "#17171A" : "#fff", padding: "10px 20px", borderRadius: 999, fontWeight: 700, display: "inline-block" }}>{children}</span>
+  );
+};
+const thumbLink = (_link: string | undefined, props: { className?: string; style?: React.CSSProperties }, children: React.ReactNode) => (
+  <span {...props}>{children}</span>
+);
+
+function TypeThumb({ type }: { type: CampaignType }) {
+  const sample = useMemo(() => [newCampaign(type)], [type]);
+  const floating = type === "sticky" || type === "badge" || type === "slidein";
+  const slot = type === "topbar" ? "bar" : floating ? "float" : "top";
+  const canvasW = floating ? 420 : 760; // bredd som ytan ritas i innan den förminskas
+  const frame = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [dims, setDims] = useState({ scale: 0.4, h: 110 });
+  useEffect(() => {
+    const measure = () => {
+      if (!frame.current || !inner.current) return;
+      const scale = frame.current.clientWidth / canvasW;
+      setDims({ scale, h: Math.min(Math.max(inner.current.scrollHeight * scale, 34), 150) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (frame.current) ro.observe(frame.current);
+    if (inner.current) ro.observe(inner.current);
+    return () => ro.disconnect();
+  }, [canvasW]);
+  return (
+    <div ref={frame} aria-hidden className="relative overflow-hidden rounded-lg border border-line bg-bg mb-2.5 pointer-events-none select-none min-w-0" style={{ height: dims.h }}>
+      <div ref={inner} style={{ width: canvasW, transform: `scale(${dims.scale})`, transformOrigin: "top left" }}>
+        <CampaignSlot slot={slot} campaigns={sample} pagePath="/" accent="#C6FF5E" editable thumb renderButton={thumbButton} renderLink={thumbLink} />
+      </div>
+    </div>
+  );
+}
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -347,14 +391,15 @@ export default function CampaignPanel({
       <div className="grid gap-3 max-w-[640px]">
         <button type="button" onClick={() => setPicking(false)} className="text-[12.5px] font-semibold text-ink-dim justify-self-start">← {t("Tillbaka")}</button>
         <div className="text-[15px] font-bold">{t("Vilken sorts kampanj?")}</div>
-        <div className="grid sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5">
           {CAMPAIGN_TYPES.map((type: CampaignType) => (
             <button
               key={type}
               type="button"
               onClick={() => { setEditing(newCampaign(type)); setIsNew(true); setPicking(false); }}
-              className="text-left border border-line rounded-xl p-3 bg-surface hover:border-ink"
+              className="text-left border border-line rounded-xl p-3 bg-surface hover:border-ink min-w-0"
             >
+              <TypeThumb type={type} />
               <div className="text-[13.5px] font-bold">{t(CAMPAIGN_META[type].label)}</div>
               <div className="text-[12px] text-ink-dim mt-0.5">{t(CAMPAIGN_META[type].desc)}</div>
             </button>

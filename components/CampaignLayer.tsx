@@ -17,6 +17,7 @@ export type CampaignRenderLink = (link: string | undefined, props: { className?:
 type Slot = "bar" | "top" | "bottom" | "float";
 
 type Props = {
+  thumb?: boolean; // liten förhandsvisning i typvalet (inga ramtexter)
   slot: Slot;
   campaigns?: Campaign[];
   pagePath: string;
@@ -451,7 +452,7 @@ function SlideIn({ c, editable, bottom, renderButton }: { c: Campaign; editable:
   );
 }
 
-export default function CampaignSlot({ slot, campaigns, pagePath, accent, editable = false, renderButton, renderLink, cookieOpen }: Props) {
+export default function CampaignSlot({ slot, campaigns, pagePath, accent, editable = false, thumb = false, renderButton, renderLink, cookieOpen }: Props) {
   const ut = useT();
   const now = useNow(15000);
   const palette = { text: "#17171A", bgAlt: "#EEE" };
@@ -499,6 +500,14 @@ export default function CampaignSlot({ slot, campaigns, pagePath, accent, editab
     return <SlideIn key={c.id} c={c} editable={editable} bottom={slideBottom} renderButton={renderButton} />;
   });
 
+  if (editable && thumb) {
+    return (
+      <>
+        <style>{CSS}</style>
+        <div className="grid gap-4 justify-items-start p-4">{items}</div>
+      </>
+    );
+  }
   if (editable) {
     return (
       <div className="px-6 py-6" style={{ borderTop: "1px dashed rgba(127,127,127,.5)" }}>
