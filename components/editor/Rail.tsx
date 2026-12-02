@@ -26,6 +26,7 @@ export default function Rail({
   improveCount,
   demo = false,
   campaignsPin,
+  onGuide,
 }: {
   siteId?: string;
   panel: EditorPanel;
@@ -36,6 +37,7 @@ export default function Rail({
   improveCount: number;
   demo?: boolean;
   campaignsPin?: React.ReactNode;
+  onGuide?: () => void;
 }) {
   const t = useT();
   return (
@@ -49,11 +51,11 @@ export default function Rail({
         <Icon name="site" />
         {t("Redigera")}
       </button>
-      <button type="button" onClick={() => onPanel(panel === "pages" ? null : "pages")} className={itemCls(panel === "pages")}>
+      <button type="button" data-tour="rail-pages" onClick={() => onPanel(panel === "pages" ? null : "pages")} className={itemCls(panel === "pages")}>
         <Icon name="pages" />
         {t("Sidor")}
       </button>
-      <button type="button" onClick={() => onPanel(panel === "design" ? null : "design")} className={itemCls(panel === "design")}>
+      <button type="button" data-tour="rail-design" onClick={() => onPanel(panel === "design" ? null : "design")} className={itemCls(panel === "design")}>
         <Icon name="design" />
         {t("Design")}
       </button>
@@ -61,7 +63,7 @@ export default function Rail({
         <Icon name="news" />
         {t("Nyheter")}
       </button>
-      <button type="button" onClick={() => onPanel(panel === "campaigns" ? null : "campaigns")} className={itemCls(panel === "campaigns")}>
+      <button type="button" data-tour="rail-campaigns" onClick={() => onPanel(panel === "campaigns" ? null : "campaigns")} className={itemCls(panel === "campaigns")}>
         <Icon name="campaigns" />
         {t("Kampanjer")}
         {campaignsPin}
@@ -70,7 +72,7 @@ export default function Rail({
         <Icon name="bookings" />
         {t("Bokningar")}
       </button>}
-      <button type="button" onClick={() => onPanel(panel === "improve" ? null : "improve")} className={itemCls(panel === "improve")}>
+      <button type="button" data-tour="rail-improve" onClick={() => onPanel(panel === "improve" ? null : "improve")} className={itemCls(panel === "improve")}>
         <Icon name="improve" />
         {t("Förbättra")}
         {improveCount > 0 && (
@@ -84,7 +86,13 @@ export default function Rail({
         <Icon name="settings" />
         {t("Inställningar")}
       </button>}
-      <button type="button" onClick={onUndo} disabled={!canUndo || undoing} title={t("Ångra den senaste ändringen")} className={itemCls(false)}>
+      {onGuide && (
+        <button type="button" onClick={onGuide} title={t("Visa guiden igen")} className={itemCls(false)}>
+          <YIcon name="question" size={21} />
+          {t("Guide")}
+        </button>
+      )}
+      <button type="button" data-tour="rail-undo" onClick={onUndo} disabled={!canUndo || undoing} title={t("Ångra den senaste ändringen")} className={itemCls(false)}>
         <Icon name="undo" />
         {undoing ? t("Ångrar …") : t("Ångra senaste")}
       </button>

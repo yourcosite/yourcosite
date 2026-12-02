@@ -16,6 +16,7 @@ import {
 } from "@/lib/campaigns";
 import type { SiteContent } from "@/lib/contentModel";
 import CampaignSlot from "@/components/CampaignLayer";
+import CampaignPagePicker from "@/components/editor/CampaignPagePicker";
 
 // Panelen Kampanjer: lista, skapa och ändra kampanjytor, med schema.
 // Sparar hela listan via /api/sites/edit-campaigns.
@@ -91,16 +92,24 @@ export default function CampaignPanel({
   campaigns,
   pages,
   onSaved,
+  content,
+  siteName,
+  onPageCreated,
 }: {
   siteId?: string;
   campaigns: Campaign[];
   pages: { path: string; label: string }[];
   onSaved: (content: SiteContent) => void;
+  // Med dessa finns knappen "Skapa kampanjsida" (samma väljare som under Sidor).
+  content?: SiteContent;
+  siteName?: string;
+  onPageCreated?: (content: SiteContent, page: { label: string; path: string }) => void;
 }) {
   const t = useT();
   const [editing, setEditing] = useState<Campaign | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [pickingPage, setPickingPage] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const now = useMemo(() => Date.now(), [campaigns, editing]);
@@ -446,9 +455,25 @@ export default function CampaignPanel({
         );
       })}
       {error && <div className="text-[12.5px] text-red-700">{error}</div>}
-      <button type="button" className={`${btnPrimary} justify-self-start`} disabled={campaigns.length >= MAX_CAMPAIGNS} onClick={() => setPicking(true)}>
-        + {t("Ny kampanj")}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={`${btnPrimary} justify-self-start`} disabled={campaigns.length >= MAX_CAMPAIGNS} onClick={() => setPicking(true)}>
+          + {t("Ny kampanj")}
+        </button>
+        {siteId && content && onPageCreated && !pickingPage && (
+          <button type="button" className={btn} onClick={() => setPickingPage(true)}>
+            {t("Skapa kampanjsida")}
+          </button>
+        )}
+      </div>
+      {pickingPage && siteId && content && onPageCreated && (
+        <CampaignPagePicker
+          siteId={siteId}
+          siteName={siteName}
+          content={content}
+          onCancel={() => setPickingPage(false)}
+          onCreated={(c, page) => { setPickingPage(false); onPageCreated(c, page); }}
+        />
+      )}
     </div>
   );
 }

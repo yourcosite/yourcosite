@@ -1,6 +1,7 @@
 "use client";
 
 import NewPin, { useNewPin } from "@/components/NewPin";
+import EditorTour, { shouldAutoStartTour } from "@/components/EditorTour";
 import { CONVERTIBLE_TYPES } from "@/lib/convertSection";
 import { checkTemplateFit } from "@/lib/templateSuggestions";
 import { prepareImage, MAX_UPLOAD_IMAGE_BYTES } from "@/lib/imageUpload";
@@ -285,10 +286,20 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const demoNoUpload = () => new Error(t("Uppladdning av egna bilder är avstängd i demon. Be Millie om en bild från bildbanken, eller skapa din egen sajt."));
   const locale = useLocale();
   const [site, setSite] = useState<SiteMeta | null>(null);
+  const [tourOpen, setTourOpen] = useState(false);
+  const tourChecked = useRef(false);
   const [dockMenu, setDockMenu] = useState<null | "edit" | "tips">(null);
   const campaignsPin = useNewPin("campaigns-2026-11", (site as { created_at?: string | null } | null)?.created_at);
   const editPin = useNewPin("dock-menus-2026-11", (site as { created_at?: string | null } | null)?.created_at);
   const [content, setContent] = useState<SiteContent | null>(null);
+  // Guiden startar av sig själv första gången en ny kund kommer in (och i demon).
+  useEffect(() => {
+    if (tourChecked.current || !content || (!site && !demo)) return;
+    tourChecked.current = true;
+    if (shouldAutoStartTour((site as { created_at?: string | null } | null)?.created_at, demo)) {
+      setTimeout(() => setTourOpen(true), 900);
+    }
+  }, [content, site, demo]);
   const [activePath, setActivePath] = useState("/");
   const [loadError, setLoadError] = useState("");
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
@@ -2001,10 +2012,12 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
 
   return (
     <div className="h-screen h-dvh flex font-sans overflow-hidden overscroll-none bg-[#E5E3DD]">
+      {tourOpen && <EditorTour onClose={() => setTourOpen(false)} />}
       <Rail
         siteId={site?.id}
         panel={panel}
         onPanel={(p) => { if (p === "campaigns") campaignsPin.dismiss(); setPanel(p); }}
+        onGuide={() => { setPanel(null); setTourOpen(true); }}
         campaignsPin={<NewPin id="campaigns-2026-11" show={campaignsPin.show} onDismiss={campaignsPin.dismiss} />}
         canUndo={undoStack.length > 0}
         undoing={undoing}
@@ -2090,13 +2103,13 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
             <Link href={`/forhandsgranska${site ? `?site=${site.id}` : ""}`} className="hidden md:block text-[13px] font-semibold text-ink border border-line px-3.5 py-2 rounded-lg">
               {t("Förhandsgranska")}
             </Link>
-            <button type="button" onClick={() => setPublishOpen(true)} disabled={!site} className="hidden md:flex items-center gap-1.5 text-[13px] font-semibold bg-accent text-accent-ink px-3.5 py-2 rounded-lg disabled:opacity-60">
+            <button type="button" data-tour="publish" onClick={() => setPublishOpen(true)} disabled={!site} className="hidden md:flex items-center gap-1.5 text-[13px] font-semibold bg-accent text-accent-ink px-3.5 py-2 rounded-lg disabled:opacity-60">
               {site?.status === "live" && <span className="w-2 h-2 rounded-full bg-[#16A34A]" />}
               {site?.status === "live" ? t("Publicerad") : t("Publicera")}
             </button>
               </>
             )}
-            <button type="button" onClick={() => setMobileMenuOpen((v) => !v)} aria-label={t("Fler alternativ")} aria-expanded={mobileMenuOpen} className="md:hidden w-9 h-9 rounded-lg border border-line bg-bg flex items-center justify-center text-ink">
+            <button type="button" data-tour="mobile-menu" onClick={() => setMobileMenuOpen((v) => !v)} aria-label={t("Fler alternativ")} aria-expanded={mobileMenuOpen} className="md:hidden w-9 h-9 rounded-lg border border-line bg-bg flex items-center justify-center text-ink">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none" />
                 <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
@@ -2118,6 +2131,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               ...(demo ? [] : [[t("Bokningar"), () => setPanel("bookings")] as [string, () => void]]),
               [t("Förbättra"), () => setPanel("improve")],
               ...(demo ? [] : [[t("Inställningar"), () => setPanel("settings")] as [string, () => void]]),
+              [t("Guide"), () => { setPanel(null); setTourOpen(true); }],
             ] as [string, () => void][]).map(([label, fn]) => (
               <button key={label} type="button" onClick={() => { setMobileMenuOpen(false); fn(); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13.5px] font-semibold text-ink text-left">
                 {label}
@@ -2191,7 +2205,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                       <button type="button" onClick={() => setViewLang(null)} className="font-semibold underline">{t("Tillbaka till redigering")}</button>
                     </div>
                   )}
-                  <div ref={zoomHostRef}>
+                  <div ref={zoomHostRef} data-tour="preview">
                   <div style={device === "desktop" && zoom < 1 ? ({ zoom, width: zoomHostW ? zoomHostW / zoom : undefined } as React.CSSProperties) : undefined}>
                   <FieldEditContext.Provider value={fieldEditValue}>
                     <MemoSitePreview
@@ -2264,6 +2278,9 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                     campaigns={content.campaigns ?? []}
                     pages={content.pages.map((p) => ({ path: p.path, label: p.label }))}
                     onSaved={(next) => { setUndoStack((st) => [...st.slice(-9), content]); setContent(next); }}
+                    content={content}
+                    siteName={site?.name ?? undefined}
+                    onPageCreated={(next, page) => { setUndoStack((st) => [...st.slice(-9), content]); setContent(next); setActivePath(page.path); setPanel(null); }}
                   />
                 </PanelFrame>
               )}
@@ -2932,6 +2949,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               )}
               <textarea
                 ref={draftInputRef}
+                data-tour="chat"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
