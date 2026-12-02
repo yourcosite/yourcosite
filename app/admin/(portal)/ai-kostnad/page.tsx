@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { usdSekRate } from "@/lib/aiUsage";
+import { usdSekDaily } from "@/lib/aiUsage";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ const KIND_LABELS: Record<string, string> = {
   translate: "Översättning av support",
 };
 
-const makeKr = (rate: number) => (usd: number) => `${(usd * rate).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
+const kr = (sek: number) => `${sek.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
 
 const ym = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 
@@ -33,8 +33,7 @@ export default async function AdminAiKostnadPage({ searchParams }: { searchParam
   const isCurrent = now.getTime() === curStart.getTime();
   const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
   const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-  const { rate: USD_SEK, live } = await usdSekRate(now, new Date(next.getTime() - 86400000));
-  const kr = makeKr(USD_SEK);
+  const fx = await usdSekDaily(now, new Date(next.getTime() - 86400000));
   const monthStart = now.toISOString();
   const monthEnd = next.toISOString();
 
@@ -45,7 +44,7 @@ export default async function AdminAiKostnadPage({ searchParams }: { searchParam
     .lt("created_at", monthEnd)
     .order("created_at", { ascending: false })
     .limit(50000);
-  const rows = ((data ?? []) as Row[]).map((r) => ({ ...r, cost_usd: Number(r.cost_usd) }));
+  const rows = ((data ?? []) as Row[]).map((r) => ({ ...r, cost_usd: Number(r.cost_usd) * fx.rateFor(r.created_at) })); // härefter i kronor, räknat med kursen för just den dagen
 
   const total = rows.reduce((s, r) => s + r.cost_usd, 0);
   const byKind = new Map<string, { n: number; cost: number }>();
@@ -85,7 +84,7 @@ export default async function AdminAiKostnadPage({ searchParams }: { searchParam
           </div>
         </div>
         <p className="text-[14px] text-ink-dim mt-1.5">
-          Verklig förbrukning för {monthName}{isCurrent ? " (hittills)" : ""}, uträknad från det varje AI-anrop faktiskt använde. {live ? `Räknat med ${USD_SEK.toLocaleString("sv-SE", { maximumFractionDigits: 3 })} kr per dollar (månadens snittkurs, ECB).` : `Kursen kunde inte hämtas just nu, så det är räknat med ungefärligt ${USD_SEK} kr per dollar.`}
+          Verklig förbrukning för {monthName}{isCurrent ? " (hittills)" : ""}, uträknad från det varje AI-anrop faktiskt använde. {fx.live ? `Varje anrop är omräknat med dagens dollarkurs (ECB), i snitt ${fx.avg.toLocaleString("sv-SE", { maximumFractionDigits: 3 })} kr per dollar den här månaden.` : `Kurserna kunde inte hämtas just nu, så det är räknat med ungefärligt ${fx.avg} kr per dollar.`}
         </p>
       </div>
 

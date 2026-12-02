@@ -55,24 +55,46 @@ export async function logAiUsage(opts: {
 // Reservkurs (kronor per dollar) om kurskällan inte svarar.
 export const USD_SEK = 10;
 
-// Riktig växelkurs USD till SEK: snittet av ECB:s dagskurser (frankfurter.app,
-// gratis, ingen nyckel) för perioden. Cachas i en timme. Faller tillbaka på
-// USD_SEK och säger det i `live: false`.
-export async function usdSekRate(from: Date, to: Date = new Date()): Promise<{ rate: number; live: boolean }> {
+// Riktiga dagskurser USD till SEK (ECB via frankfurter.app, gratis, ingen
+// nyckel). Cachas i en timme. rateFor(tidpunkt) ger kursen för just den dagen;
+// helger och helgdagar (då ECB inte publicerar) får senaste kurs före dagen.
+// Svarar källan inte används USD_SEK och `live` blir false.
+export type DailyRates = { rateFor: (iso: string) => number; avg: number; live: boolean };
+
+export async function usdSekDaily(from: Date, to: Date = new Date()): Promise<DailyRates> {
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const end = to.getTime() > Date.now() ? new Date() : to;
+  // Hämta en vecka före start så att en månad som börjar på en helg ändå får en kurs.
+  const start = new Date(from.getTime() - 7 * 86400000);
   try {
-    const res = await fetch(`https://api.frankfurter.app/${day(from)}..${day(end)}?from=USD&to=SEK`, {
+    const res = await fetch(`https://api.frankfurter.app/${day(start)}..${day(end)}?from=USD&to=SEK`, {
       next: { revalidate: 3600 },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) throw new Error(String(res.status));
     const json = (await res.json()) as { rates?: Record<string, { SEK?: number }> };
-    const vals = Object.values(json.rates ?? {}).map((r) => r.SEK).filter((v): v is number => typeof v === "number" && v > 0);
-    if (!vals.length) throw new Error("tomt svar");
-    return { rate: vals.reduce((a, b) => a + b, 0) / vals.length, live: true };
+    const entries = Object.entries(json.rates ?? {})
+      .map(([d, r]) => [d, r.SEK] as [string, number | undefined])
+      .filter((e): e is [string, number] => typeof e[1] === "number" && e[1] > 0)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    if (!entries.length) throw new Error("tomt svar");
+    const inRange = entries.filter(([d]) => d >= day(from));
+    const avgSrc = inRange.length ? inRange : entries;
+    return {
+      live: true,
+      avg: avgSrc.reduce((a, [, v]) => a + v, 0) / avgSrc.length,
+      rateFor: (iso) => {
+        const d = iso.slice(0, 10);
+        let last = entries[0][1];
+        for (const [ed, v] of entries) {
+          if (ed <= d) last = v;
+          else break;
+        }
+        return last;
+      },
+    };
   } catch (e) {
-    console.error("[aiUsage] kunde inte hämta växelkurs", e);
-    return { rate: USD_SEK, live: false };
+    console.error("[aiUsage] kunde inte hämta växelkurser", e);
+    return { rateFor: () => USD_SEK, avg: USD_SEK, live: false };
   }
 }

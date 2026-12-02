@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { usdSekRate } from "@/lib/aiUsage";
+import { usdSekDaily } from "@/lib/aiUsage";
 import { metaConfigured } from "@/lib/metaPublish";
 import { accountStats, postStats, type AccountStats, type PostStats } from "@/lib/metaStats";
 
@@ -65,10 +65,11 @@ export async function collectStats(days: number): Promise<StatsData> {
     .slice(0, 8)
     .map(([id, views]) => ({ name: nameOf.get(id) ?? "okänd sajt", views }));
 
-  let aiUsd = 0;
+  let aiSek = 0;
   try {
-    const { data: ai } = await db.from("ai_usage").select("cost_usd").gte("created_at", sA).limit(50000);
-    aiUsd = (ai ?? []).reduce((s: number, r: any) => s + Number(r.cost_usd || 0), 0);
+    const { data: ai } = await db.from("ai_usage").select("cost_usd, created_at").gte("created_at", sA).limit(50000);
+    const fx = await usdSekDaily(new Date(sA));
+    aiSek = (ai ?? []).reduce((s: number, r: any) => s + Number(r.cost_usd || 0) * fx.rateFor(r.created_at), 0);
   } catch {}
 
   const configured = metaConfigured();
@@ -120,7 +121,7 @@ export async function collectStats(days: number): Promise<StatsData> {
     customers: { total, fresh, prevFresh },
     sites: { live: sites.filter((s) => s.status === "live").length, draft: sites.filter((s) => s.status === "draft").length },
     views: { now: viewsNow, prev: viewsPrev, top },
-    aiCostSek: aiUsd * (await usdSekRate(new Date(now - days * DAY))).rate,
+    aiCostSek: aiSek,
     errors,
     social: { configured, account, prevAccount, posts, awaiting, approved, failed },
   };
