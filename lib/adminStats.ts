@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { invitedSets } from "@/lib/invitedUsers";
 import { usdSekDaily } from "@/lib/aiUsage";
 import { metaConfigured } from "@/lib/metaPublish";
 import { accountStats, postStats, type AccountStats, type PostStats } from "@/lib/metaStats";
@@ -45,7 +46,19 @@ export async function collectStats(days: number): Promise<StatsData> {
   const sB = new Date(now - 2 * days * DAY).toISOString();
   const head = (table: string) => db.from(table).select("id", { count: "exact", head: true });
 
-  const [total, fresh, prevFresh, viewsNow, viewsPrev, errors] = await Promise.all([
+  // Inbjudna användare utan egen sajt är inte kunder: dra bort dem från siffrorna.
+  const inv = await invitedSets();
+  const { data: ownerRows } = await db.from("sites").select("owner_id");
+  const hasSite = new Set((ownerRows ?? []).map((r: any) => r.owner_id));
+  const { data: custRows } = await db.from("profiles").select("id, email, created_at").eq("role", "customer").limit(50000);
+  const invitedCust = (custRows ?? []).filter(
+    (c: any) => !hasSite.has(c.id) && (inv.memberIds.has(c.id) || (c.email && inv.invitedEmails.has(String(c.email).toLowerCase())))
+  );
+  const invTotal = invitedCust.length;
+  const invFresh = invitedCust.filter((c: any) => c.created_at >= sA).length;
+  const invPrev = invitedCust.filter((c: any) => c.created_at >= sB && c.created_at < sA).length;
+
+  const [totalAll, freshAll, prevFreshAll, viewsNow, viewsPrev, errors] = await Promise.all([
     count(head("profiles").eq("role", "customer")),
     count(head("profiles").eq("role", "customer").gte("created_at", sA)),
     count(head("profiles").eq("role", "customer").gte("created_at", sB).lt("created_at", sA)),
@@ -54,6 +67,9 @@ export async function collectStats(days: number): Promise<StatsData> {
     count(head("error_log").gte("created_at", sA)),
   ]);
 
+  const total = totalAll - invTotal;
+  const fresh = freshAll - invFresh;
+  const prevFresh = prevFreshAll - invPrev;
   const { data: siteRows } = await db.from("sites").select("id, name, domain, status");
   const sites = (siteRows ?? []) as { id: string; name: string; domain: string | null; status: string }[];
   const nameOf = new Map(sites.map((s) => [s.id, s.domain || s.name]));

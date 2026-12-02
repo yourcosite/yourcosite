@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteAddress } from "@/lib/siteAddress";
 import { createClient } from "@/lib/supabase/server";
 import { PLAN_LABELS, formatKr, formatMoney, planPrice } from "@/lib/pricing";
+import { invitedSets, isInvitedUser } from "@/lib/invitedUsers";
 import { billingCurrencyFor } from "@/lib/i18n/country";
 
 function formatDate(iso: string) {
@@ -30,7 +31,8 @@ export default async function AdminOverviewPage() {
     .eq("role", "customer")
     .order("created_at", { ascending: false });
 
-  const list = (customers ?? []) as unknown as CustomerRow[];
+  const invited = await invitedSets();
+  const list = ((customers ?? []) as unknown as CustomerRow[]).filter((c) => !isInvitedUser(c, invited));
   const allSites = list.flatMap((c) => c.sites ?? []);
   const liveSites = allSites.filter((s) => s.status === "live");
   const draftSites = allSites.filter((s) => s.status === "draft");

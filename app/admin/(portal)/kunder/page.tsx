@@ -1,4 +1,5 @@
 import AdminCustomersClient from "./AdminCustomersClient";
+import { invitedSets, isInvitedUser } from "@/lib/invitedUsers";
 import { siteAddress } from "@/lib/siteAddress";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -25,24 +26,13 @@ export default async function AdminCustomersPage() {
   // Inbjudna användare (medlemmar på någon annans konto, eller med en väntande
   // inbjudan) visas inte här utan under respektive kund, så länge de inte har
   // en egen sajt. Tabellerna kommer från supabase/flera-anvandare.sql.
-  const memberIds = new Set<string>();
-  const invitedEmails = new Set<string>();
-  try {
-    const admin = createAdminClient();
-    const { data: ms } = await admin.from("account_members").select("user_id");
-    (ms ?? []).forEach((m: any) => memberIds.add(m.user_id));
-    const { data: inv } = await admin.from("account_invites").select("email").is("accepted_at", null).gt("expires_at", new Date().toISOString());
-    (inv ?? []).forEach((i: any) => invitedEmails.add(String(i.email).toLowerCase()));
-  } catch {
-    /* tabellerna saknas än */
-  }
-  const isInvitedUser = (c: any) =>
-    (c.sites ?? []).length === 0 && (memberIds.has(c.id) || (c.email && invitedEmails.has(String(c.email).toLowerCase())));
+  const invited = await invitedSets();
+  const isInvited = (c: any) => isInvitedUser(c, invited);
 
   return (
     <AdminCustomersClient
       initialCustomers={
-        (customers ?? []).filter((c) => !["support", "admin", "superadmin"].includes(c.role) && !isInvitedUser(c)).map((c: any) => ({ ...c, sites: (c.sites ?? []).map((x: any) => ({ ...x, domain: siteAddress(x) })) })) as any
+        (customers ?? []).filter((c) => !["support", "admin", "superadmin"].includes(c.role) && !isInvited(c)).map((c: any) => ({ ...c, sites: (c.sites ?? []).map((x: any) => ({ ...x, domain: siteAddress(x) })) })) as any
       }
       canEdit={canEdit}
     />
