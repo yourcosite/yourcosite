@@ -73,12 +73,12 @@ export default async function AdminAiKostnadPage({ searchParams }: { searchParam
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h1 className="text-[24px] md:text-[28px] font-medium font-serif">AI-kostnad</h1>
           <div className="flex items-center gap-2 text-[13px]">
-            <Link href={`/admin/ai-kostnad?m=${ym(prev)}`} className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2">← Föregående</Link>
+            <Link href={`/admin/ai-kostnad?m=${ym(prev)}`} className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:border-ink-dim">← Föregående</Link>
             <span className="px-2 font-semibold capitalize">{monthName}</span>
             {isCurrent ? (
               <span className="px-3 py-1.5 rounded-lg border border-line text-ink-dim opacity-50">Nästa →</span>
             ) : (
-              <Link href={isCurrent || ym(next) === ym(curStart) ? "/admin/ai-kostnad" : `/admin/ai-kostnad?m=${ym(next)}`} className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2">Nästa →</Link>
+              <Link href={isCurrent || ym(next) === ym(curStart) ? "/admin/ai-kostnad" : `/admin/ai-kostnad?m=${ym(next)}`} className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:border-ink-dim">Nästa →</Link>
             )}
           </div>
         </div>
