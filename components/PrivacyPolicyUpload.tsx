@@ -20,7 +20,13 @@ export default function PrivacyPolicyUpload({
   initialFileUrl,
   onChange,
   onUploadingChange,
+  endpoint = "/api/onboarding/privacy-policy",
+  allowRemove = true,
 }: {
+  // Vart filen sparas. Standard är onboardingens utkastsajt; i Kundzonen pekas den på sajtens egen väg.
+  endpoint?: string;
+  // false = ingen "Ta bort" (bara "Byt fil"), för sajter som måste ha en policy.
+  allowRemove?: boolean;
   initialFileUrl?: string | null;
   onChange?: (fileUrl: string | null) => void;
   onUploadingChange?: (uploading: boolean) => void;
@@ -70,7 +76,7 @@ export default function PrivacyPolicyUpload({
     const { data: pub } = supabase.storage.from("uploads").getPublicUrl(path);
 
     try {
-      const res = await fetch("/api/onboarding/privacy-policy", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "uploaded", fileUrl: pub.publicUrl }),
@@ -91,7 +97,7 @@ export default function PrivacyPolicyUpload({
     setUploading(true);
     onUploadingChange?.(true);
     try {
-      const res = await fetch("/api/onboarding/privacy-policy", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: null }),
@@ -113,8 +119,13 @@ export default function PrivacyPolicyUpload({
         <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-[13.5px] font-semibold underline truncate">
           {fileName}
         </a>
-        <button type="button" onClick={remove} disabled={uploading} className="text-[12.5px] text-ink-dim font-semibold flex-shrink-0 disabled:opacity-60">
-          {uploading ? "…" : t("Ta bort")}
+        <button
+          type="button"
+          onClick={allowRemove ? remove : () => setFileUrl(null)}
+          disabled={uploading}
+          className="text-[12.5px] text-ink-dim font-semibold flex-shrink-0 disabled:opacity-60"
+        >
+          {uploading ? "…" : allowRemove ? t("Ta bort") : t("Byt fil")}
         </button>
       </div>
     );

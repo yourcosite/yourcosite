@@ -19,6 +19,8 @@ export type SiteRow = {
   content?: SiteContent | null;
   // Antal kommande bekräftade bokningar (se app/dashboard/page.tsx).
   upcomingBookings?: number;
+  // Finns en integritetspolicy för sajten (sites.privacy_policy_mode satt).
+  hasPolicy?: boolean;
 };
 
 const tabs = [
@@ -215,6 +217,17 @@ export default function DashboardClient({ sites: initialSites, allowedSites }: {
                 </div>
               </div>
             </Link>
+            {s.content && (
+              <Link
+                href={`/dashboard/integritetspolicy/${s.id}`}
+                className="flex items-center justify-between px-4.5 py-3 border-t border-line text-[13px] font-semibold text-ink"
+              >
+                <span>{t("Integritetspolicy")}</span>
+                <span className={s.hasPolicy ? "text-ink-dim font-normal" : "bg-[#FDE68A] text-[#7C4A03] px-2.5 py-0.5 rounded-full text-[12px]"}>
+                  {s.hasPolicy ? t("Finns, byt eller uppdatera") : t("Saknas, lägg till")}
+                </span>
+              </Link>
+            )}
             {s.content && (
               <Link
                 href={`/bokningar?site=${s.id}`}

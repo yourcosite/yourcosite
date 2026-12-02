@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-02-integritetspolicy",
+    date: "2026-12-02",
+    icon: "🔒",
+    title: msg("Lägg till integritetspolicy i efterhand"),
+    text: msg("I Kundzonen kan du nu skapa eller ladda upp en integritetspolicy för din sajt när som helst, även om du hoppade över det i början. Saknar sajten en policy visas en påminnelse högst upp i Kundzonen tills den är på plats. Länken läggs automatiskt i sidfoten."),
+  },
+  {
     id: "2026-12-02-bildform",
     date: "2026-12-02",
     icon: "⭕",

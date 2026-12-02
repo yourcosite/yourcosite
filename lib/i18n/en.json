@@ -3169,5 +3169,18 @@
   "Senaste betalningar": "Latest payments",
   "Obetald": "Unpaid",
   "Annan": "Other",
-  "Kvitto": "Receipt"
+  "Kvitto": "Receipt",
+  "Din sajt saknar integritetspolicy": "Your site has no privacy policy",
+  "{n} av dina sajter saknar integritetspolicy": "{n} of your sites have no privacy policy",
+  "Besökare ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Det tar ett par minuter att lägga till en.": "Visitors should be able to read how you handle their personal data, especially when the site has a contact form or booking. It takes a couple of minutes to add one.",
+  "Lägg till integritetspolicy": "Add privacy policy",
+  "Lägg till för {name}": "Add for {name}",
+  "Finns, byt eller uppdatera": "Added, replace or update",
+  "Saknas, lägg till": "Missing, add",
+  "Byt fil": "Replace file",
+  "Skapa integritetspolicy": "Create privacy policy",
+  "Uppdatera policyn": "Update the policy",
+  "← Tillbaka till Kundzonen": "← Back to the customer area",
+  "Klart! Länken till integritetspolicyn finns nu i sidfoten på {name}.": "Done! The link to the privacy policy is now in the footer of {name}.",
+  "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Visitors to {name} should be able to read how you handle their personal data, especially when the site has a contact form or booking. If you already have a policy you can upload it, otherwise we write a simple standard text for you. A link is added in the footer."
 }
