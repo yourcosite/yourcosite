@@ -153,10 +153,12 @@ export default function MillieHelpModal({
   open,
   onClose,
   onPick,
+  onGuide,
 }: {
   open: boolean;
   onClose: () => void;
   onPick: (text: string) => void;
+  onGuide?: () => void;
 }) {
   const t = useT();
   if (!open) return null;
@@ -212,13 +214,20 @@ export default function MillieHelpModal({
           <span className="text-[12px] text-ink-dim">
             {t("Går något inte att göra? Millie säger till, och du kan skicka önskemålet till oss.")}
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-accent text-accent-ink font-semibold text-[13.5px] px-4 py-2 rounded-[10px]"
-          >
-            {t("Okej, jag provar")}
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            {onGuide && (
+              <button type="button" onClick={onGuide} className="font-semibold text-[13.5px] px-4 py-2 rounded-[10px] border border-line">
+                {t("Ta guiden igen")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="bg-accent text-accent-ink font-semibold text-[13.5px] px-4 py-2 rounded-[10px]"
+            >
+              {t("Okej, jag provar")}
+            </button>
+          </div>
         </div>
       </div>
     </div>

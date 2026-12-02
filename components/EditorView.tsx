@@ -1,7 +1,7 @@
 "use client";
 
 import NewPin, { useNewPin } from "@/components/NewPin";
-import EditorTour, { shouldAutoStartTour } from "@/components/EditorTour";
+import EditorTour, { TourRepeatPrompt, shouldAutoStartTour, shouldAskAboutTour, registerVisit, markTourAsked, siteIsNewForTour } from "@/components/EditorTour";
 import { CONVERTIBLE_TYPES } from "@/lib/convertSection";
 import { checkTemplateFit } from "@/lib/templateSuggestions";
 import { prepareImage, MAX_UPLOAD_IMAGE_BYTES } from "@/lib/imageUpload";
@@ -287,6 +287,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const locale = useLocale();
   const [site, setSite] = useState<SiteMeta | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
+  const [tourAskOpen, setTourAskOpen] = useState(false);
   const tourChecked = useRef(false);
   const [dockMenu, setDockMenu] = useState<null | "edit" | "tips">(null);
   const campaignsPin = useNewPin("campaigns-2026-11", (site as { created_at?: string | null } | null)?.created_at);
@@ -296,8 +297,12 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   useEffect(() => {
     if (tourChecked.current || !content || (!site && !demo)) return;
     tourChecked.current = true;
-    if (shouldAutoStartTour((site as { created_at?: string | null } | null)?.created_at, demo)) {
+    const created = (site as { created_at?: string | null } | null)?.created_at;
+    const visits = registerVisit();
+    if (shouldAutoStartTour(created, demo)) {
       setTimeout(() => setTourOpen(true), 900);
+    } else if (shouldAskAboutTour(created, demo, visits)) {
+      setTimeout(() => setTourAskOpen(true), 900);
     }
   }, [content, site, demo]);
   const [activePath, setActivePath] = useState("/");
@@ -948,6 +953,8 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   // (räknas i webbläsaren), därefter bara via "Tips"-knappen.
   useEffect(() => {
     if (!content || demo) return;
+    // Nya kunder får guiden i stället; Tips-rutan finns kvar under Tips.
+    if (siteIsNewForTour((site as { created_at?: string | null } | null)?.created_at)) return;
     try {
       const seen = parseInt(localStorage.getItem(MILLIE_HELP_SEEN_KEY) || "0", 10) || 0;
       if (seen < 3) {
@@ -2013,6 +2020,12 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   return (
     <div className="h-screen h-dvh flex font-sans overflow-hidden overscroll-none bg-[#E5E3DD]">
       {tourOpen && <EditorTour onClose={() => setTourOpen(false)} />}
+      {tourAskOpen && (
+        <TourRepeatPrompt
+          onSolo={() => { markTourAsked(); setTourAskOpen(false); }}
+          onRepeat={() => { markTourAsked(); setTourAskOpen(false); setPanel(null); setTourOpen(true); }}
+        />
+      )}
       <Rail
         siteId={site?.id}
         panel={panel}
@@ -2556,14 +2569,14 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               </div>
               <div className="flex flex-wrap items-center gap-1.5 mb-2" role="toolbar" aria-label={t("Verktyg")}>
                 <input ref={replaceFileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => void replaceImageWithFile(e.target.files?.[0])} />
-                <button type="button" onClick={() => setGalleryOpen(true)} className="text-[12px] font-semibold rounded-full px-3 py-1 border border-line bg-accent text-accent-ink flex items-center gap-1.5"><YIcon name="layout" size={14} />{t("Mallar")}</button>
+                <button type="button" data-tour="chat-mallar" onClick={() => setGalleryOpen(true)} className="text-[12px] font-semibold rounded-full px-3 py-1 border border-line bg-accent text-accent-ink flex items-center gap-1.5"><YIcon name="layout" size={14} />{t("Mallar")}</button>
                 {selection && content && (
                   <button type="button" aria-expanded={dockMenu === "edit"} onClick={() => { setDockMenu((m) => (m === "edit" ? null : "edit")); editPin.dismiss(); }} className={`relative text-[12px] font-semibold rounded-full px-3 py-1 border border-line flex items-center gap-1 ${dockMenu === "edit" ? "bg-accent text-accent-ink" : "bg-bg text-ink"}`}>
                     {t("Redigera")} <span aria-hidden>▾</span>
                     <NewPin id="dock-menus-2026-11" show={editPin.show} onDismiss={editPin.dismiss} />
                   </button>
                 )}
-                <button type="button" aria-expanded={dockMenu === "tips"} onClick={() => setDockMenu((m) => (m === "tips" ? null : "tips"))} className={`text-[12px] font-semibold rounded-full px-3 py-1 border border-line flex items-center gap-1 ${dockMenu === "tips" ? "bg-accent text-accent-ink" : "bg-bg text-ink"}`}>
+                <button type="button" data-tour="chat-forslag" aria-expanded={dockMenu === "tips"} onClick={() => setDockMenu((m) => (m === "tips" ? null : "tips"))} className={`text-[12px] font-semibold rounded-full px-3 py-1 border border-line flex items-center gap-1 ${dockMenu === "tips" ? "bg-accent text-accent-ink" : "bg-bg text-ink"}`}>
                   {t("Förslag")} <span aria-hidden>▾</span>
                 </button>
                 <button type="button" aria-pressed={millieOpen} onClick={() => setMillieOpen((v) => !v)} className={`text-[12px] font-semibold rounded-full px-3 py-1 border border-line flex items-center gap-1.5 ${millieOpen ? "bg-accent text-accent-ink" : "bg-bg text-ink"}`}><YIcon name="history" size={14} />{t("Historik")}</button>
@@ -3551,6 +3564,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       <MillieHelpModal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
+        onGuide={() => { setHelpOpen(false); setPanel(null); setTourOpen(true); }}
         onPick={(text) => {
           setDraft(text);
           draftInputRef.current?.focus();

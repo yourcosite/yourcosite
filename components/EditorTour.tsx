@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import { msg } from "@/lib/i18n/config";
 
@@ -20,12 +20,55 @@ export function tourDone(): boolean {
 export function markTourDone() {
   try { window.localStorage.setItem(KEY, "1"); } catch { /* ignorera */ }
 }
-export function shouldAutoStartTour(siteCreatedAt: string | null | undefined, demo: boolean): boolean {
-  if (tourDone()) return false;
-  if (demo) return true;
+// Sajten skapades när guiden fanns, så kunden har aldrig sett redigeraren förut.
+export function siteIsNewForTour(siteCreatedAt: string | null | undefined): boolean {
   if (!siteCreatedAt) return false;
   const d = new Date(siteCreatedAt).getTime();
   return Number.isFinite(d) && d >= new Date(TOUR_FROM).getTime();
+}
+export function shouldAutoStartTour(siteCreatedAt: string | null | undefined, demo: boolean): boolean {
+  if (tourDone()) return false;
+  return demo || siteIsNewForTour(siteCreatedAt);
+}
+
+// Besök räknas en gång per webbläsarsession (inte vid varje omladdning).
+const VISITS_KEY = "ycs_editor_visits";
+const VISIT_SESSION_KEY = "ycs_editor_visit_counted";
+const ASKED_KEY = "ycs_editor_tour_asked";
+export function registerVisit(): number {
+  try {
+    const n = parseInt(window.localStorage.getItem(VISITS_KEY) || "0", 10) || 0;
+    if (window.sessionStorage.getItem(VISIT_SESSION_KEY) === "1") return n;
+    window.sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+    window.localStorage.setItem(VISITS_KEY, String(n + 1));
+    return n + 1;
+  } catch { return 0; }
+}
+// Andra gången (eller senare, om man missade den) frågar vi om man vill ta guiden igen.
+export function shouldAskAboutTour(siteCreatedAt: string | null | undefined, demo: boolean, visits: number): boolean {
+  if (demo || !tourDone() || !siteIsNewForTour(siteCreatedAt) || visits < 2) return false;
+  try { return window.localStorage.getItem(ASKED_KEY) !== "1"; } catch { return false; }
+}
+export function markTourAsked() {
+  try { window.localStorage.setItem(ASKED_KEY, "1"); } catch { /* ignorera */ }
+}
+
+export function TourRepeatPrompt({ onRepeat, onSolo }: { onRepeat: () => void; onSolo: () => void }) {
+  const t = useT();
+  return (
+    <div className="fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("Guide")}>
+      <div className="bg-surface text-ink rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.35)] p-6 w-full max-w-[400px]">
+        <div className="text-[19px] font-medium mb-2">{t("Välkommen tillbaka!")}</div>
+        <p className="text-[14px] text-ink-dim leading-relaxed mb-5">
+          {t("Vill du ta guiden genom redigeraren en gång till, eller känner du dig redo att köra själv? Du hittar guiden under Tips om du ändrar dig.")}
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" autoFocus onClick={onSolo} className="flex-1 text-[14px] font-semibold px-4 py-2.5 rounded-lg bg-accent text-accent-ink">{t("Jag kör själv")}</button>
+          <button type="button" onClick={onRepeat} className="flex-1 text-[14px] font-semibold px-4 py-2.5 rounded-lg border border-line">{t("Ta guiden igen")}</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 type Step = { selectors: string[]; title: string; text: string };
@@ -34,6 +77,8 @@ const STEPS: Step[] = [
   { selectors: [], title: msg("Välkommen!"), text: msg("Vi visar dig runt i redigeraren på en minut. Klicka på Nästa för att gå vidare, eller Hoppa över om du hellre tittar själv.") },
   { selectors: ['[data-tour="preview"]'], title: msg("Din sajt"), text: msg("Så här ser sajten ut. Klicka på en text, en bild eller en knapp för att markera den, och ändra den sedan.") },
   { selectors: ['[data-tour="chat"]'], title: msg("Be Millie om hjälp"), text: msg("Skriv här vad du vill ändra, till exempel ”gör rubriken kortare” eller ”byt bilden på startsidan”. Millie ändrar åt dig.") },
+  { selectors: ['[data-tour="chat-mallar"]'], title: msg("Mallar"), text: msg("Här ser du alla sektionsmallar och layouter, med en bild på hur de ser ut. Klicka på Använd så hamnar en färdig fråga i Millies ruta. Det är det snabbaste sättet att byta utseende på en sektion eller lägga till en ny.") },
+  { selectors: ['[data-tour="chat-forslag"]'], title: msg("Förslag"), text: msg("Markera en text, en bild eller en knapp på sajten och öppna Förslag. Då får du färdiga önskemål som passar just det du markerat. Klicka på ett så fylls det i Millies ruta, ändra gärna texten och skicka sedan.") },
   { selectors: ['[data-tour="rail-pages"]'], title: msg("Sidor"), text: msg("Här lägger du till, byter namn på, flyttar och tar bort sidor. Här skapar du också en kampanjsida från en mall.") },
   { selectors: ['[data-tour="rail-design"]'], title: msg("Design"), text: msg("Byt färger, typsnitt, knappar och layout för hela sajten med några klick.") },
   { selectors: ['[data-tour="rail-campaigns"]'], title: msg("Kampanjer"), text: msg("Lägg in en toppremsa, ett textband eller en ruta som glider in, och schemalägg när den ska visas. Du kan också skapa en egen kampanjsida.") },
@@ -59,6 +104,9 @@ export default function EditorTour({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [vp, setVp] = useState({ w: 1200, h: 800 });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardH, setCardH] = useState(240);
+  useLayoutEffect(() => { if (cardRef.current) setCardH(cardRef.current.offsetHeight); });
 
   // Steg utan synligt mål hoppas över (utom välkomststeget, som saknar mål).
   const available = useCallback((n: number) => STEPS[n].selectors.length === 0 || !!visibleTarget(STEPS[n].selectors), []);
@@ -112,17 +160,17 @@ export default function EditorTour({ onClose }: { onClose: () => void }) {
     const pad = 12;
     if (rect.left < 90 && rect.width < 100) {
       left = rect.right + pad;
-      top = Math.min(Math.max(12, rect.top - 8), vp.h - 240);
-    } else if (rect.bottom + 200 < vp.h) {
+      top = Math.min(Math.max(12, rect.top - 8), vp.h - cardH - 12);
+    } else if (rect.bottom + cardH + pad < vp.h) {
       top = rect.bottom + pad;
       left = Math.min(Math.max(12, rect.left + rect.width / 2 - CARD_W / 2), vp.w - CARD_W - 12);
     } else {
-      top = Math.max(12, rect.top - 200 - pad);
+      top = Math.max(12, rect.top - cardH - pad);
       left = Math.min(Math.max(12, rect.left + rect.width / 2 - CARD_W / 2), vp.w - CARD_W - 12);
     }
     // Stort mål (förhandsvisningen): lägg rutan inne i mitten av det.
     if (rect.height > vp.h * 0.6 && rect.width > vp.w * 0.4) {
-      top = rect.top + Math.min(rect.height / 2 - 100, vp.h / 2 - 100);
+      top = rect.top + Math.min(rect.height / 2 - cardH / 2, vp.h / 2 - cardH / 2);
       left = Math.min(Math.max(12, rect.left + rect.width / 2 - CARD_W / 2), vp.w - CARD_W - 12);
     }
   }
@@ -140,7 +188,7 @@ export default function EditorTour({ onClose }: { onClose: () => void }) {
       ) : (
         <div aria-hidden className="absolute inset-0 bg-[rgba(17,17,20,0.62)]" />
       )}
-      <div className="absolute bg-surface text-ink rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.35)] p-5" style={{ width: CARD_W, left, top }} aria-live="polite">
+      <div ref={cardRef} className="absolute bg-surface text-ink rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.35)] p-5" style={{ width: CARD_W, left, top }} aria-live="polite">
         <div className="text-[11.5px] font-semibold tracking-wide text-ink-dim mb-1">{t("GUIDE {n} AV {m}", { n: Math.min(i, total - 1) + 1, m: total })}</div>
         <div className="text-[17px] font-semibold mb-1.5">{t(step.title)}</div>
         <p className="text-[14px] text-ink-dim leading-relaxed mb-4">{t(step.text)}</p>

@@ -19,7 +19,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: "2026-12-02",
     icon: "🎄",
     title: msg("Skapa en kampanjsida"),
-    text: msg("Under Sidor och under Kampanjer finns nu en knapp, Skapa kampanjsida. Välj bland sex mallar, till exempel Erbjudandet i fokus, Tre paket eller Steg för steg, så läggs sidan i menyn. Sedan byter du texterna och bilderna precis som på andra sidor. Nya kunder får också en guide genom redigeraren, som du kan starta igen med Guide i menyn."),
+    text: msg("Under Sidor och under Kampanjer finns nu en knapp, Skapa kampanjsida. Välj bland sex mallar, till exempel Erbjudandet i fokus, Tre paket eller Steg för steg, så läggs sidan i menyn. Sedan byter du texterna och bilderna precis som på andra sidor. Nya kunder får också en guide genom redigeraren, som du kan starta igen under Tips eller med Guide i menyn."),
   },
   {
     id: "2026-11-30-anvandare",
