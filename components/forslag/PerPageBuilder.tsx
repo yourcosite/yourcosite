@@ -7,13 +7,13 @@ import SitePreview from "@/components/SitePreview";
 import { THEME_VARIANTS, type ThemeVariant } from "@/lib/themeVariants";
 import { applyHomeRecipe, recipeForVariant } from "@/lib/homeRecipes";
 import { pageKind, pageOptions, contentWithOption, styleById, PAGE_KIND_NAMES, withoutThemeLayouts } from "@/lib/pageVariants";
-import { CAMPAIGN_PAGE_TEMPLATES } from "@/lib/campaignPages";
+import { CAMPAIGN_PAGE_TEMPLATES, campaignSeed } from "@/lib/campaignPages";
 import type { SiteContent } from "@/lib/contentModel";
 
 // "Välj sida för sida": grundstil först, sedan ett val per sida, sist en
 // valfri kampanjsida. Allt visas med kundens egen text och bilder.
 
-type Step = { kind: "style" } | { kind: "page"; path: string } | { kind: "campaign" };
+type Step = { kind: "style" } | { kind: "page"; path: string };
 
 // Renderar förhandsvisningen först när kortet syns, så sidor med många
 // alternativ inte bygger alla på en gång.
@@ -59,20 +59,15 @@ export default function PerPageBuilder({ content, siteName }: { content: SiteCon
 
   const [styleId, setStyleId] = useState<string | null>(null);
   const style: ThemeVariant | null = styleId ? styleById(styleId) : null;
-  // Sidor med bara ett alternativ (t.ex. en ren nyhetssida) hoppas över.
   const steps: Step[] = useMemo(
     () => [
       { kind: "style" } as Step,
-      ...clean.pages
-        .filter((p) => p.path !== "/kampanj" && (!style || pageOptions(content, p.path, style).length > 1))
-        .map((p) => ({ kind: "page", path: p.path }) as Step),
-      { kind: "campaign" } as Step,
+      ...(style ? clean.pages.map((p) => ({ kind: "page", path: p.path }) as Step) : []),
     ],
     [clean, content, style]
   );
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<Record<string, string>>({});
-  const [campaign, setCampaign] = useState<string | null>(null);
   const [popular, setPopular] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -102,7 +97,7 @@ export default function PerPageBuilder({ content, siteName }: { content: SiteCon
       const res = await fetch("/api/sites/choose-pages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ style: styleId, pages: picks, campaign }),
+        body: JSON.stringify({ style: styleId, pages: picks }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("Något gick fel."));
@@ -121,11 +116,9 @@ export default function PerPageBuilder({ content, siteName }: { content: SiteCon
 
   const stepTitle =
     step.kind === "style" ? t("Välj grundstil")
-    : step.kind === "campaign" ? t("Kampanjsida")
-    : (() => { const p = clean.pages.find((x) => x.path === step.path)!; return t(PAGE_KIND_NAMES[pageKind(p)]) + (pageKind(p) === "other" || pageKind(p) === "services" ? `: ${p.label}` : ""); })();
+    : (() => { const p = clean.pages.find((x) => x.path === step.path)!; return pageKind(p) === "other" ? p.label : t(PAGE_KIND_NAMES[pageKind(p)]) + (pageKind(p) === "services" ? `: ${p.label}` : ""); })();
   const stepHelp =
     step.kind === "style" ? t("Färger, typsnitt, knappar och meny. Det gäller hela sajten. Layouten på varje sida väljer du i nästa steg.")
-    : step.kind === "campaign" ? t("Vill du ha en egen sida för ett erbjudande, till exempel en julkampanj? Välj en mall, eller hoppa över. Texterna byter du sen.")
     : t("Samma text och bilder, olika uppbyggnad. Klicka på den du gillar. Du kan ändra allt efteråt.");
 
   return (
@@ -167,7 +160,10 @@ export default function PerPageBuilder({ content, siteName }: { content: SiteCon
       {step.kind === "page" && style && (() => {
         const page = clean.pages.find((p) => p.path === step.path)!;
         const kind = pageKind(page);
-        const options = pageOptions(content, page.path, style);
+        const seed = campaignSeed(page);
+        const options = kind === "campaign"
+          ? CAMPAIGN_PAGE_TEMPLATES.map((tpl) => ({ id: tpl.id, label: tpl.name, desc: tpl.desc, page: tpl.build(seed) }))
+          : pageOptions(content, page.path, style).map((o) => ({ ...o, desc: undefined as string | undefined }));
         const selected = picks[page.path] ?? options[0]?.id;
         return (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -176,8 +172,9 @@ export default function PerPageBuilder({ content, siteName }: { content: SiteCon
                 key={o.id}
                 tall
                 selected={selected === o.id}
-                badge={popular[kind] === o.id ? t("POPULÄRT") : idx === 0 ? t("FÖRVAL") : undefined}
+                badge={popular[kind] === o.id ? t("POPULÄRT") : idx === 0 && kind !== "campaign" ? t("FÖRVAL") : undefined}
                 title={t(o.label)}
+                desc={o.desc ? t(o.desc) : undefined}
                 onClick={() => setPicks((p) => ({ ...p, [page.path]: o.id }))}
               >
                 <SitePreview content={contentWithOption(content, page.path, o)} siteName={siteName} activePath={page.path} {...overrides(style)} />
@@ -186,29 +183,6 @@ export default function PerPageBuilder({ content, siteName }: { content: SiteCon
           </div>
         );
       })()}
-
-      {step.kind === "campaign" && style && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <button
-            type="button"
-            onClick={() => setCampaign(null)}
-            aria-pressed={campaign === null}
-            className={`text-left bg-surface rounded-2xl border-[1.5px] p-6 flex flex-col justify-center min-h-[180px] ${campaign === null ? "border-accent shadow-[0_0_0_3px_#F0FADB]" : "border-line hover:border-ink-dim"}`}
-          >
-            <div className="font-semibold text-[15px]">{t("Ingen kampanjsida")}{campaign === null ? " ✓" : ""}</div>
-            <div className="text-[13px] text-ink-dim mt-1 leading-relaxed">{t("Du kan lägga till en senare under Sidor i redigeraren.")}</div>
-          </button>
-          {CAMPAIGN_PAGE_TEMPLATES.map((tpl) => {
-            const pageC = tpl.build();
-            const withPage = { ...clean, pages: [...clean.pages.filter((p) => p.path !== pageC.path), pageC] };
-            return (
-              <Card key={tpl.id} tall selected={campaign === tpl.id} title={t(tpl.name)} desc={t(tpl.desc)} onClick={() => setCampaign(tpl.id)}>
-                <SitePreview content={withPage} siteName={siteName} activePath={pageC.path} {...overrides(style)} />
-              </Card>
-            );
-          })}
-        </div>
-      )}
 
       {error && <div className="text-red-700 text-[14px] text-center mt-5">{error}</div>}
 

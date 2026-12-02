@@ -773,7 +773,7 @@ export interface SiteContent {
   // Kundens val i "välj sida för sida"-flödet på /forslag (grundstil, layout per
   // sida och eventuell kampanjsida). Används för att komma ihåg valen och för
   // att rekommendera det som flest andra väljer. Se lib/pageVariants.ts.
-  onboardingPicks?: { style: string; pages: Record<string, { kind: string; option: string }>; campaign?: string };
+  onboardingPicks?: { style: string; pages: Record<string, { kind: string; option: string }> };
 }
 
 // Räknar hur många av sajtens bildbärande platser (hero + grid-items) som

@@ -5,7 +5,7 @@ import { isValidSiteContent, type SiteContent } from "@/lib/contentModel";
 import { isSkinId } from "@/lib/skins";
 import { THEME_VARIANTS } from "@/lib/themeVariants";
 import { pageKind, pageOptions, withoutThemeLayouts } from "@/lib/pageVariants";
-import { campaignTemplateById } from "@/lib/campaignPages";
+import { campaignTemplateById, campaignSeed } from "@/lib/campaignPages";
 import { withErrorLog } from "@/lib/errorLog";
 import { actingOwnerIds } from "@/lib/accountAccess";
 
@@ -49,19 +49,22 @@ async function POST_handler(request: Request) {
   for (const page of content.pages.slice()) {
     const wanted = picks[page.path];
     if (typeof wanted !== "string") continue;
+    const kind = pageKind(page);
+    if (kind === "campaign") {
+      // Kampanjsidan: vald mall, med det AI:n skrev som start.
+      const tpl = campaignTemplateById(wanted) ?? campaignTemplateById("erbjudande")!;
+      content.pages = content.pages.map((p) => (p.path === page.path ? tpl.build(campaignSeed(page)) : p));
+      recorded[page.path] = { kind, option: tpl.id };
+      continue;
+    }
     const options = pageOptions(content, page.path, style);
     const chosen = options.find((o) => o.id === wanted) ?? options[0];
     if (!chosen) continue;
     content.pages = content.pages.map((p) => (p.path === page.path ? chosen.page : p));
-    recorded[page.path] = { kind: pageKind(page), option: chosen.id };
+    recorded[page.path] = { kind, option: chosen.id };
   }
 
-  const tpl = campaignTemplateById(body.campaign);
-  if (tpl && !content.pages.some((p) => p.path === "/kampanj")) {
-    content.pages = [...content.pages, tpl.build()];
-  }
-
-  content.onboardingPicks = { style: style.id, pages: recorded, ...(tpl ? { campaign: tpl.id } : {}) };
+  content.onboardingPicks = { style: style.id, pages: recorded };
   if (!isValidSiteContent(content)) return NextResponse.json({ error: t("Ändringen blev ogiltig.") }, { status: 400 });
 
   const { error } = await supabase.from("sites").update({ content }).eq("id", site.id);

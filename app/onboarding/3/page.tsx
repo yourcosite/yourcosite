@@ -33,6 +33,7 @@ const defaultPages: Page[] = [
   { id: "inspiration", label: msg("Inspiration / Portfolio"), menuName: msg("Inspiration"), brief: msg("Bildgalleri med tidigare projekt eller referensjobb."), included: false, removable: true },
   { id: "nyheter", label: msg("Nyheter"), menuName: msg("Nyheter"), brief: msg("Visar era publicerade nyheter och erbjudanden. Tom tills ni skriver och publicerar den första artikeln själva i panelen — inget AI-påhittat innehåll här."), included: false, removable: true, isNew: true },
   { id: "bokning", label: msg("Boka tid"), menuName: msg("Boka tid"), brief: msg("Besökarna bokar tid själva: väljer tjänst, dag och tid och får en bekräftelse på mejl. Ni lägger upp paket, priser och tider under Bokningar när sajten är klar — inget AI-påhittat innehåll här."), included: false, removable: true, isNew: true },
+  { id: "kampanj", label: msg("Kampanjsida"), menuName: msg("Kampanj"), brief: msg("En egen sida för ett erbjudande eller en kampanj, till exempel en julkampanj. Skriv här vad erbjudandet är, vad det kostar och hur länge det gäller. Du väljer utseende på sidan i nästa steg."), included: false, removable: true, isNew: true },
   { id: "kontakt", label: msg("Kontakt"), menuName: msg("Kontakt"), brief: msg("Adress, telefon, e-post, karta och ett kontaktformulär."), included: true, removable: true },
 ];
 
