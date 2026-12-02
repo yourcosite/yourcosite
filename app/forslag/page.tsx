@@ -112,12 +112,20 @@ export default function SuggestionsPage() {
 
       <div className="flex-1 flex flex-col items-center px-6 py-10 md:py-11">
         <div className="w-full max-w-[1040px]">
-          <div className="flex justify-center mb-6">
+          <div className="flex flex-col items-center gap-2 mb-6">
             <div className="inline-flex rounded-full border border-line bg-surface p-1 text-[13.5px] font-semibold">
-              {([["sida", t("Välj sida för sida")], ["helhet", t("Färdiga helhetsförslag")]] as const).map(([m, label]) => (
-                <button key={m} type="button" onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-full ${mode === m ? "bg-ink text-white" : "text-ink-dim"}`}>{label}</button>
+              {([["sida", t("Välj sida för sida"), true], ["helhet", t("Färdiga helhetsförslag"), false]] as const).map(([m, label, rec]) => (
+                <button key={m} type="button" onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-full flex items-center gap-2 ${mode === m ? "bg-ink text-white" : "text-ink-dim"}`}>
+                  {label}
+                  {rec && <span className={`text-[10.5px] tracking-wide px-2 py-0.5 rounded-full ${mode === m ? "bg-accent text-accent-ink" : "bg-accent/40 text-ink"}`}>{t("REKOMMENDERAS")}</span>}
+                </button>
               ))}
             </div>
+            <p className="text-[12.5px] text-ink-dim text-center max-w-[520px]">
+              {mode === "sida"
+                ? t("Full valfrihet: du väljer utseende för varje sida själv.")
+                : t("Snabbast: välj ett färdigt förslag för hela sajten.")}
+            </p>
           </div>
 
           {content && mode === "sida" && <PerPageBuilder content={content} siteName={siteName} />}
