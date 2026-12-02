@@ -10,6 +10,7 @@ import SitePreview from "@/components/SitePreview";
 import { THEME_VARIANTS } from "@/lib/themeVariants";
 import { applyHomeRecipe, recipeForVariant } from "@/lib/homeRecipes";
 import { countImageSlots, type SiteContent } from "@/lib/contentModel";
+import PerPageBuilder from "@/components/forslag/PerPageBuilder";
 
 export default function SuggestionsPage() {
   const t = useT();
@@ -21,6 +22,8 @@ export default function SuggestionsPage() {
   const [uploadedPhotoCount, setUploadedPhotoCount] = useState<number | null>(null);
   const [relinking, setRelinking] = useState(false);
   const [relinkError, setRelinkError] = useState("");
+  // "sida" = välj grundstil och sedan layout för varje sida, "helhet" = de färdiga helhetsförslagen.
+  const [mode, setMode] = useState<"sida" | "helhet">("sida");
 
   // Varje förslag får sin egen ordning på förstasidans sektioner efter heron
   // (se lib/homeRecipes.ts) — samma innehåll, olika uppbyggnad.
@@ -109,7 +112,17 @@ export default function SuggestionsPage() {
 
       <div className="flex-1 flex flex-col items-center px-6 py-10 md:py-11">
         <div className="w-full max-w-[1040px]">
-          <div className="text-center mb-8">
+          <div className="flex justify-center mb-6">
+            <div className="inline-flex rounded-full border border-line bg-surface p-1 text-[13.5px] font-semibold">
+              {([["sida", t("Välj sida för sida")], ["helhet", t("Färdiga helhetsförslag")]] as const).map(([m, label]) => (
+                <button key={m} type="button" onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-full ${mode === m ? "bg-ink text-white" : "text-ink-dim"}`}>{label}</button>
+              ))}
+            </div>
+          </div>
+
+          {content && mode === "sida" && <PerPageBuilder content={content} siteName={siteName} />}
+
+          <div className={`text-center mb-8 ${mode === "sida" ? "hidden" : ""}`}>
             <h1 className="text-[32px] font-medium mb-2.5">{siteName ? t("Här är {name}s nya sajt", { name: siteName }) : t("Här är din nya sajt")}</h1>
             <p className="text-[15.5px] text-ink-dim max-w-[560px] mx-auto">{t("Samma innehåll, {n} olika utseenden. Välj den du gillar bäst — du kan ändra precis allt efteråt.", { n: THEME_VARIANTS.length })}</p>
           </div>
@@ -141,7 +154,7 @@ export default function SuggestionsPage() {
             </div>
           )}
 
-          {content && (
+          {content && mode === "helhet" && (
             <div className="grid sm:grid-cols-2 gap-5.5">
               {THEME_VARIANTS.map((v, variantIndex) => (
                 <div
