@@ -15,6 +15,11 @@ export type UiPin = { id: string; date: string; text: string };
 
 export const UI_PINS: UiPin[] = [
   {
+    id: "campaign-page-2026-12",
+    date: "2026-12-02",
+    text: "Nytt: Skapa kampanjsida under Sidor. Välj en av sex mallar.",
+  },
+  {
     id: "users-2026-11",
     date: "2026-11-30",
     text: "Nytt: Användare. Bjud in kollegor till kontot under Inställningar.",

@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-02-kampanjsida",
+    date: "2026-12-02",
+    icon: "🎄",
+    title: msg("Skapa en kampanjsida"),
+    text: msg("Under Sidor finns nu en knapp, Skapa kampanjsida. Välj bland sex mallar, till exempel Erbjudandet i fokus, Tre paket eller Steg för steg, så läggs sidan i menyn. Sedan byter du texterna och bilderna precis som på andra sidor."),
+  },
+  {
     id: "2026-11-30-anvandare",
     date: "2026-11-30",
     icon: "👥",

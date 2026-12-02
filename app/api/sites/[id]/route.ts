@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isValidSiteContent, uniquePagePath, type SiteContent } from "@/lib/contentModel";
 import { parentPathOf, movePage, reparentPage, placePage } from "@/lib/pageTree";
+import { campaignTemplateById } from "@/lib/campaignPages";
 import { withErrorLog } from "@/lib/errorLog";
 import { actingOwnerIds, canAdmin, roleIn } from "@/lib/accountAccess";
 
@@ -60,6 +61,17 @@ async function PATCH_handler(request: Request, { params }: { params: { id: strin
     } else {
       updatedPages = [...content.pages, newPage];
     }
+  } else if (action === "addCampaign") {
+    // En kampanjsida av en av mallarna i lib/campaignPages.ts, sist i menyn.
+    const tpl = campaignTemplateById(body.template);
+    if (!tpl) return NextResponse.json({ error: t("Välj en mall för kampanjsidan.") }, { status: 400 });
+    const label = (typeof body.label === "string" ? body.label.trim().slice(0, 60) : "") || "Kampanj";
+    newPath = uniquePagePath(content.pages, label, undefined, undefined);
+    const slug = newPath.replace(/\W+/g, "") || "kampanj";
+    const built = tpl.build({ path: newPath, label });
+    // Unika sektions-id även om flera kampanjsidor skapas.
+    const sections = built.sections.map((sec: any) => ({ ...sec, id: `${slug}-${sec.id}` }));
+    updatedPages = [...content.pages, { ...built, sections }];
   } else if (action === "rename") {
     const path = typeof body.path === "string" ? body.path : "";
     const label = typeof body.label === "string" ? body.label.trim().slice(0, 60) : "";

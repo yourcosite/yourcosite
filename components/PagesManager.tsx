@@ -5,6 +5,9 @@ import { useT } from "@/components/I18nProvider";
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import NewPin, { useNewPin } from "@/components/NewPin";
+import SitePreview from "@/components/SitePreview";
+import { CAMPAIGN_PAGE_TEMPLATES } from "@/lib/campaignPages";
 import type { SiteContent } from "@/lib/contentModel";
 import { pagesInTreeOrder, parentPathOf, childPagesOf, movePage } from "@/lib/pageTree";
 
@@ -51,6 +54,11 @@ export default function PagesManager({
   const [newParent, setNewParent] = useState("");
   const [addError, setAddError] = useState("");
   const [saving, setSaving] = useState(false);
+  // "Skapa kampanjsida": välj en mall (lib/campaignPages.ts), den läggs sist i menyn.
+  const campaignPagePin = useNewPin("campaign-page-2026-12", (site as { created_at?: string | null } | null)?.created_at);
+  const [pickingCampaign, setPickingCampaign] = useState(false);
+  const [campaignLabel, setCampaignLabel] = useState("");
+  const [campaignBusy, setCampaignBusy] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState<{ label: string; path: string } | null>(null);
 
   // Samma sajt-id som redigeraren skickade med hit (se
@@ -97,6 +105,33 @@ export default function PagesManager({
     setNewParent(parent);
     setNewLabel("");
     setAddError("");
+  };
+
+  const addCampaign = async (template: string) => {
+    if (!site) return;
+    setCampaignBusy(template);
+    setAddError("");
+    try {
+      const label = campaignLabel.trim() || t("Kampanj");
+      const res = await fetch(`/api/sites/${site.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "addCampaign", template, label }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAddError(data.error || t("Kunde inte skapa sidan."));
+        return;
+      }
+      applyContent(data.content);
+      setPickingCampaign(false);
+      setJustAdded({ label, path: data.newPath });
+      setJustRemoved(null);
+    } catch {
+      setAddError(t("Kunde inte skapa sidan just nu."));
+    } finally {
+      setCampaignBusy(null);
+    }
   };
 
   const confirmAdd = async () => {
@@ -621,6 +656,53 @@ export default function PagesManager({
                   <OpenLink path={justAdded.path} className="whitespace-nowrap underline">
                     {embedded ? t("Visa sidan →") : t("Öppna i redigeraren →")}
                   </OpenLink>
+                </div>
+              )}
+
+              {!adding && !pickingCampaign && (
+                <button onClick={() => { campaignPagePin.dismiss(); setPickingCampaign(true); setCampaignLabel(""); setAddError(""); }} className="relative flex items-center gap-2 text-ink font-semibold text-[13.5px] py-1.5">
+                  <span aria-hidden>📣</span>{t("Skapa kampanjsida")}
+                  <NewPin id="campaign-page-2026-12" show={campaignPagePin.show} onDismiss={campaignPagePin.dismiss} />
+                </button>
+              )}
+              {pickingCampaign && site && (
+                <div className="border border-line rounded-xl px-4 py-3.5 bg-surface mb-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="text-[13px] font-semibold">{t("Välj en mall för kampanjsidan")}</div>
+                    <button onClick={() => setPickingCampaign(false)} className="text-[12.5px] text-ink-dim underline">{t("Avbryt")}</button>
+                  </div>
+                  <label className="block text-[11.5px] font-semibold text-ink-dim mb-1">{t("Namn i menyn")}</label>
+                  <input
+                    type="text"
+                    value={campaignLabel}
+                    onChange={(e) => setCampaignLabel(e.target.value)}
+                    placeholder={t("t.ex. Julkampanj")}
+                    className="w-full border border-line rounded-lg px-3 py-2 text-[13.5px] mb-3"
+                  />
+                  <div className="grid gap-3">
+                    {CAMPAIGN_PAGE_TEMPLATES.map((tpl) => {
+                      const pg = tpl.build({ path: "/kampanj-forhandsvisning", label: campaignLabel.trim() || t("Kampanj") });
+                      return (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          disabled={!!campaignBusy}
+                          onClick={() => addCampaign(tpl.id)}
+                          className="text-left rounded-xl border border-line overflow-hidden bg-white hover:border-ink-dim disabled:opacity-60"
+                        >
+                          <div className="aspect-[16/10] overflow-hidden relative border-b border-line pointer-events-none">
+                            <div className="absolute top-0 left-0 w-[400%] origin-top-left" style={{ transform: "scale(0.25)" }}>
+                              <SitePreview content={{ ...site.content, pages: [...site.content.pages, pg] }} siteName={site.name || ""} activePath={pg.path} />
+                            </div>
+                          </div>
+                          <div className="px-3 py-2.5">
+                            <div className="font-semibold text-[13.5px]">{campaignBusy === tpl.id ? t("Skapar …") : t(tpl.name)}</div>
+                            <div className="text-[12px] text-ink-dim mt-0.5">{t(tpl.desc)}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
