@@ -45,6 +45,7 @@ import WhatsNewModal, { WHATS_NEW_SEEN_KEY } from "@/components/WhatsNewModal";
 import { WHATS_NEW } from "@/lib/whatsNew";
 import MillieHelpModal, { MILLIE_HELP_SEEN_KEY } from "@/components/MillieHelpModal";
 import { createClient } from "@/lib/supabase/client";
+import { siteAddress } from "@/lib/siteAddress";
 import { installDemoFetch } from "@/lib/demoClient";
 import { ADDON_PRICES, currencyForLocale, formatMoney } from "@/lib/pricing";
 import { isValidSiteContent, GRID_LAYOUTS, GALLERY_LAYOUTS, TEAM_LAYOUTS, MENU_LAYOUTS, MAX_GALLERY_IMAGES, MAX_TEAM_MEMBERS, MAX_MENU_CATEGORIES, MAX_MENU_ITEMS, MAX_FIXTURES, FIXTURES_LAYOUTS, MENU_TAGS, type GalleryLayout, type GridLayout, type TeamLayout, type MenuLayout, type SiteContent } from "@/lib/contentModel";
@@ -258,6 +259,9 @@ type SiteMeta = {
   id: string;
   name: string;
   domain: string | null;
+  slug?: string | null;
+  custom_domain?: string | null;
+  custom_domain_status?: string | null;
   status: "draft" | "live" | "pausad";
   privacy_policy_mode: "uploaded" | "generated" | null;
   privacy_policy_file_url: string | null;
@@ -2013,6 +2017,8 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   useEffect(() => {
     setDockMenu(null);
   }, [selection?.key]);
+  // Adressen sajten nås på: den egna domänen om en är kopplad, annars gratisadressen.
+  const siteAddr = site ? siteAddress(site) : null;
   const capFirst = (x: string) => (x ? x.charAt(0).toLocaleUpperCase(locale || "sv") + x.slice(1) : x);
   const dockBtn = "flex items-center gap-1.5 text-[12px] font-semibold bg-surface border border-line rounded-full px-2.5 py-1 text-ink hover:border-ink flex-shrink-0 disabled:opacity-60";
 
@@ -2057,7 +2063,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               <div className="text-[14px] font-semibold truncate">{site?.name || t("Din sajt")}</div>
               <div className="text-[11.5px] text-ink-dim truncate">
                 {site ? (site.status === "live" ? t("Live") : t("Utkast")) : "…"}
-                {site?.domain ? ` · ${site.domain}` : t(" · ingen domän ännu")}
+                {siteAddr ? ` · ${siteAddr}` : t(" · ingen domän ännu")}
               </div>
             </div>
           </div>
@@ -2194,7 +2200,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   <div className="w-2.5 h-2.5 rounded-full bg-[#E8B14A]" />
                   <div className="w-2.5 h-2.5 rounded-full bg-[#58C36C]" />
                   <div className="flex-1 text-center text-[11.5px] text-ink-dim truncate px-2">
-                    {site?.name?.toLowerCase().replace(/\s+/g, "")}.yourcosite.com{activePath !== "/" ? activePath : ""}
+                    {siteAddr || `${site?.name?.toLowerCase().replace(/\s+/g, "")}.yourcosite.com`}{activePath !== "/" ? activePath : ""}
                   </div>
                 </div>
                 <div className="flex-1 overflow-y-auto relative" onClick={() => panel && setPanel(null)}>
@@ -2340,6 +2346,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               siteId={site.id}
               status={site.status}
               onStatus={(st) => setSite((prev) => (prev ? { ...prev, status: st } : prev))}
+              onAddress={(a) => setSite((prev) => (prev && (prev.custom_domain ?? null) === a.custom_domain && (a.slug == null || prev.slug === a.slug) ? prev : prev ? { ...prev, custom_domain: a.custom_domain, ...(a.slug ? { slug: a.slug } : {}) } : prev))}
               onClose={() => setPublishOpen(false)}
             />
           )}

@@ -18,11 +18,14 @@ export default function PublishModal({
   siteId,
   status,
   onStatus,
+  onAddress,
   onClose,
 }: {
   siteId: string;
   status: "draft" | "live" | "pausad";
   onStatus: (s: "draft" | "live") => void;
+  // Meddelar redigeraren när den egna domänen eller gratisadressen ändras, så att toppfältet stämmer.
+  onAddress?: (a: { custom_domain: string | null; slug: string | null }) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -35,6 +38,10 @@ export default function PublishModal({
   const [showcase, setShowcase] = useState(false);
   const [shotBusy, setShotBusy] = useState(false);
   const live = status === "live";
+  useEffect(() => {
+    if (info) onAddress?.({ custom_domain: info.domain ?? null, slug: (info as { slug?: string | null }).slug ?? null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [info?.domain, (info as { slug?: string | null } | null)?.slug]);
 
   const load = async () => {
     setBusy("check");
