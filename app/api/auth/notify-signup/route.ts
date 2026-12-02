@@ -30,8 +30,28 @@ async function POST_handler(request: Request) {
     .maybeSingle();
   if (!p) return NextResponse.json({ ok: true });
 
+  // Har personen en väntande inbjudan till ett annat konto är det en ny
+  // användare på ett befintligt konto, inte en ny kund.
+  let invitedTo: { owner: string; role: string } | null = null;
+  if (p.email) {
+    const { data: inv } = await admin
+      .from("account_invites")
+      .select("owner_id, role")
+      .ilike("email", p.email)
+      .is("accepted_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (inv) {
+      const { data: o } = await admin.from("profiles").select("full_name, company_name, email").eq("id", inv.owner_id).maybeSingle();
+      invitedTo = { owner: o?.company_name || o?.full_name || o?.email || "ett konto", role: inv.role === "admin" ? "administratör" : "redaktör" };
+    }
+  }
+
   const rows: [string, string][] = [
     ["Namn", p.full_name || "-"],
+    ...(invitedTo ? ([["Inbjuden till", `${invitedTo.owner} (${invitedTo.role})`]] as [string, string][]) : []),
     ["Företag", p.company_name || "-"],
     ["Organisationsnummer", p.org_number || "-"],
     ["E-post", p.email || "-"],
@@ -40,12 +60,16 @@ async function POST_handler(request: Request) {
     ["Land", p.country || "-"],
     ["Språk", p.language || "-"],
   ];
+  const lead = invitedTo ? "En inbjuden användare har skapat konto." : "En ny kund har skapat konto.";
+  const subject = invitedTo
+    ? `Ny användare i YourCoSite: ${p.full_name || p.email} (inbjuden till ${invitedTo.owner})`
+    : `Ny kund i YourCoSite: ${p.company_name || p.full_name || p.email}`;
   await sendEmail({
     to: process.env.ALERT_EMAIL || "hej@cskb.se",
-    subject: `Ny kund i YourCoSite: ${p.company_name || p.full_name || p.email}`,
-    text: ["En ny kund har skapat konto.", "", ...rows.map(([k, v]) => `${k}: ${v}`), "", "https://www.yourcosite.com/admin/kunder"].join("\n"),
+    subject,
+    text: [lead, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", "https://www.yourcosite.com/admin/kunder"].join("\n"),
     html:
-      `<p style="margin:0 0 12px">En ny kund har skapat konto.</p>` +
+      `<p style="margin:0 0 12px">${lead}</p>` +
       rows.map(([k, v]) => `<p style="margin:0 0 4px"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`).join("") +
       `<p style="margin:12px 0 0"><a href="https://www.yourcosite.com/admin/kunder">Öppna kundlistan</a></p>`,
     ...(p.email ? { replyTo: p.email } : {}),
