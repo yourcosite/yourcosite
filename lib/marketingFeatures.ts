@@ -17,6 +17,7 @@ export const features = [
   { icon: "bulb", title: msg("Förbättra"), body: msg("En checklista som visar vad som kan bli bättre på sajten. Fixa det med Millie med ett klick.") },
   { icon: "image", title: msg("Dina bilder"), body: msg("Ladda upp bilder en gång. Millie kan använda dem, byta ut dem och skriva bildtexter åt dig.") },
   { icon: "design", title: msg("Design på ett ställe"), body: msg("Byt färger, typsnitt, knappar och layout för hela sajten. Formulär och knappar följer med.") },
+  { icon: "layout", title: msg("Välj utseende sida för sida"), body: msg("Välj grundstil och sedan hur varje sida ska se ut, med din egen text, dina färger och din logga. Du kan också välja en egen kampanjsida bland flera mallar.") },
   { icon: "people", title: msg("Flera användare på kontot"), body: msg("Bjud in kollegor via e-post. Redaktörer redigerar sajten och svarar på bokningar, administratörer kan dessutom publicera och bjuda in fler. Fakturering stannar hos dig som äger kontot.") },
   { icon: "bell", title: msg("Kampanjer med schema"), body: msg("Lägg in en toppremsa, ett rullande textband, en kampanjhero eller en ruta som glider in. Du skriver texten själv, väljer start och slut, och sajten sköter resten. Med eller utan nedräkning."), },
   { icon: "crop", title: msg("Beskär bilden där du vill"), body: msg("Välj vilken del av en bild som ska synas, just på den ytan, och se förhandsvisningen innan du sparar. Samma bild kan beskäras olika på olika ställen."), },
