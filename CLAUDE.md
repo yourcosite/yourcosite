@@ -18,4 +18,5 @@
 
 ## Övrigt
 - Språk i UI: svenska, alla texter via `t()` / `msg()`.
+- Översättningar: varje ny eller ändrad UI-text ska översättas till ALLA språk direkt (`lib/i18n/en.json`, `da.json`, `de.json`, `es.json`, `fi.json`, `fr.json`), så inget faller tillbaka på svenska. Behåll platshållare som `{name}` och `{n}` oförändrade.
 - Kör `npx tsc --noEmit` före push. Deploy sker från `main`.
