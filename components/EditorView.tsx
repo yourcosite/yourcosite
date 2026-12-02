@@ -2064,6 +2064,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               <div className="text-[11.5px] text-ink-dim truncate">
                 {site ? (site.status === "live" ? t("Live") : t("Utkast")) : "…"}
                 {siteAddr ? ` · ${siteAddr}` : t(" · ingen domän ännu")}
+                {site?.custom_domain && site.custom_domain_status !== "active" && <span className="text-[#B45309] font-semibold">{t(" (väntar på DNS)")}</span>}
               </div>
             </div>
           </div>
@@ -2346,7 +2347,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               siteId={site.id}
               status={site.status}
               onStatus={(st) => setSite((prev) => (prev ? { ...prev, status: st } : prev))}
-              onAddress={(a) => setSite((prev) => (prev && (prev.custom_domain ?? null) === a.custom_domain && (a.slug == null || prev.slug === a.slug) ? prev : prev ? { ...prev, custom_domain: a.custom_domain, ...(a.slug ? { slug: a.slug } : {}) } : prev))}
+              onAddress={(a) => setSite((prev) => (prev ? { ...prev, custom_domain: a.custom_domain, custom_domain_status: a.status, ...(a.slug ? { slug: a.slug } : {}) } : prev))}
               onClose={() => setPublishOpen(false)}
             />
           )}

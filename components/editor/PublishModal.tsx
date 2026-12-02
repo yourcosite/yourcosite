@@ -25,7 +25,7 @@ export default function PublishModal({
   status: "draft" | "live" | "pausad";
   onStatus: (s: "draft" | "live") => void;
   // Meddelar redigeraren när den egna domänen eller gratisadressen ändras, så att toppfältet stämmer.
-  onAddress?: (a: { custom_domain: string | null; slug: string | null }) => void;
+  onAddress?: (a: { custom_domain: string | null; slug: string | null; status: string | null }) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -39,9 +39,9 @@ export default function PublishModal({
   const [shotBusy, setShotBusy] = useState(false);
   const live = status === "live";
   useEffect(() => {
-    if (info) onAddress?.({ custom_domain: info.domain ?? null, slug: (info as { slug?: string | null }).slug ?? null });
+    if (info) onAddress?.({ custom_domain: info.domain ?? null, slug: info.slug ?? null, status: info.status ?? null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [info?.domain, (info as { slug?: string | null } | null)?.slug]);
+  }, [info?.domain, info?.slug, info?.status]);
 
   const load = async () => {
     setBusy("check");
