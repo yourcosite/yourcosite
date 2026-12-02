@@ -2566,6 +2566,18 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                     </span>
                                       </>
                 )}
+                {dockMenu && (
+                  <button
+                    type="button"
+                    onClick={() => setDockMenu(null)}
+                    aria-label={t("Minimera")}
+                    title={t("Minimera rutan")}
+                    className="ml-auto flex items-center gap-1 text-[12px] font-semibold text-ink border border-line rounded-full px-2.5 py-1 bg-bg hover:border-ink"
+                  >
+                    {t("Minimera")}
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="6 9 12 15 18 9" /></svg>
+                  </button>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5 mb-2" role="toolbar" aria-label={t("Verktyg")}>
                 <input ref={replaceFileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => void replaceImageWithFile(e.target.files?.[0])} />
@@ -2590,19 +2602,6 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   className="mb-2 max-h-[42vh] overflow-y-auto rounded-xl border border-line bg-surface p-2.5 grid gap-3"
                   onClick={(e) => { if ((e.target as HTMLElement).closest("button")) setDockMenu(null); }}
                 >
-                  <div className="sticky top-0 z-10 -mt-1 -mx-1 px-1 pt-1 pb-1 bg-surface flex items-center justify-between gap-2">
-                    <span className="text-[12px] font-semibold text-ink-dim">{dockMenu === "edit" ? t("Redigera") : t("Förslag")}</span>
-                    <button
-                      type="button"
-                      onClick={() => setDockMenu(null)}
-                      aria-label={t("Minimera")}
-                      title={t("Minimera")}
-                      className="flex items-center gap-1 text-[12px] font-semibold text-ink border border-line rounded-full px-2.5 py-0.5 bg-bg hover:border-ink"
-                    >
-                      {t("Minimera")}
-                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="6 9 12 15 18 9" /></svg>
-                    </button>
-                  </div>
                   {dockMenu === "edit" && selection && content && (
                     <>
 {(selection.target === "image" || canAddGalleryImages || !!selectedSectionImage) && (
