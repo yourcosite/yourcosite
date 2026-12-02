@@ -66,6 +66,7 @@ export default function CustomerDetailClient({
   initialNotes,
   supportHistory,
   activity,
+  accountUsers,
   canEdit,
   isSuperadmin,
 }: {
@@ -73,6 +74,7 @@ export default function CustomerDetailClient({
   initialNotes: Note[];
   supportHistory: SupportItem[];
   activity: Activity[];
+  accountUsers: { id: string; name: string; email: string; role: string; pending: boolean }[];
   canEdit: boolean;
   isSuperadmin: boolean;
 }) {
@@ -608,6 +610,28 @@ export default function CustomerDetailClient({
               </div>
             )}
             <Link href="/admin/meddelanden" className="text-[12.5px] font-semibold text-ink underline mt-3 inline-block">Öppna inkorgen</Link>
+          </div>
+
+          <div className="bg-surface border border-line rounded-2xl p-5.5">
+            <div className="font-semibold text-[15.5px] mb-3">Användare på kontot</div>
+            {accountUsers.length === 0 ? (
+              <p className="text-[13px] text-ink-dim">Inga extra användare. Kunden kan bjuda in kollegor under Inställningar, Användare.</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {accountUsers.map((u) => (
+                  <div key={u.id} className="flex items-center justify-between gap-3 text-[13.5px]">
+                    <div className="min-w-0">
+                      <div className="font-medium truncate">{u.name || u.email}</div>
+                      {u.name && <div className="text-[12px] text-ink-dim truncate">{u.email}</div>}
+                    </div>
+                    <span className="text-[12px] text-ink-dim shrink-0">
+                      {u.role === "admin" ? "Admin" : "Redaktör"}
+                      {u.pending ? " · väntar på svar" : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {canEdit && <ImportSiteCard customerId={customer.id} />}

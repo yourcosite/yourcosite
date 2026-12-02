@@ -2,6 +2,7 @@ import { siteAddress } from "@/lib/siteAddress";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CustomerDetailClient from "./CustomerDetailClient";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function CustomerDetailPage({ params }: { params: { id: string } }) {
   const supabase = await createClient();
@@ -67,6 +68,27 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
     activity = data ?? [];
   }
 
+  // Användare på kontot (supabase/flera-anvandare.sql)
+  const accountUsers: { id: string; name: string; email: string; role: string; pending: boolean }[] = [];
+  try {
+    const admin = createAdminClient();
+    const { data: ms } = await admin.from("account_members").select("user_id, role").eq("owner_id", params.id).order("created_at");
+    if (ms && ms.length) {
+      const { data: profs } = await admin.from("profiles").select("id, full_name, email").in("id", ms.map((m: any) => m.user_id));
+      const by = new Map((profs ?? []).map((p: any) => [p.id, p]));
+      for (const m of ms as any[]) {
+        const p: any = by.get(m.user_id);
+        accountUsers.push({ id: m.user_id, name: p?.full_name || "", email: p?.email || "", role: m.role, pending: false });
+      }
+    }
+    const { data: inv } = await admin
+      .from("account_invites").select("id, email, role")
+      .eq("owner_id", params.id).is("accepted_at", null).gt("expires_at", new Date().toISOString());
+    for (const i of (inv ?? []) as any[]) accountUsers.push({ id: i.id, name: "", email: i.email, role: i.role, pending: true });
+  } catch {
+    /* tabellerna saknas än */
+  }
+
   const canEdit = role === "admin" || role === "superadmin";
   const isSuperadmin = role === "superadmin";
 
@@ -76,6 +98,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
       supportHistory={supportHistory}
       initialNotes={notes ?? []}
       activity={activity}
+      accountUsers={accountUsers}
       canEdit={canEdit}
       isSuperadmin={isSuperadmin}
     />
