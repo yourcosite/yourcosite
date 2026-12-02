@@ -609,10 +609,16 @@ const CTA_STYLE_SCHEMA = {
   description:
     "Knappstil för knapparna i BARA den här sektionen (annars gäller sajtens): pill = runda fyllda, square = kantiga, underline = understruken, soft = mjukt tonad, outline = bara ram, rounded = mjukt rundade fyllda, gradient = färgton. auto = ta bort och följ sajten igen. Sätt bara när kunden ber om en annan knappstil på en enskild sektion/knapp; ändra annars theme.buttonStyle för hela sajten. Behåll ett redan satt värde när du skriver om sektionen av annan anledning.",
 };
+const IMAGE_SHAPE_SCHEMA = {
+  type: "string",
+  enum: ["rounded", "oval", "circle", "soft", "none"],
+  description:
+    "Formen på sektionens (huvud)bild: rounded = rundade hörn, oval = oval/ellips, circle = helt rund (cirkel), soft = mjuka, tonade/suddiga kanter som löses upp i bakgrunden. none = ta bort och visa bilden som vanligt. Sätt bara när kunden ber om rund/oval/rundad/mjuk/suddig kant på bilden i just den sektionen. Behåll ett redan satt värde när du skriver om sektionen av annan anledning. Gäller bilder som ligger bredvid/ovanför texten, inte en bild som är helbreddsbakgrund.",
+};
 export const SECTION_SCHEMA = {
   anyOf: RAW_SECTION_SCHEMA.anyOf.map((variant) => ({
     ...variant,
-    properties: { ...variant.properties, spacing: SPACING_SCHEMA, textAlign: TEXT_ALIGN_SCHEMA, fadeBottom: FADE_BOTTOM_SCHEMA, fadeTop: FADE_TOP_SCHEMA, ctaStyle: CTA_STYLE_SCHEMA },
+    properties: { ...variant.properties, spacing: SPACING_SCHEMA, textAlign: TEXT_ALIGN_SCHEMA, fadeBottom: FADE_BOTTOM_SCHEMA, fadeTop: FADE_TOP_SCHEMA, ctaStyle: CTA_STYLE_SCHEMA, imageShape: IMAGE_SHAPE_SCHEMA },
   })),
 };
 

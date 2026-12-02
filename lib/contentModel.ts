@@ -631,6 +631,8 @@ export interface SectionExtras {
   fadeTop?: boolean;
   // Egen knappstil på knapparna i just den här sektionen (annars sajtens theme.buttonStyle).
   ctaStyle?: ButtonStyle;
+  // Form på sektionens huvudbild: rundad, oval, cirkel eller mjuka (tonade) kanter.
+  imageShape?: "rounded" | "oval" | "circle" | "soft";
 }
 
 // Spelschema och resultat för ett lag: kommande matcher och spelade matcher

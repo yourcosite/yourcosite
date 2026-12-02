@@ -182,6 +182,8 @@ type SitePreviewProps = Parameters<typeof SitePreviewInner>[0] & {
 
 // Bildtexter (alt) per bild-url, se SiteContent.imageAlts. Läses av ImageOrArt.
 const ImageAltContext = createContext<Record<string, string> | undefined>(undefined);
+// Bildform per bild-url (section.imageShape), se ImageOrArt.
+const ImageShapeContext = createContext<Record<string, string> | undefined>(undefined);
 const ImageFocusContext = createContext<Record<string, { x: number; y: number }> | undefined>(undefined);
 
 // Adressen till en sida. basePath "/" betyder att sajten ligger på roten av en
@@ -2185,11 +2187,19 @@ function ImageOrArt({
   const imgAlt = (imageUrl && imageAlts?.[imageUrl]) || "";
   const focus = useContext(ImageFocusContext);
   const fp = imageUrl ? focus?.[imageUrl] : undefined;
+  const shapeMap = useContext(ImageShapeContext);
+  const shape = !fill && imageUrl ? shapeMap?.[imageUrl] : undefined;
+  const shapeStyle: React.CSSProperties =
+    shape === "rounded" ? { borderRadius: 28 }
+    : shape === "oval" ? { borderRadius: "50%" }
+    : shape === "circle" ? { borderRadius: "50%", aspectRatio: "1 / 1" }
+    : shape === "soft" ? { WebkitMaskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)", background: "transparent" }
+    : {};
   const openable = !selectable && !!onOpen && !!imageUrl;
   return (
     <div
       className={`${fill ? "absolute inset-0" : "relative"} overflow-hidden group ${selectable ? "cursor-pointer" : ""} ${openable ? "cursor-zoom-in" : ""} ${className || ""}`}
-      style={{ background: art, outline: selected ? "3px solid #C6FF5E" : undefined, outlineOffset: selected ? "-3px" : undefined }}
+      style={{ background: art, ...shapeStyle, outline: selected ? "3px solid #C6FF5E" : undefined, outlineOffset: selected ? "-3px" : undefined }}
       onClick={selectable ? (e) => { e.stopPropagation(); onSelect?.(); } : openable ? (e) => { e.stopPropagation(); onOpen?.(); } : undefined}
       onKeyDown={openable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen?.(); } } : undefined}
       tabIndex={openable ? 0 : undefined}
@@ -7517,7 +7527,9 @@ function SectionBlock(
   const secAny = inner.section as any;
   if (secAny.imageUrl && secAny.imageFocus) focusMap[secAny.imageUrl] = secAny.imageFocus;
   if (Array.isArray(secAny.items)) for (const it of secAny.items) if (it?.imageUrl && it.focus) focusMap[it.imageUrl] = it.focus;
-  const rendered = <ImageFocusContext.Provider value={focusMap}><SectionBlockInner {...inner} /></ImageFocusContext.Provider>;
+  const shapeMap: Record<string, string> = {};
+  if (secAny.imageUrl && secAny.imageShape) shapeMap[secAny.imageUrl] = secAny.imageShape;
+  const rendered = <ImageShapeContext.Provider value={shapeMap}><ImageFocusContext.Provider value={focusMap}><SectionBlockInner {...inner} /></ImageFocusContext.Provider></ImageShapeContext.Provider>;
 
   if (!inner.editable || !inner.pagePath) return rendered;
 

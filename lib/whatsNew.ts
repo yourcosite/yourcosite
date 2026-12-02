@@ -15,6 +15,14 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-02-bildform",
+    date: "2026-12-02",
+    icon: "⭕",
+    title: msg("Runda och mjuka bilder"),
+    text: msg("Millie kan nu göra en bild rund, oval, rundad i hörnen eller med mjuka, tonade kanter. Funkar på bilder som ligger bredvid eller ovanför texten. Skriv vilken bild du menar och vilken form du vill ha."),
+    try: msg("Gör bilden högst upp på kontaktsidan rund med mjuka kanter"),
+  },
+  {
     id: "2026-12-02-kampanjsida",
     date: "2026-12-02",
     icon: "🎄",

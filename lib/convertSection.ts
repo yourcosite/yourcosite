@@ -16,7 +16,7 @@ function textOf(items: unknown): Sec[] {
     .slice(0, 24);
 }
 
-const KEEP = ["bgColor", "spacing", "textAlign", "fadeTop", "fadeBottom", "ctaStyle", "ctaColor"];
+const KEEP = ["bgColor", "spacing", "textAlign", "fadeTop", "fadeBottom", "ctaStyle", "ctaColor", "imageShape"];
 
 export function convertSection(old: Sec, type: string, layout: string): Sec | null {
   if (!CONVERTIBLE_TYPES.includes(type)) return null;
