@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { USD_SEK } from "@/lib/aiUsage";
+import { usdSekRate } from "@/lib/aiUsage";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ const KIND_LABELS: Record<string, string> = {
   translate: "Översättning av support",
 };
 
-const kr = (usd: number) => `${(usd * USD_SEK).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
+const makeKr = (rate: number) => (usd: number) => `${(usd * rate).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
 
 const ym = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 
@@ -33,6 +33,8 @@ export default async function AdminAiKostnadPage({ searchParams }: { searchParam
   const isCurrent = now.getTime() === curStart.getTime();
   const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
   const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  const { rate: USD_SEK, live } = await usdSekRate(now, new Date(next.getTime() - 86400000));
+  const kr = makeKr(USD_SEK);
   const monthStart = now.toISOString();
   const monthEnd = next.toISOString();
 
@@ -83,7 +85,7 @@ export default async function AdminAiKostnadPage({ searchParams }: { searchParam
           </div>
         </div>
         <p className="text-[14px] text-ink-dim mt-1.5">
-          Verklig förbrukning för {monthName}{isCurrent ? " (hittills)" : ""}, uträknad från det varje AI-anrop faktiskt använde. Räknat med {USD_SEK} kr per dollar.
+          Verklig förbrukning för {monthName}{isCurrent ? " (hittills)" : ""}, uträknad från det varje AI-anrop faktiskt använde. {live ? `Räknat med ${USD_SEK.toLocaleString("sv-SE", { maximumFractionDigits: 3 })} kr per dollar (månadens snittkurs, ECB).` : `Kursen kunde inte hämtas just nu, så det är räknat med ungefärligt ${USD_SEK} kr per dollar.`}
         </p>
       </div>
 

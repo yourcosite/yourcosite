@@ -52,5 +52,27 @@ export async function logAiUsage(opts: {
   }
 }
 
-// Ungefärlig växelkurs för visning i admin (kronor per dollar).
+// Reservkurs (kronor per dollar) om kurskällan inte svarar.
 export const USD_SEK = 10;
+
+// Riktig växelkurs USD till SEK: snittet av ECB:s dagskurser (frankfurter.app,
+// gratis, ingen nyckel) för perioden. Cachas i en timme. Faller tillbaka på
+// USD_SEK och säger det i `live: false`.
+export async function usdSekRate(from: Date, to: Date = new Date()): Promise<{ rate: number; live: boolean }> {
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const end = to.getTime() > Date.now() ? new Date() : to;
+  try {
+    const res = await fetch(`https://api.frankfurter.app/${day(from)}..${day(end)}?from=USD&to=SEK`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const json = (await res.json()) as { rates?: Record<string, { SEK?: number }> };
+    const vals = Object.values(json.rates ?? {}).map((r) => r.SEK).filter((v): v is number => typeof v === "number" && v > 0);
+    if (!vals.length) throw new Error("tomt svar");
+    return { rate: vals.reduce((a, b) => a + b, 0) / vals.length, live: true };
+  } catch (e) {
+    console.error("[aiUsage] kunde inte hämta växelkurs", e);
+    return { rate: USD_SEK, live: false };
+  }
+}

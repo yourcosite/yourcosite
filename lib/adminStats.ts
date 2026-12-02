@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { USD_SEK } from "@/lib/aiUsage";
+import { usdSekRate } from "@/lib/aiUsage";
 import { metaConfigured } from "@/lib/metaPublish";
 import { accountStats, postStats, type AccountStats, type PostStats } from "@/lib/metaStats";
 
@@ -120,7 +120,7 @@ export async function collectStats(days: number): Promise<StatsData> {
     customers: { total, fresh, prevFresh },
     sites: { live: sites.filter((s) => s.status === "live").length, draft: sites.filter((s) => s.status === "draft").length },
     views: { now: viewsNow, prev: viewsPrev, top },
-    aiCostSek: aiUsd * USD_SEK,
+    aiCostSek: aiUsd * (await usdSekRate(new Date(now - days * DAY))).rate,
     errors,
     social: { configured, account, prevAccount, posts, awaiting, approved, failed },
   };
