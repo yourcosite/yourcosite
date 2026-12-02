@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import { USD_SEK } from "@/lib/aiUsage";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +17,30 @@ const KIND_LABELS: Record<string, string> = {
 
 const kr = (usd: number) => `${(usd * USD_SEK).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
 
-export default async function AdminAiKostnadPage() {
+const ym = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+
+export default async function AdminAiKostnadPage({ searchParams }: { searchParams?: { m?: string } }) {
   const supabase = await createClient();
-  const now = new Date();
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const today = new Date();
+  const curStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+  // ?m=ÅÅÅÅ-MM väljer månad; ogiltigt eller framtida värde ger innevarande månad.
+  const mm = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(searchParams?.m ?? "");
+  let now = curStart;
+  if (mm) {
+    const d = new Date(Date.UTC(Number(mm[1]), Number(mm[2]) - 1, 1));
+    if (d <= curStart) now = d;
+  }
+  const isCurrent = now.getTime() === curStart.getTime();
+  const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  const monthStart = now.toISOString();
+  const monthEnd = next.toISOString();
 
   const { data } = await supabase
     .from("ai_usage")
     .select("created_at, user_id, kind, cost_usd, input_tokens, output_tokens")
     .gte("created_at", monthStart)
+    .lt("created_at", monthEnd)
     .order("created_at", { ascending: false })
     .limit(50000);
   const rows = ((data ?? []) as Row[]).map((r) => ({ ...r, cost_usd: Number(r.cost_usd) }));
@@ -54,14 +70,25 @@ export default async function AdminAiKostnadPage() {
   return (
     <div className="px-4 md:px-11 py-6 md:py-7.5">
       <div className="mb-6">
-        <h1 className="text-[24px] md:text-[28px] font-medium font-serif">AI-kostnad</h1>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h1 className="text-[24px] md:text-[28px] font-medium font-serif">AI-kostnad</h1>
+          <div className="flex items-center gap-2 text-[13px]">
+            <Link href={`/admin/ai-kostnad?m=${ym(prev)}`} className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2">← Föregående</Link>
+            <span className="px-2 font-semibold capitalize">{monthName}</span>
+            {isCurrent ? (
+              <span className="px-3 py-1.5 rounded-lg border border-line text-ink-dim opacity-50">Nästa →</span>
+            ) : (
+              <Link href={isCurrent || ym(next) === ym(curStart) ? "/admin/ai-kostnad" : `/admin/ai-kostnad?m=${ym(next)}`} className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2">Nästa →</Link>
+            )}
+          </div>
+        </div>
         <p className="text-[14px] text-ink-dim mt-1.5">
-          Verklig förbrukning för {monthName}, uträknad från det varje AI-anrop faktiskt använde. Räknat med {USD_SEK} kr per dollar.
+          Verklig förbrukning för {monthName}{isCurrent ? " (hittills)" : ""}, uträknad från det varje AI-anrop faktiskt använde. Räknat med {USD_SEK} kr per dollar.
         </p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-        <Card label="Kostnad hittills" value={kr(total)} />
+        <Card label={isCurrent ? "Kostnad hittills" : "Kostnad i månaden"} value={kr(total)} />
         <Card label="Antal AI-anrop" value={String(rows.length)} />
         <Card label="Snitt per ändring" value={edit ? kr(edit.cost / edit.n) : "–"} />
         <Card label="Snitt per bygge" value={gen ? kr(gen.cost / gen.n) : "–"} />
