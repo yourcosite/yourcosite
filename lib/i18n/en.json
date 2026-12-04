@@ -3277,5 +3277,6 @@
   "varm": "warm",
   "Ångra": "Undo",
   "Ta bort \"Läs mer\"-länken": "Remove the \"Read more\" link",
-  "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie can now remove the \"Read more →\" line under a text, both in About sections and in boxes. For example, tell her to remove the link in the gift card section."
+  "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie can now remove the \"Read more →\" line under a text, both in About sections and in boxes. For example, tell her to remove the link in the gift card section.",
+  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Do you really want to remove {name}? You can undo right afterwards."
 }

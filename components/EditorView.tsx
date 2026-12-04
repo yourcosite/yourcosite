@@ -2827,7 +2827,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   if (selection.target === "field" && selection.sectionId !== "__header__") {
                     return (
                       <>
-                        <button type="button" disabled={busy} className={del} onClick={() => run({ mode: "field", field: selection.field }, isLinkField ? t("Klart! Knappen är borttagen. Du kan ångra med knappen om du ändrar dig.") : t("Klart! Texten är borttagen. Du kan ångra med knappen om du ändrar dig."))}>
+                        <button type="button" disabled={busy} className={del} onClick={() => run({ mode: "field", field: selection.field }, isLinkField ? t("Klart! Knappen är borttagen. Du kan ångra med knappen om du ändrar dig.") : t("Klart! Texten är borttagen. Du kan ångra med knappen om du ändrar dig."), t("Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.", { name: selection.label }))}>
                           <YIcon name="trash" size={15} />{isLinkField ? t("Ta bort knappen") : /^stats\.\d+$/.test(selection.field) ? t("Ta bort nyckeltalet") : t("Ta bort texten")}
                         </button>
                         {isItemField && !/^stats\.\d+$/.test(selection.field) && (
@@ -2840,7 +2840,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   }
                   if (selection.target === "image" && selectedGalleryIndex === null && selectedImageUrl) {
                     return (
-                      <button type="button" disabled={busy} className={del} onClick={() => run({ mode: "image", kind: selection.kind, itemIndex: selection.itemIndex }, t("Klart! Bilden är borttagen. Du kan ångra med knappen om du ändrar dig."))}>
+                      <button type="button" disabled={busy} className={del} onClick={() => run({ mode: "image", kind: selection.kind, itemIndex: selection.itemIndex }, t("Klart! Bilden är borttagen. Du kan ångra med knappen om du ändrar dig."), t("Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.", { name: selection.label }))}>
                         <YIcon name="trash" size={15} />{t("Ta bort bilden")}
                       </button>
                     );

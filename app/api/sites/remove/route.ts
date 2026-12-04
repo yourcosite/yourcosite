@@ -77,11 +77,15 @@ async function POST_handler(request: Request) {
       section.stats.splice(n, 1);
     } else if (field === "ctaLabel" || field === "ctaLink") {
       delete section.ctaLabel; delete section.ctaLink; delete section.ctaNewTab;
+      // Om oss-sektionens "Läs mer →"-rad ritas annars ut ändå: dölj den uttryckligen.
+      if (section.type === "about") section.hideLink = true;
     } else if (/^items\.(\d+)\.(ctaLabel|ctaLink|link|linkLabel)$/.test(field)) {
       const n = Number(/^items\.(\d+)\./.exec(field)![1]);
       const item = section.items?.[n];
       if (!item) return fail(t("Hittade inte länken."));
       delete item.ctaLabel; delete item.ctaLink; delete item.link; delete item.linkLabel; delete item.newTab; delete item.ctaNewTab;
+      // Rutornas "Läs mer →"-rad ritas annars ut ändå: dölj den uttryckligen.
+      item.hideLink = true;
     } else if (parseFieldPath(field)) {
       if (!setFieldText(section, field, "")) return fail(t("Hittade inte texten på sidan."));
     } else return fail(t("Den här texten går inte att ta bort här. Be Millie om hjälp."));
