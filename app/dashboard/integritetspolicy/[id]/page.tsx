@@ -22,13 +22,6 @@ export default async function SitePolicyPage({ params }: { params: { id: string 
   if (!site) notFound();
 
   const { data: me } = await supabase.from("profiles").select("full_name").eq("id", user.id).single();
-  const { data: owner } = await supabase
-    .from("profiles")
-    .select("org_number, address_street, address_postal_code, address_city, billing_email, email")
-    .eq("id", site.owner_id)
-    .maybeSingle();
-  const o = (owner ?? {}) as Record<string, string | null>;
-  const addr = [o.address_street, [o.address_postal_code, o.address_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 
   return (
     <div className="min-h-screen bg-bg font-sans flex flex-col">
@@ -44,10 +37,12 @@ export default async function SitePolicyPage({ params }: { params: { id: string 
           siteName={site.name}
           initialMode={(site.privacy_policy_mode as "uploaded" | "generated" | null) ?? null}
           initialFileUrl={site.privacy_policy_file_url ?? null}
+          // Ingen förifyllning från kontots profil: kontot kan tillhöra byrån som
+          // byggt sajten, och policyn ska handla om sajtens företag.
           initial={{
-            orgNumber: site.privacy_policy_org_number || o.org_number || "",
-            address: site.privacy_policy_address || addr,
-            email: site.privacy_policy_email || o.billing_email || o.email || "",
+            orgNumber: site.privacy_policy_org_number || "",
+            address: site.privacy_policy_address || "",
+            email: site.privacy_policy_email || "",
           }}
         />
       </main>

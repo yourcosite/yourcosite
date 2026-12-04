@@ -48,14 +48,21 @@ async function POST_handler(request: Request, { params }: { params: { id: string
       .select("country, phone, vat_number, legal_form, company_register, company_capital, company_representative")
       .eq("id", site.owner_id)
       .maybeSingle();
-    const p = (prof ?? {}) as Record<string, string | null>;
+    // Kontots företagsuppgifter (telefon, moms, bolagsform …) används bara om
+    // organisationsnumret som skrivits in är kontoägarens eget. Annars gäller
+    // policyn ett annat företag (t.ex. en kund till en byrå) och får inte
+    // innehålla byråns uppgifter.
+    const { data: ownProf } = await createAdminClient().from("profiles").select("org_number").eq("id", site.owner_id).maybeSingle();
+    const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
+    const sameCompany = !!digits(ownProf?.org_number) && digits(ownProf?.org_number) === digits(orgNumber);
+    const p = (sameCompany ? (prof ?? {}) : {}) as Record<string, string | null>;
     const text = generatePrivacyPolicyText({
       companyName: site.name,
       orgNumber,
       address,
       email,
       lang: (site as any).language || "sv",
-      country: p.country,
+      country: sameCompany ? p.country : null,
       phone: p.phone,
       vatNumber: p.vat_number,
       legalForm: p.legal_form,
