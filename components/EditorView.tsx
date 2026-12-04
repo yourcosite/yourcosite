@@ -1717,6 +1717,30 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   };
   // Några markerade ord i en text som görs till en länk: [orden](mål).
   const [inlineLinkText, setInlineLinkText] = useState<string | null>(null);
+  // Markering i textrutan "Ändra text" (start, slut). Där vet vi exakt var länken ska ligga.
+  const [draftRange, setDraftRange] = useState<[number, number] | null>(null);
+  const [inlineLinkRange, setInlineLinkRange] = useState<[number, number] | null>(null);
+  const openInlineLinkInDraft = () => {
+    if (!draftRange) return;
+    let [s, e] = draftRange;
+    while (s < e && /\s/.test(textDraft[s])) s++;
+    while (e > s && /\s/.test(textDraft[e - 1])) e--;
+    const words = textDraft.slice(s, e);
+    if (!words) return;
+    if (/[\[\]\n]/.test(words)) {
+      setMessages((m) => [...m, { from: "bot", text: t("Markera ord på en rad och utan hakparenteser för att göra dem till en länk.") }]);
+      return;
+    }
+    setInlineLinkText(words);
+    setInlineLinkRange([s, e]);
+    setLinkChoice("");
+    setLinkCustom("https://");
+    setLinkDocUrl("");
+    setLinkDocName("");
+    setLinkDocError("");
+    setLinkNewTab(false);
+    setLinkEditOpen(true);
+  };
   const openInlineLink = (words: string) => {
     if (selection?.target !== "field" || selectedFieldText === null) return;
     // Orden måste finnas på exakt ett ställe i texten, annars vet vi inte vilka som ska bli länk.
@@ -1743,6 +1767,16 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     if (!/^(\/|https?:\/\/|mailto:|tel:)/i.test(value)) value = `https://${value}`;
     value = value.replace(/\s/g, "%20").replace(/\)/g, "%29");
     if (/[\[\]]/.test(words)) { setLinkDocError(t("Orden får inte innehålla hakparenteser.")); return; }
+    if (inlineLinkRange) {
+      // Från textrutan: lägg länken i utkastet, sparas när kunden trycker Spara.
+      const [s, e] = inlineLinkRange;
+      setTextDraft((d) => `${d.slice(0, s)}[${words}](${value})${d.slice(e)}`);
+      setLinkEditOpen(false);
+      setInlineLinkText(null);
+      setInlineLinkRange(null);
+      setDraftRange(null);
+      return;
+    }
     const raw = selectedFieldText;
     const marks = Array.from(raw.matchAll(/\[[^\]\n]*\]\([^)\s]*\)/g)).map((m) => [m.index as number, (m.index as number) + m[0].length]);
     let idx = -1;
@@ -1779,6 +1813,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   };
   const openLinkEditor = () => {
     setInlineLinkText(null);
+    setInlineLinkRange(null);
     if (selection?.target !== "field" || !selectedLinkField || !content) return;
     const section = content.pages.find((p) => p.path === selection.pagePath)?.sections.find((sec) => sec.id === selection.sectionId);
     const current = section ? getLinkValue(section, selectedLinkField) : "";
@@ -3112,7 +3147,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       </div>
 
             {linkEditOpen && content && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
+              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
                 <div className="bg-surface rounded-2xl p-4 w-full max-w-md shadow-xl">
                   <div className="text-[14px] font-semibold mb-2">{inlineLinkText !== null ? t("Gör orden till en länk") : t("Ändra länk")}</div>
                   <div className="text-[12px] text-ink-dim mb-2 truncate">{inlineLinkText !== null ? `”${inlineLinkText}”` : selection?.label}</div>
@@ -3625,11 +3660,26 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   ) : (
                   <textarea
                     value={textDraft}
-                    onChange={(e) => setTextDraft(e.target.value)}
+                    onChange={(e) => { setTextDraft(e.target.value); setDraftRange(null); }}
+                    onSelect={(e) => { const el = e.currentTarget; setDraftRange(el.selectionEnd > el.selectionStart ? [el.selectionStart, el.selectionEnd] : null); }}
                     rows={6}
                     autoFocus
                     className="w-full bg-bg border border-line rounded-lg p-2 text-[14px] outline-none"
                   />
+                  )}
+                  {!selectedStat && (
+                    <div className="mt-2 flex items-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={openInlineLinkInDraft}
+                        disabled={!draftRange || savingText}
+                        className="text-[12px] font-semibold rounded-full px-3 py-1 border border-line bg-bg disabled:opacity-50"
+                      >
+                        {t("Gör markeringen till en länk")}
+                      </button>
+                      <span className="text-[11.5px] text-ink-dim">{t("Markera ord i rutan först.")}</span>
+                    </div>
                   )}
                   <div className="flex justify-end gap-2 mt-3">
                     <button

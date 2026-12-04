@@ -3288,5 +3288,8 @@
   "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.": "New: a trash can next to the pencil on what you have selected, and select words in a text to turn them into a link.",
   "Papperskorg och länkar i texten": "Trash can and links in the text",
   "Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument.": "Select a text or a button and a red trash can appears next to the pencil. You get a question before anything is removed, and you can undo it. You can also select a few words in a text and press Make the words a link, then choose a page, a web address or a document.",
-  "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "The words appear more than once in the text. Select a longer part so there is only one match."
+  "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "The words appear more than once in the text. Select a longer part so there is only one match.",
+  "Gör markeringen till en länk": "Make the selection a link",
+  "Markera ord i rutan först.": "Select words in the box first.",
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Select words on one line and without square brackets to make them a link."
 }

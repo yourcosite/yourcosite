@@ -3288,5 +3288,8 @@
   "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.": "Uutta: roskakori kynän vieressä valitsemasi kohdalla, ja valitse tekstistä sanoja tehdäksesi niistä linkin.",
   "Papperskorg och länkar i texten": "Roskakori ja linkit tekstissä",
   "Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument.": "Valitse teksti tai painike, niin kynän viereen ilmestyy punainen roskakori. Ennen poistoa kysytään varmistus, ja voit kumota sen. Voit myös valita tekstistä muutaman sanan, painaa Tee sanoista linkki ja valita sivun, verkko-osoitteen tai asiakirjan.",
-  "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "Sanat esiintyvät tekstissä useammin kuin kerran. Valitse pidempi pätkä, jotta osumia on vain yksi."
+  "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "Sanat esiintyvät tekstissä useammin kuin kerran. Valitse pidempi pätkä, jotta osumia on vain yksi.",
+  "Gör markeringen till en länk": "Tee valinnasta linkki",
+  "Markera ord i rutan först.": "Valitse ensin sanoja kentästä.",
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Valitse sanat yhdeltä riviltä ja ilman hakasulkeita tehdäksesi niistä linkin."
 }
