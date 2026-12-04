@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-04-dolj-las-mer",
+    date: "2026-12-04",
+    icon: "✂️",
+    title: msg("Ta bort \"Läs mer\"-länken"),
+    text: msg("Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort."),
+  },
+  {
     id: "2026-12-02-integritetspolicy",
     date: "2026-12-02",
     icon: "🔒",

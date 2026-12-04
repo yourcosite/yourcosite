@@ -105,6 +105,7 @@ const RAW_SECTION_SCHEMA = {
         ctaNewTab: { type: "boolean", description: "true = länken öppnas i ett nytt fönster, false = i samma fönster. Rör bara om kunden ber om det; annars behåll värdet som det är." },
         ctaLink: { type: "string", description: "Vart \"Läs mer →\"-raden leder: en exakt sidväg från pages[].path (t.ex. \"/tjanster\") eller en fullständig extern URL (https://...). Utelämna helt om raden inte ska vara klickbar." },
         linkLabel: { type: "string", description: "Texten på \"Läs mer →\"-raden (utan pilen), t.ex. \"Se alla tjänster\". Utelämna för att behålla \"Läs mer\"." },
+        hideLink: { type: "boolean", description: "true = visa INGEN \"Läs mer →\"-rad alls (kunden vill ta bort länken/raden). false eller utelämnad = raden visas. Sätt true när kunden ber om att ta bort länken, och behåll värdet när du skriver om sektionen av annan anledning." },
       },
       required: ["id", "type", "layout", "heading", "body"],
     },
@@ -155,6 +156,7 @@ const RAW_SECTION_SCHEMA = {
               newTab: { type: "boolean", description: "true = länken öppnas i ett nytt fönster, false = i samma. Rör bara om kunden ber om det; annars behåll värdet." },
               link: { type: "string", description: "Vart \"Läs mer →\"-raden leder: en exakt sidväg från pages[].path (t.ex. \"/tjanster\") eller en fullständig extern URL (https://...). Utelämna helt om raden inte ska vara klickbar." },
               linkLabel: { type: "string", description: "Texten på rutans \"Läs mer →\"-rad (utan pilen). Utelämna för att behålla \"Läs mer\"." },
+              hideLink: { type: "boolean", description: "true = visa INGEN \"Läs mer →\"-rad alls (kunden vill ta bort länken/raden). false eller utelämnad = raden visas. Sätt true när kunden ber om att ta bort länken, och behåll värdet när du skriver om sektionen av annan anledning." },
               icon: {
                 type: "string",
                 enum: ICON_IDS,

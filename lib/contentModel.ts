@@ -229,6 +229,8 @@ export interface AboutSection {
   ctaNewTab?: boolean;
   // Texten på "Läs mer →"-raden. Saknas den står det "Läs mer".
   linkLabel?: string;
+  // true = dölj "Läs mer →"-raden helt.
+  hideLink?: boolean;
 }
 
 export interface GridItem {
@@ -253,6 +255,8 @@ export interface GridItem {
   newTab?: boolean;
   // Texten på rutans "Läs mer →"-rad. Saknas den står det "Läs mer".
   linkLabel?: string;
+  // true = dölj rutans "Läs mer →"-rad helt.
+  hideLink?: boolean;
   // Ikon i rutan (ett id ur lib/gridIcons.tsx). Saknas den väljs en passande
   // ikon automatiskt utifrån texten.
   icon?: string;

@@ -3275,5 +3275,7 @@
   "Uppdatera policyn": "Päivitä käytäntö",
   "← Tillbaka till Kundzonen": "← Takaisin asiakasalueelle",
   "Klart! Länken till integritetspolicyn finns nu i sidfoten på {name}.": "Valmis! Linkki tietosuojakäytäntöön on nyt sivuston {name} alatunnisteessa.",
-  "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Sivuston {name} kävijöiden pitää voida lukea, miten käsittelet heidän henkilötietojaan, etenkin jos sivustolla on yhteydenottolomake tai varaus. Jos sinulla on jo käytäntö, voit ladata sen, muuten kirjoitamme sinulle yksinkertaisen vakiotekstin. Linkki lisätään alatunnisteeseen."
+  "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Sivuston {name} kävijöiden pitää voida lukea, miten käsittelet heidän henkilötietojaan, etenkin jos sivustolla on yhteydenottolomake tai varaus. Jos sinulla on jo käytäntö, voit ladata sen, muuten kirjoitamme sinulle yksinkertaisen vakiotekstin. Linkki lisätään alatunnisteeseen.",
+  "Ta bort \"Läs mer\"-länken": "Poista \"Lue lisää\" -linkki",
+  "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie voi nyt poistaa \"Lue lisää →\" -rivin tekstin alta, sekä Meistä-osioista että ruuduista. Pyydä esimerkiksi poistamaan linkki lahjakorttiosiosta."
 }

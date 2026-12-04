@@ -4649,6 +4649,7 @@ function SectionBlockInner({
               >
                 {section.body}
               </Field>
+              {!(section as any).hideLink && (
               <FieldBadge {...readMoreField("ctaLink", "länken \"Läs mer\"", undefined, (section as any).linkLabel)}>
               <CtaLink
                 link={section.ctaLink} newTab={(section as any).ctaNewTab}
@@ -4660,6 +4661,7 @@ function SectionBlockInner({
                 {(section as any).linkLabel || t("Läs mer")} →
               </CtaLink>
               </FieldBadge>
+              )}
             </div>
           </div>
         );
@@ -4712,6 +4714,7 @@ function SectionBlockInner({
               >
                 {section.body}
               </Field>
+              {!(section as any).hideLink && (
               <FieldBadge {...readMoreField("ctaLink", "länken \"Läs mer\"", undefined, (section as any).linkLabel)}>
               <CtaLink
                 link={section.ctaLink} newTab={(section as any).ctaNewTab}
@@ -4723,6 +4726,7 @@ function SectionBlockInner({
                 {(section as any).linkLabel || t("Läs mer")} →
               </CtaLink>
               </FieldBadge>
+              )}
             </div>
           </div>
         );
@@ -5065,6 +5069,7 @@ function SectionBlockInner({
                     >
                       {item.body}
                     </Field>
+                    {!(item as any).hideLink && (
                     <FieldBadge {...readMoreField("link", "länken \"Läs mer\" i rutan", i, (item as any).linkLabel)}>
                     <CtaLink
                       link={item.link} newTab={(item as any).newTab}
@@ -5076,6 +5081,7 @@ function SectionBlockInner({
                       {(item as any).linkLabel || t("Läs mer")} →
                     </CtaLink>
                     </FieldBadge>
+                    )}
                   </div>
                 );
               })}
@@ -5171,6 +5177,7 @@ function SectionBlockInner({
                     >
                       {item.body}
                     </Field>
+                    {!(item as any).hideLink && (
                     <FieldBadge {...readMoreField("link", "länken \"Läs mer\" i rutan", i, (item as any).linkLabel)}>
                     <CtaLink
                       link={item.link} newTab={(item as any).newTab}
@@ -5182,6 +5189,7 @@ function SectionBlockInner({
                       {(item as any).linkLabel || "Läs mer"} →
                     </CtaLink>
                     </FieldBadge>
+                    )}
                   </div>
                 );
               })}
@@ -5472,11 +5480,13 @@ function SectionBlockInner({
                         {item.body}
                       </Field>
                       <div className="mt-auto">
+                        {!(item as any).hideLink && (
                         <FieldBadge {...readMoreField("link", "knappen i rutan", i, (item as any).linkLabel)}>
                           <CtaPill accent={accent} link={item.link} newTab={(item as any).newTab} basePath={basePath} onNavigate={onNavigate} shape={(item as any).ctaStyle ?? buttonShape} colorOverride={(item as any).ctaColor} size="sm">
                             {(item as any).linkLabel || t("Läs mer")}
                           </CtaPill>
                         </FieldBadge>
+                        )}
                       </div>
                     </div>
                   </div>

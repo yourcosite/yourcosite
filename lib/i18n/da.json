@@ -3275,5 +3275,7 @@
   "Uppdatera policyn": "Opdater politikken",
   "← Tillbaka till Kundzonen": "← Tilbage til Kundezonen",
   "Klart! Länken till integritetspolicyn finns nu i sidfoten på {name}.": "Færdig! Linket til privatlivspolitikken ligger nu i sidefoden på {name}.",
-  "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Besøgende på {name} skal kunne læse, hvordan du behandler deres personoplysninger, især når sitet har kontaktformular eller booking. Har du allerede en politik, kan du uploade den, ellers skriver vi en enkel standardtekst til dig. Et link lægges i sidefoden."
+  "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Besøgende på {name} skal kunne læse, hvordan du behandler deres personoplysninger, især når sitet har kontaktformular eller booking. Har du allerede en politik, kan du uploade den, ellers skriver vi en enkel standardtekst til dig. Et link lægges i sidefoden.",
+  "Ta bort \"Läs mer\"-länken": "Fjern \"Læs mere\"-linket",
+  "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie kan nu fjerne \"Læs mere →\"-linjen under en tekst, både i Om os-sektioner og i bokse. Sig for eksempel, at hun skal fjerne linket i sektionen om gavekort."
 }

@@ -58,7 +58,7 @@ const GROUP_ORDER: SeoGroupId[] = ["basics", "content", "local", "tech", "measur
 
 const SKIP_KEYS = new Set([
   "id", "type", "layout", "imageUrl", "image", "ctaLink", "bgColor", "ctaColor", "ctaStyle", "ctaNewTab",
-  "spacing", "textAlign", "fadeTop", "fadeBottom", "imageShape", "url", "code", "icon", "email", "phone", "path",
+  "spacing", "textAlign", "fadeTop", "fadeBottom", "imageShape", "hideLink", "url", "code", "icon", "email", "phone", "path",
   "platform", "videoUrl", "embedUrl", "iconName", "color", "style", "variant",
 ]);
 
