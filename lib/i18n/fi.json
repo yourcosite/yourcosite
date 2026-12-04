@@ -3278,5 +3278,14 @@
   "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Sivuston {name} kävijöiden pitää voida lukea, miten käsittelet heidän henkilötietojaan, etenkin jos sivustolla on yhteydenottolomake tai varaus. Jos sinulla on jo käytäntö, voit ladata sen, muuten kirjoitamme sinulle yksinkertaisen vakiotekstin. Linkki lisätään alatunnisteeseen.",
   "Ta bort \"Läs mer\"-länken": "Poista \"Lue lisää\" -linkki",
   "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie voi nyt poistaa \"Lue lisää →\" -rivin tekstin alta, sekä Meistä-osioista että ruuduista. Pyydä esimerkiksi poistamaan linkki lahjakorttiosiosta.",
-  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Haluatko varmasti poistaa kohteen {name}? Voit kumota sen heti perään."
+  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Haluatko varmasti poistaa kohteen {name}? Voit kumota sen heti perään.",
+  "Gör orden till en länk": "Tee sanoista linkki",
+  "Välj vart länken ska leda.": "Valitse, minne linkin pitää johtaa.",
+  "Välj vart länken ska leda …": "Valitse, minne linkin pitää johtaa …",
+  "Orden får inte innehålla hakparenteser.": "Sanat eivät saa sisältää hakasulkeita.",
+  "Hittade inte de markerade orden i texten. Är de redan en länk?": "Valittuja sanoja ei löytynyt tekstistä. Ovatko ne jo linkki?",
+  "Klart! Orden är nu en länk. Du kan ångra med knappen om du ändrar dig.": "Valmis! Sanat ovat nyt linkki. Voit kumota painikkeella, jos muutat mielesi.",
+  "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.": "Uutta: roskakori kynän vieressä valitsemasi kohdalla, ja valitse tekstistä sanoja tehdäksesi niistä linkin.",
+  "Papperskorg och länkar i texten": "Roskakori ja linkit tekstissä",
+  "Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument.": "Valitse teksti tai painike, niin kynän viereen ilmestyy punainen roskakori. Ennen poistoa kysytään varmistus, ja voit kumota sen. Voit myös valita tekstistä muutaman sanan, painaa Tee sanoista linkki ja valita sivun, verkko-osoitteen tai asiakirjan."
 }

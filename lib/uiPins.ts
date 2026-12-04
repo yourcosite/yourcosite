@@ -15,6 +15,11 @@ export type UiPin = { id: string; date: string; text: string };
 
 export const UI_PINS: UiPin[] = [
   {
+    id: "field-tools-2026-12",
+    date: "2026-12-04",
+    text: "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.",
+  },
+  {
     id: "campaign-page-2026-12",
     date: "2026-12-02",
     text: "Nytt: Skapa kampanjsida under Sidor. Välj en av sex mallar.",

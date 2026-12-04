@@ -295,7 +295,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const tourChecked = useRef(false);
   const [dockMenu, setDockMenu] = useState<null | "edit" | "tips">(null);
   const campaignsPin = useNewPin("campaigns-2026-11", (site as { created_at?: string | null } | null)?.created_at);
-  const editPin = useNewPin("dock-menus-2026-11", (site as { created_at?: string | null } | null)?.created_at);
+  const editPin = useNewPin("field-tools-2026-12", (site as { created_at?: string | null } | null)?.created_at);
   const [content, setContent] = useState<SiteContent | null>(null);
   // Guiden startar av sig själv första gången en ny kund kommer in (och i demon).
   useEffect(() => {
@@ -1692,7 +1692,77 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     }
   };
   const selectedLinkField = selection?.target === "field" ? linkFieldFor(selection.field) : null;
+  // Papperskorgen bredvid pennan i förhandsvisningen: samma borttagning som i
+  // Redigera-menyn, med en fråga först. Går att ångra.
+  const removeSelectedField = () => {
+    if (selection?.target !== "field" || selection.sectionId === "__header__" || savingPick) return;
+    if (!window.confirm(t("Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.", { name: selection.label }))) return;
+    const isLink = !!linkFieldFor(selection.field);
+    void savePick(
+      "/api/sites/remove",
+      { mode: "field", field: selection.field },
+      isLink ? t("Klart! Knappen är borttagen. Du kan ångra med knappen om du ändrar dig.") : t("Klart! Texten är borttagen. Du kan ångra med knappen om du ändrar dig.")
+    );
+  };
+  // Några markerade ord i en text som görs till en länk: [orden](mål).
+  const [inlineLinkText, setInlineLinkText] = useState<string | null>(null);
+  const openInlineLink = (words: string) => {
+    if (selection?.target !== "field" || selectedFieldText === null) return;
+    setInlineLinkText(words);
+    setLinkChoice("");
+    setLinkCustom("https://");
+    setLinkDocUrl("");
+    setLinkDocName("");
+    setLinkDocError("");
+    setLinkNewTab(false);
+    setLinkEditOpen(true);
+  };
+  const saveInlineLink = async () => {
+    if (selection?.target !== "field" || selectedFieldText === null || inlineLinkText === null || !content) return;
+    const sel = selection;
+    const words = inlineLinkText;
+    let value = linkChoice === "__egen" ? linkCustom.trim() : linkChoice === "__doc" ? linkDocUrl : linkChoice;
+    if (linkChoice === "__doc" && !linkDocUrl) { setLinkDocError(t("Välj en fil att ladda upp först.")); return; }
+    if (!value) { setLinkDocError(t("Välj vart länken ska leda.")); return; }
+    if (!/^(\/|https?:\/\/|mailto:|tel:)/i.test(value)) value = `https://${value}`;
+    value = value.replace(/\s/g, "%20").replace(/\)/g, "%29");
+    if (/[\[\]]/.test(words)) { setLinkDocError(t("Orden får inte innehålla hakparenteser.")); return; }
+    const raw = selectedFieldText;
+    const marks = Array.from(raw.matchAll(/\[[^\]\n]*\]\([^)\s]*\)/g)).map((m) => [m.index as number, (m.index as number) + m[0].length]);
+    let idx = -1;
+    for (let from = 0; ; from = idx + 1) {
+      idx = raw.indexOf(words, from);
+      if (idx < 0 || !marks.some(([a, b]) => idx < b && idx + words.length > a)) break;
+    }
+    if (idx < 0) { setLinkDocError(t("Hittade inte de markerade orden i texten. Är de redan en länk?")); return; }
+    const next = `${raw.slice(0, idx)}[${words}](${value})${raw.slice(idx + words.length)}`;
+    setSavingText(true);
+    try {
+      const res = await fetch("/api/sites/edit-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          siteId: site?.id,
+          text: next,
+          selection: { pagePath: sel.pagePath, sectionId: sel.sectionId, field: textFieldFor(sel.field) || sel.field },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || t("Något gick fel."));
+      setUndoStack((st) => [...st.slice(-9), content]);
+      setContent(data.content);
+      setLinkEditOpen(false);
+      setInlineLinkText(null);
+      setSelection(null);
+      setMessages((m) => [...m, { from: "bot", text: t("Klart! Orden är nu en länk. Du kan ångra med knappen om du ändrar dig.") }]);
+    } catch (e: any) {
+      setLinkDocError(e.message);
+    } finally {
+      setSavingText(false);
+    }
+  };
   const openLinkEditor = () => {
+    setInlineLinkText(null);
     if (selection?.target !== "field" || !selectedLinkField || !content) return;
     const section = content.pages.find((p) => p.path === selection.pagePath)?.sections.find((sec) => sec.id === selection.sectionId);
     const current = section ? getLinkValue(section, selectedLinkField) : "";
@@ -1708,6 +1778,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     setLinkEditOpen(true);
   };
   const saveLink = async () => {
+    if (inlineLinkText !== null) return saveInlineLink();
     if (selection?.target !== "field" || !selectedLinkField || !content) return;
     const sel = selection;
     const value = linkChoice === "__egen" ? linkCustom.trim() : linkChoice === "__doc" ? linkDocUrl : linkChoice;
@@ -1763,11 +1834,13 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   // Stabilt context-värde: funktionerna ovan skapas om varje rendering, men
   // vi anropar alltid senaste versionen via en ref. Utan det skulle varje
   // tecken i chatten få alla textfält i förhandsvisningen att ritas om.
-  const fieldEditLatest = useRef({ openTextEditor, openLinkEditor, testLink, openIconPicker: () => setIconPickerOpen(true) });
-  fieldEditLatest.current = { openTextEditor, openLinkEditor, testLink, openIconPicker: () => setIconPickerOpen(true) };
+  const fieldEditLatest = useRef({ openTextEditor, openLinkEditor, testLink, openIconPicker: () => setIconPickerOpen(true), removeSelectedField, openInlineLink });
+  fieldEditLatest.current = { openTextEditor, openLinkEditor, testLink, openIconPicker: () => setIconPickerOpen(true), removeSelectedField, openInlineLink };
   const canEditText = selection?.target === "field" && (selectedFieldText !== null || selectedStat !== null);
   const canEditLink = !!selectedLinkField;
   const canTestLink = selectedLinkValue !== "";
+  const canRemove = selection?.target === "field" && selection.sectionId !== "__header__" && !savingPick;
+  const canLinkSelection = canEditText && !selectedStat;
   const fieldEditValue = useMemo(
     () => ({
       canEditText,
@@ -1778,8 +1851,12 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       onTestLink: () => fieldEditLatest.current.testLink(),
       canPickIcon,
       onPickIcon: () => fieldEditLatest.current.openIconPicker(),
+      canRemove,
+      onRemove: () => fieldEditLatest.current.removeSelectedField(),
+      canLinkSelection,
+      onLinkSelection: (words: string) => fieldEditLatest.current.openInlineLink(words),
     }),
-    [canEditText, canEditLink, canTestLink, canPickIcon]
+    [canEditText, canEditLink, canTestLink, canPickIcon, canRemove, canLinkSelection]
   );
 
   const send = async (override?: string) => {
@@ -2593,7 +2670,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                 {selection && content && (
                   <button type="button" aria-expanded={dockMenu === "edit"} onClick={() => { setDockMenu((m) => (m === "edit" ? null : "edit")); editPin.dismiss(); }} className={`relative text-[12px] font-semibold rounded-full px-3 py-1 border border-line flex items-center gap-1 ${dockMenu === "edit" ? "bg-accent text-accent-ink" : "bg-bg text-ink"}`}>
                     {t("Redigera")} <span aria-hidden>▾</span>
-                    <NewPin id="dock-menus-2026-11" show={editPin.show} onDismiss={editPin.dismiss} />
+                    <NewPin id="field-tools-2026-12" show={editPin.show} onDismiss={editPin.dismiss} />
                   </button>
                 )}
                 <button type="button" data-tour="chat-forslag" aria-expanded={dockMenu === "tips"} onClick={() => setDockMenu((m) => (m === "tips" ? null : "tips"))} className={`text-[12px] font-semibold rounded-full px-3 py-1 border border-line flex items-center gap-1 ${dockMenu === "tips" ? "bg-accent text-accent-ink" : "bg-bg text-ink"}`}>
@@ -3018,14 +3095,14 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
             {linkEditOpen && content && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
                 <div className="bg-surface rounded-2xl p-4 w-full max-w-md shadow-xl">
-                  <div className="text-[14px] font-semibold mb-2">{t("Ändra länk")}</div>
-                  <div className="text-[12px] text-ink-dim mb-2 truncate">{selection?.label}</div>
+                  <div className="text-[14px] font-semibold mb-2">{inlineLinkText !== null ? t("Gör orden till en länk") : t("Ändra länk")}</div>
+                  <div className="text-[12px] text-ink-dim mb-2 truncate">{inlineLinkText !== null ? `”${inlineLinkText}”` : selection?.label}</div>
                   <select
                     value={linkChoice}
                     onChange={(e) => setLinkChoice(e.target.value)}
                     className="w-full bg-bg border border-line rounded-lg p-2 text-[14px]"
                   >
-                    <option value="">{t("Ingen länk")}</option>
+                    <option value="">{inlineLinkText !== null ? t("Välj vart länken ska leda …") : t("Ingen länk")}</option>
                     {content.pages.map((p) => (
                       <option key={p.path} value={p.path}>{rich(t, "Sidan “{v1}”", {}, { v1: p.label })}</option>
                     ))}
@@ -3066,7 +3143,8 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                       className="w-full mt-2 bg-bg border border-line rounded-lg p-2 text-[14px] outline-none"
                     />
                   )}
-                  {linkChoice !== "" && (
+                  {inlineLinkText !== null && linkDocError && linkChoice !== "__doc" && <div className="text-[12px] text-red-600 mt-1.5">{linkDocError}</div>}
+                  {linkChoice !== "" && inlineLinkText === null && (
                     <div className="mt-3">
                       <div className="text-[12px] font-semibold text-ink-dim mb-1.5">{t("Hur ska länken öppnas?")}</div>
                       <label className="flex items-center gap-2 text-[13.5px] py-1 cursor-pointer">

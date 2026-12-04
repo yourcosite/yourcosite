@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-04-papperskorg-lank",
+    date: "2026-12-04",
+    icon: "🔗",
+    title: msg("Papperskorg och länkar i texten"),
+    text: msg("Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument."),
+  },
+  {
     id: "2026-12-04-dolj-las-mer",
     date: "2026-12-04",
     icon: "✂️",

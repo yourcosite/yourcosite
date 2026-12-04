@@ -2409,6 +2409,12 @@ export type FieldEditActions = {
   onTestLink: () => void;
   canPickIcon: boolean;
   onPickIcon: () => void;
+  // Papperskorg bredvid pennan: tar bort det markerade (EditorView frågar först).
+  canRemove: boolean;
+  onRemove: () => void;
+  // Markerade ord i en text kan göras till en länk.
+  canLinkSelection: boolean;
+  onLinkSelection: (text: string) => void;
 };
 export const FieldEditContext = createContext<FieldEditActions | null>(null);
 
@@ -2442,21 +2448,47 @@ function linkifyContact(text: string): React.ReactNode {
   if (last < text.length) out.push(text.slice(last));
   return <>{out}</>;
 }
+// Länkar inne i en text: [orden](mål). Målet är en sida på sajten (/kontakt),
+// en webbadress, mailto: eller tel:. Allt annat visas som vanlig text, så ett
+// felaktigt mål aldrig blir en farlig länk.
+export const InlineLinkContext = createContext<{ basePath?: string; onNavigate?: (path: string) => void; editing?: boolean }>({});
+const INLINE_LINK_RE = /\[([^\]\n]{1,200})\]\(([^)\s]{1,500})\)/g;
+const SAFE_LINK_TARGET = /^(\/[^\s]*|https?:\/\/\S+|mailto:\S+|tel:\S+)$/i;
+function InlineLink({ label, target }: { label: string; target: string }) {
+  const ctx = useContext(InlineLinkContext);
+  const cls = "underline decoration-1 underline-offset-2 hover:opacity-80";
+  if (ctx.editing) return <span className={cls} style={{ color: "inherit" }} title={target}>{label}</span>;
+  const external = /^(https?:|mailto:|tel:)/i.test(target);
+  if (!external && ctx.onNavigate) {
+    return <button type="button" onClick={() => ctx.onNavigate?.(target)} className={cls} style={{ color: "inherit", font: "inherit" }}>{label}</button>;
+  }
+  const href = external ? target : ctx.basePath ? siteHref(ctx.basePath, target) : "#";
+  const newTab = /^https?:/i.test(target);
+  return <a href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined} className={cls} style={{ color: "inherit" }}>{label}</a>;
+}
+function renderInlineLinks(text: string, plain: (s: string) => React.ReactNode): React.ReactNode {
+  if (!text.includes("](")) return plain(text);
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  INLINE_LINK_RE.lastIndex = 0;
+  while ((m = INLINE_LINK_RE.exec(text))) {
+    if (!SAFE_LINK_TARGET.test(m[2])) continue;
+    if (m.index > last) out.push(<Fragment key={`t${m.index}`}>{plain(text.slice(last, m.index))}</Fragment>);
+    out.push(<InlineLink key={`l${m.index}`} label={m[1]} target={m[2]} />);
+    last = m.index + m[0].length;
+  }
+  if (out.length === 0) return plain(text);
+  if (last < text.length) out.push(<Fragment key="tend">{plain(text.slice(last))}</Fragment>);
+  return <>{out}</>;
+}
 function linkifyChildren(node: React.ReactNode): React.ReactNode {
-  if (typeof node === "string") return linkifyContact(node);
+  if (typeof node === "string") return renderInlineLinks(node, linkifyContact);
   if (Array.isArray(node)) return node.map((c, i) => <Fragment key={i}>{linkifyChildren(c)}</Fragment>);
   return node;
 }
 
-function Field({
-  editable,
-  selected,
-  onSelect,
-  as: Tag = "div",
-  className,
-  style,
-  children,
-}: {
+type FieldProps = {
   editable?: boolean;
   selected?: boolean;
   onSelect?: () => void;
@@ -2464,24 +2496,43 @@ function Field({
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
-}) {
-  const t = useT();
-  if (!editable) {
-    const Plain = Tag;
-    return <Plain className={className} style={style}>{linkifyChildren(children)}</Plain>;
+};
+function Field(props: FieldProps) {
+  if (!props.editable) {
+    const Plain = props.as ?? "div";
+    return <Plain className={props.className} style={props.style}>{linkifyChildren(props.children)}</Plain>;
   }
+  return <FieldEditable {...props} />;
+}
+// Redigerbar variant, egen komponent så att dess hooks inte hamnar efter en tidig return.
+function FieldEditable({
+  selected,
+  onSelect,
+  as: Tag = "div",
+  className,
+  style,
+  children,
+}: FieldProps) {
+  const t = useT();
   const Inner = Tag;
   const edit = useContext(FieldEditContext);
+  // Ord som kunden markerat med musen i den här texten (för "Gör till länk").
+  const [pickedWords, setPickedWords] = useState("");
   return (
     <div
       className="relative group/fld cursor-pointer"
+      onMouseUp={() => {
+        const sel = typeof window !== "undefined" ? window.getSelection() : null;
+        const txt = sel && !sel.isCollapsed ? sel.toString().trim() : "";
+        setPickedWords(txt && !txt.includes("\n") && txt.length <= 200 ? txt : "");
+      }}
       onClick={(e) => {
         e.stopPropagation();
         onSelect?.();
       }}
     >
       <Inner className={className} style={style}>
-        {children}
+        {typeof children === "string" ? renderInlineLinks(children, (s) => s) : children}
       </Inner>
       <div
         className={`pointer-events-none absolute -inset-1 rounded transition-opacity ${
@@ -2489,6 +2540,29 @@ function Field({
         }`}
         style={{ outline: selected ? "2px solid #4A90D9" : "2px dashed #4A90D9", outlineOffset: "1px" }}
       />
+      {selected && edit?.canRemove && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); e.preventDefault(); edit.onRemove(); }}
+          aria-label={t("Ta bort")}
+          title={t("Ta bort")}
+          className="absolute -top-4 right-4 z-10 w-7 h-7 rounded-full flex items-center justify-center shadow-md"
+          style={{ background: "#D64545", color: "#FFFFFF", border: "2px solid #FFFFFF" }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6" /></svg>
+        </button>
+      )}
+      {selected && edit?.canLinkSelection && pickedWords && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => { e.stopPropagation(); e.preventDefault(); const w = pickedWords; setPickedWords(""); edit.onLinkSelection(w); }}
+          className="absolute -top-4 left-0 z-10 text-[11px] font-semibold rounded-full px-2.5 py-1 shadow-md whitespace-nowrap"
+          style={{ background: "#4A90D9", color: "#FFFFFF", border: "2px solid #FFFFFF" }}
+        >
+          {t("Gör orden till en länk")}
+        </button>
+      )}
       {selected && edit?.canEditText && (
         <button
           type="button"
@@ -2590,7 +2664,7 @@ function FieldBadge({
         }`}
         style={{ outline: selected ? "2px solid #4A90D9" : "2px dashed #4A90D9", outlineOffset: "2px" }}
       />
-      {selected && (edit?.canEditText || edit?.canEditLink || edit?.canTestLink) && (
+      {selected && (edit?.canEditText || edit?.canEditLink || edit?.canTestLink || edit?.canRemove) && (
         <span data-fieldedit className="absolute left-1/2 -translate-x-1/2 top-full mt-2.5 z-10 flex gap-1.5 whitespace-nowrap">
           {edit?.canEditText && (
             <button
@@ -2610,6 +2684,16 @@ function FieldBadge({
               style={{ background: "#4A90D9", color: "#FFFFFF", border: "2px solid #FFFFFF" }}
             >
               {t("Länk")}
+            </button>
+          )}
+          {edit?.canRemove && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); e.preventDefault(); edit.onRemove(); }}
+              className="text-[11px] font-semibold rounded-full px-2.5 py-1 shadow-md"
+              style={{ background: "#D64545", color: "#FFFFFF", border: "2px solid #FFFFFF" }}
+            >
+              {t("Ta bort")}
             </button>
           )}
           {edit?.canTestLink && (
@@ -7539,7 +7623,8 @@ function SectionBlock(
   if (Array.isArray(secAny.items)) for (const it of secAny.items) if (it?.imageUrl && it.focus) focusMap[it.imageUrl] = it.focus;
   const shapeMap: Record<string, string> = {};
   if (secAny.imageUrl && secAny.imageShape) shapeMap[secAny.imageUrl] = secAny.imageShape;
-  const rendered = <ImageShapeContext.Provider value={shapeMap}><ImageFocusContext.Provider value={focusMap}><SectionBlockInner {...inner} /></ImageFocusContext.Provider></ImageShapeContext.Provider>;
+  const inlineCtx = { basePath: (inner as any).basePath, onNavigate: (inner as any).onNavigate, editing: !!(inner as any).editable };
+  const rendered = <InlineLinkContext.Provider value={inlineCtx}><ImageShapeContext.Provider value={shapeMap}><ImageFocusContext.Provider value={focusMap}><SectionBlockInner {...inner} /></ImageFocusContext.Provider></ImageShapeContext.Provider></InlineLinkContext.Provider>;
 
   if (!inner.editable || !inner.pagePath) return rendered;
 

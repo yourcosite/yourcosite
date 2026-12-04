@@ -3278,5 +3278,14 @@
   "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Los visitantes de {name} deben poder leer cómo tratas sus datos personales, sobre todo si el sitio tiene formulario de contacto o reservas. Si ya tienes una política, puedes subirla; si no, te escribimos un texto estándar sencillo. Se añade un enlace en el pie de página.",
   "Ta bort \"Läs mer\"-länken": "Quitar el enlace «Leer más»",
   "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie ahora puede quitar la línea «Leer más →» bajo un texto, tanto en secciones Sobre nosotros como en cuadros. Por ejemplo, dile que quite el enlace de la sección de tarjetas de regalo.",
-  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "¿Seguro que quieres quitar {name}? Puedes deshacerlo justo después."
+  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "¿Seguro que quieres quitar {name}? Puedes deshacerlo justo después.",
+  "Gör orden till en länk": "Convertir las palabras en enlace",
+  "Välj vart länken ska leda.": "Elige a dónde debe llevar el enlace.",
+  "Välj vart länken ska leda …": "Elige a dónde debe llevar el enlace …",
+  "Orden får inte innehålla hakparenteser.": "Las palabras no pueden contener corchetes.",
+  "Hittade inte de markerade orden i texten. Är de redan en länk?": "No se encontraron las palabras seleccionadas en el texto. ¿Ya son un enlace?",
+  "Klart! Orden är nu en länk. Du kan ångra med knappen om du ändrar dig.": "¡Listo! Las palabras ahora son un enlace. Puedes deshacerlo con el botón si cambias de opinión.",
+  "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.": "Nuevo: una papelera junto al lápiz en lo que has seleccionado, y selecciona palabras en un texto para convertirlas en enlace.",
+  "Papperskorg och länkar i texten": "Papelera y enlaces en el texto",
+  "Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument.": "Selecciona un texto o un botón y aparece una papelera roja junto al lápiz. Se te pregunta antes de quitar nada y puedes deshacerlo. También puedes seleccionar unas palabras en un texto, pulsar Convertir las palabras en enlace y elegir una página, una dirección web o un documento."
 }

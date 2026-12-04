@@ -3278,5 +3278,14 @@
   "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Besøgende på {name} skal kunne læse, hvordan du behandler deres personoplysninger, især når sitet har kontaktformular eller booking. Har du allerede en politik, kan du uploade den, ellers skriver vi en enkel standardtekst til dig. Et link lægges i sidefoden.",
   "Ta bort \"Läs mer\"-länken": "Fjern \"Læs mere\"-linket",
   "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie kan nu fjerne \"Læs mere →\"-linjen under en tekst, både i Om os-sektioner og i bokse. Sig for eksempel, at hun skal fjerne linket i sektionen om gavekort.",
-  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Vil du virkelig fjerne {name}? Du kan fortryde lige bagefter."
+  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Vil du virkelig fjerne {name}? Du kan fortryde lige bagefter.",
+  "Gör orden till en länk": "Gør ordene til et link",
+  "Välj vart länken ska leda.": "Vælg, hvor linket skal føre hen.",
+  "Välj vart länken ska leda …": "Vælg, hvor linket skal føre hen …",
+  "Orden får inte innehålla hakparenteser.": "Ordene må ikke indeholde kantede parenteser.",
+  "Hittade inte de markerade orden i texten. Är de redan en länk?": "Kunne ikke finde de markerede ord i teksten. Er de allerede et link?",
+  "Klart! Orden är nu en länk. Du kan ångra med knappen om du ändrar dig.": "Færdig! Ordene er nu et link. Du kan fortryde med knappen, hvis du ombestemmer dig.",
+  "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.": "Nyt: en papirkurv ved siden af blyanten på det, du har markeret, og markér ord i en tekst for at gøre dem til et link.",
+  "Papperskorg och länkar i texten": "Papirkurv og links i teksten",
+  "Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument.": "Markér en tekst eller en knap, så dukker en rød papirkurv op ved siden af blyanten. Du får et spørgsmål, før noget fjernes, og du kan fortryde. Du kan også markere nogle ord i en tekst og trykke på Gør ordene til et link og derefter vælge en side, en webadresse eller et dokument."
 }

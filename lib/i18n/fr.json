@@ -3278,5 +3278,14 @@
   "Besökare på {name} ska kunna läsa hur du hanterar deras personuppgifter, särskilt när sajten har kontaktformulär eller bokning. Har du redan en policy kan du ladda upp den, annars skriver vi en enkel standardtext åt dig. En länk läggs i sidfoten.": "Les visiteurs de {name} doivent pouvoir lire comment vous traitez leurs données personnelles, surtout si le site a un formulaire de contact ou des réservations. Si vous avez déjà une politique, vous pouvez la téléverser, sinon nous rédigeons un texte standard simple pour vous. Un lien est ajouté dans le pied de page.",
   "Ta bort \"Läs mer\"-länken": "Supprimer le lien « En savoir plus »",
   "Millie kan nu ta bort \"Läs mer →\"-raden under en text, både i Om oss-sektioner och i rutor. Säg till exempel att hon ska ta bort länken i sektionen om presentkort.": "Millie peut désormais supprimer la ligne « En savoir plus → » sous un texte, dans les sections À propos comme dans les cartes. Dites-lui par exemple de supprimer le lien dans la section sur les cartes cadeaux.",
-  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Voulez-vous vraiment supprimer {name} ? Vous pouvez annuler juste après."
+  "Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.": "Voulez-vous vraiment supprimer {name} ? Vous pouvez annuler juste après.",
+  "Gör orden till en länk": "Transformer les mots en lien",
+  "Välj vart länken ska leda.": "Choisissez où le lien doit mener.",
+  "Välj vart länken ska leda …": "Choisissez où le lien doit mener …",
+  "Orden får inte innehålla hakparenteser.": "Les mots ne peuvent pas contenir de crochets.",
+  "Hittade inte de markerade orden i texten. Är de redan en länk?": "Les mots sélectionnés sont introuvables dans le texte. Sont-ils déjà un lien ?",
+  "Klart! Orden är nu en länk. Du kan ångra med knappen om du ändrar dig.": "Terminé ! Les mots sont maintenant un lien. Vous pouvez annuler avec le bouton si vous changez d’avis.",
+  "Nytt: papperskorg bredvid pennan på det du markerat, och markera ord i en text för att göra dem till en länk.": "Nouveau : une corbeille à côté du crayon sur ce que vous avez sélectionné, et sélectionnez des mots dans un texte pour en faire un lien.",
+  "Papperskorg och länkar i texten": "Corbeille et liens dans le texte",
+  "Markera en text eller knapp så dyker en röd papperskorg upp bredvid pennan. Du får en fråga innan något tas bort, och det går att ångra. Du kan också markera några ord i en text och trycka på Gör orden till en länk, och sedan välja en sida, en webbadress eller ett dokument.": "Sélectionnez un texte ou un bouton et une corbeille rouge apparaît à côté du crayon. Une question vous est posée avant toute suppression, et vous pouvez annuler. Vous pouvez aussi sélectionner quelques mots dans un texte, appuyer sur Transformer les mots en lien, puis choisir une page, une adresse web ou un document."
 }
