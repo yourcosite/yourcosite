@@ -2196,6 +2196,7 @@ function ImageOrArt({
     : shape === "soft" ? { WebkitMaskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 62%, transparent 100%)", background: "transparent" }
     : {};
   const openable = !selectable && !!onOpen && !!imageUrl;
+  const fieldEdit = useContext(FieldEditContext);
   return (
     <div
       className={`${fill ? "absolute inset-0" : "relative"} overflow-hidden group ${selectable ? "cursor-pointer" : ""} ${openable ? "cursor-zoom-in" : ""} ${className || ""}`}
@@ -2232,6 +2233,18 @@ function ImageOrArt({
             {selected ? t("✓ Vald") : t("Klicka för att välja")}
           </span>
         </div>
+      )}
+      {selectable && selected && imageUrl && fieldEdit?.canRemove && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); e.preventDefault(); fieldEdit.onRemove(); }}
+          aria-label={t("Ta bort")}
+          title={t("Ta bort")}
+          className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full flex items-center justify-center shadow-md"
+          style={{ background: "#D64545", color: "#FFFFFF", border: "2px solid #FFFFFF" }}
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6" /></svg>
+        </button>
       )}
     </div>
   );

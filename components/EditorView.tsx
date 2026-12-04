@@ -1695,7 +1695,18 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   // Papperskorgen bredvid pennan i förhandsvisningen: samma borttagning som i
   // Redigera-menyn, med en fråga först. Går att ångra.
   const removeSelectedField = () => {
-    if (selection?.target !== "field" || selection.sectionId === "__header__" || savingPick) return;
+    if (!selection || savingPick) return;
+    if (selection.target === "image") {
+      if (!window.confirm(t("Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.", { name: selection.label }))) return;
+      if (selectedGalleryIndex !== null) { void removeGalleryImage(); return; }
+      void savePick(
+        "/api/sites/remove",
+        { mode: "image", kind: selection.kind, itemIndex: selection.itemIndex },
+        t("Klart! Bilden är borttagen. Du kan ångra med knappen om du ändrar dig.")
+      );
+      return;
+    }
+    if (selection.target !== "field" || selection.sectionId === "__header__") return;
     if (!window.confirm(t("Vill du verkligen ta bort {name}? Du kan ångra direkt efteråt.", { name: selection.label }))) return;
     const isLink = !!linkFieldFor(selection.field);
     void savePick(
@@ -1708,6 +1719,11 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [inlineLinkText, setInlineLinkText] = useState<string | null>(null);
   const openInlineLink = (words: string) => {
     if (selection?.target !== "field" || selectedFieldText === null) return;
+    // Orden måste finnas på exakt ett ställe i texten, annars vet vi inte vilka som ska bli länk.
+    if (selectedFieldText.split(words).length - 1 !== 1) {
+      setMessages((m) => [...m, { from: "bot", text: t("Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.") }]);
+      return;
+    }
     setInlineLinkText(words);
     setLinkChoice("");
     setLinkCustom("https://");
@@ -1839,7 +1855,10 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const canEditText = selection?.target === "field" && (selectedFieldText !== null || selectedStat !== null);
   const canEditLink = !!selectedLinkField;
   const canTestLink = selectedLinkValue !== "";
-  const canRemove = selection?.target === "field" && selection.sectionId !== "__header__" && !savingPick;
+  const canRemove =
+    !savingPick &&
+    ((selection?.target === "field" && selection.sectionId !== "__header__") ||
+      (selection?.target === "image" && (selectedGalleryIndex !== null || !!selectedImageUrl)));
   const canLinkSelection = canEditText && !selectedStat;
   const fieldEditValue = useMemo(
     () => ({
