@@ -3291,5 +3291,7 @@
   "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "Sanat esiintyvät tekstissä useammin kuin kerran. Valitse pidempi pätkä, jotta osumia on vain yksi.",
   "Gör markeringen till en länk": "Tee valinnasta linkki",
   "Markera ord i rutan först.": "Valitse ensin sanoja kentästä.",
-  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Valitse sanat yhdeltä riviltä ja ilman hakasulkeita tehdäksesi niistä linkin."
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Valitse sanat yhdeltä riviltä ja ilman hakasulkeita tehdäksesi niistä linkin.",
+  "Det gick inte att spara policyn. Försök igen.": "Käytäntöä ei voitu tallentaa. Yritä uudelleen.",
+  "Så här ser den sparade texten ut på sajten": "Näin tallennettu teksti näkyy sivustolla"
 }

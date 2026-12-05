@@ -3291,5 +3291,7 @@
   "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "Las palabras aparecen varias veces en el texto. Selecciona un fragmento más largo para que solo haya una coincidencia.",
   "Gör markeringen till en länk": "Convertir la selección en enlace",
   "Markera ord i rutan först.": "Primero selecciona palabras en el cuadro.",
-  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Selecciona palabras en una sola línea y sin corchetes para convertirlas en enlace."
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Selecciona palabras en una sola línea y sin corchetes para convertirlas en enlace.",
+  "Det gick inte att spara policyn. Försök igen.": "No se pudo guardar la política. Inténtalo de nuevo.",
+  "Så här ser den sparade texten ut på sajten": "Así se ve el texto guardado en el sitio"
 }

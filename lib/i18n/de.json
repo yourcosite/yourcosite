@@ -3291,5 +3291,7 @@
   "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "Die Wörter kommen mehrfach im Text vor. Markiere einen längeren Abschnitt, damit es nur einen Treffer gibt.",
   "Gör markeringen till en länk": "Markierung zum Link machen",
   "Markera ord i rutan först.": "Markiere zuerst Wörter im Feld.",
-  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Markiere Wörter in einer Zeile und ohne eckige Klammern, um sie zum Link zu machen."
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Markiere Wörter in einer Zeile und ohne eckige Klammern, um sie zum Link zu machen.",
+  "Det gick inte att spara policyn. Försök igen.": "Die Erklärung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+  "Så här ser den sparade texten ut på sajten": "So sieht der gespeicherte Text auf der Website aus"
 }

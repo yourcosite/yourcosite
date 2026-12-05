@@ -3291,5 +3291,7 @@
   "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "Ordene findes flere gange i teksten. Markér et længere stykke, så der kun er ét match.",
   "Gör markeringen till en länk": "Gør markeringen til et link",
   "Markera ord i rutan först.": "Markér først ord i feltet.",
-  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Markér ord på én linje og uden kantede parenteser for at gøre dem til et link."
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Markér ord på én linje og uden kantede parenteser for at gøre dem til et link.",
+  "Det gick inte att spara policyn. Försök igen.": "Politikken kunne ikke gemmes. Prøv igen.",
+  "Så här ser den sparade texten ut på sajten": "Sådan ser den gemte tekst ud på sitet"
 }

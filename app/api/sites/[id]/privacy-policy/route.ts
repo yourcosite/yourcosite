@@ -82,9 +82,20 @@ async function POST_handler(request: Request, { params }: { params: { id: string
     return NextResponse.json({ error: t("Ogiltigt läge.") }, { status: 400 });
   }
 
-  const { error } = await supabase.from("sites").update(update).eq("id", site.id);
+  // Åtkomsten är kontrollerad ovan. Skriv med admin-klienten så att en
+  // radnivåregel aldrig kan göra att uppdateringen tyst blir utan effekt, och
+  // läs tillbaka raden så att vi vet att texten verkligen sparades.
+  const { data: saved, error } = await createAdminClient()
+    .from("sites")
+    .update(update)
+    .eq("id", site.id)
+    .select("privacy_policy_mode, privacy_policy_text")
+    .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  if (!saved || saved.privacy_policy_mode !== update.privacy_policy_mode) {
+    return NextResponse.json({ error: t("Det gick inte att spara policyn. Försök igen.") }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, text: saved.privacy_policy_text ?? null });
 }
 
 export const POST = withErrorLog("POST /api/sites/[id]/privacy-policy", POST_handler);

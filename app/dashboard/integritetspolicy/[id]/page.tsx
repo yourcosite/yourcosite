@@ -15,7 +15,7 @@ export default async function SitePolicyPage({ params }: { params: { id: string 
 
   const { data: site } = await supabase
     .from("sites")
-    .select("id, name, owner_id, privacy_policy_mode, privacy_policy_file_url, privacy_policy_org_number, privacy_policy_address, privacy_policy_email")
+    .select("id, name, owner_id, privacy_policy_mode, privacy_policy_file_url, privacy_policy_text, privacy_policy_org_number, privacy_policy_address, privacy_policy_email")
     .eq("id", params.id)
     .in("owner_id", await actingOwnerIds(supabase, user.id))
     .maybeSingle();
@@ -37,6 +37,7 @@ export default async function SitePolicyPage({ params }: { params: { id: string 
           siteName={site.name}
           initialMode={(site.privacy_policy_mode as "uploaded" | "generated" | null) ?? null}
           initialFileUrl={site.privacy_policy_file_url ?? null}
+          initialText={site.privacy_policy_text ?? null}
           // Ingen förifyllning från kontots profil: kontot kan tillhöra byrån som
           // byggt sajten, och policyn ska handla om sajtens företag.
           initial={{

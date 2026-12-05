@@ -3291,5 +3291,7 @@
   "Orden finns flera gånger i texten. Markera en längre bit, så att det bara blir en träff.": "The words appear more than once in the text. Select a longer part so there is only one match.",
   "Gör markeringen till en länk": "Make the selection a link",
   "Markera ord i rutan först.": "Select words in the box first.",
-  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Select words on one line and without square brackets to make them a link."
+  "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Select words on one line and without square brackets to make them a link.",
+  "Det gick inte att spara policyn. Försök igen.": "The policy could not be saved. Please try again.",
+  "Så här ser den sparade texten ut på sajten": "This is how the saved text looks on the site"
 }

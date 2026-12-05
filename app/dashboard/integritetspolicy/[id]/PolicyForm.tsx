@@ -12,12 +12,14 @@ export default function PolicyForm({
   siteName,
   initialMode,
   initialFileUrl,
+  initialText,
   initial,
 }: {
   siteId: string;
   siteName: string;
   initialMode: "uploaded" | "generated" | null;
   initialFileUrl: string | null;
+  initialText: string | null;
   initial: { orgNumber: string; address: string; email: string };
 }) {
   const t = useT();
@@ -31,6 +33,8 @@ export default function PolicyForm({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  // Texten som faktiskt ligger sparad på sajten (visas så att kunden ser exakt vad som publiceras).
+  const [savedText, setSavedText] = useState<string | null>(initialMode === "generated" ? initialText : null);
 
   const saveGenerated = async () => {
     setError("");
@@ -47,6 +51,7 @@ export default function PolicyForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("Något gick fel."));
+      setSavedText(typeof data.text === "string" ? data.text : null);
       setDone(true);
       router.refresh();
     } catch (e: any) {
@@ -109,6 +114,12 @@ export default function PolicyForm({
         </div>
       )}
 
+      {savedText && mode === "generated" && (
+        <div className="mt-6">
+          <div className="text-[12.5px] font-semibold text-ink-dim mb-1.5">{t("Så här ser den sparade texten ut på sajten")}</div>
+          <pre className="whitespace-pre-wrap text-[12.5px] leading-relaxed bg-surface border border-line rounded-xl p-3.5 max-h-[360px] overflow-auto font-sans">{savedText}</pre>
+        </div>
+      )}
       {error && <p className="text-[13px] text-red-600 mt-3">{error}</p>}
       {done && (
         <p className="text-[13.5px] font-semibold text-[#1E6B34] mt-4">
