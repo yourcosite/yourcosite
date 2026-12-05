@@ -780,7 +780,7 @@ function SitePreviewInner({
         <CookieBanner
           palette={palette}
           policyHref={
-            privacyPolicyMode === "generated"
+            privacyPolicyMode === "generated" && basePath
               ? siteHref(basePath, PRIVACY_POLICY_PATH)
               : privacyPolicyMode === "uploaded"
               ? privacyPolicyFileUrl || undefined
@@ -1469,12 +1469,16 @@ function Footer({
   // till den genererade sidan på /integritetspolicy. Finns ingen policy
   // alls (mode null/ej satt) visas ingen länk — det finns inget att länka
   // till.
+  // Utan basePath (redigeraren, miniatyrer) får en genererad policy aldrig bli
+  // en vanlig länk till "/integritetspolicy": den adressen är YourCoSites EGEN
+  // policy. I redigeraren öppnas kundens policy i stället inne i förhandsvisningen.
   const policyHref =
     privacyPolicyMode === "uploaded"
       ? privacyPolicyFileUrl || undefined
-      : privacyPolicyMode === "generated"
-      ? siteHref(basePath || "", "/integritetspolicy")
+      : privacyPolicyMode === "generated" && basePath
+      ? siteHref(basePath, "/integritetspolicy")
       : undefined;
+  const policyInPreview = privacyPolicyMode === "generated" && !basePath && !!onNavigate;
   const homeHref = (p: string) => (basePath ? siteHref(basePath, p) : "#");
   const linkClass = "text-[12.5px] font-semibold";
 
@@ -1546,6 +1550,11 @@ function Footer({
               {t("Byggd med YourCoSite")}
             </a>
           </span>
+          {policyInPreview && (
+            <button type="button" onClick={() => onNavigate!("/integritetspolicy")} className="underline">
+              {t("Integritetspolicy")}
+            </button>
+          )}
           {policyHref && (
             <a
               href={policyHref}
