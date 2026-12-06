@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import { msg } from "@/lib/i18n/config";
+import type { TourStep } from "@/lib/newTour";
 
 // Guiden som visas första gången en kund kommer in i redigeraren: en ruta i
 // taget som markerar ett ställe, förklarar det, och som man klickar bort för att
@@ -73,7 +74,7 @@ export function TourRepeatPrompt({ onRepeat, onSolo }: { onRepeat: () => void; o
   );
 }
 
-type Step = { selectors: string[]; title: string; text: string };
+type Step = TourStep;
 
 const STEPS: Step[] = [
   { selectors: [], title: msg("Välkommen!"), text: msg("Vi visar dig runt i redigeraren på en minut. Klicka på Nästa för att gå vidare, eller Hoppa över om du hellre tittar själv.") },
@@ -101,7 +102,9 @@ function visibleTarget(selectors: string[]): HTMLElement | null {
   return null;
 }
 
-export default function EditorTour({ onClose, demo = false }: { onClose: () => void; demo?: boolean }) {
+// steps/news: "Nytt-rundan" (lib/newTour.ts) återanvänder guiden med bara de nya
+// stegen. Den sparar sin egen "sedd"-flagga (i onClose), inte guidens.
+export default function EditorTour({ onClose, demo = false, steps = STEPS, news = false }: { onClose: () => void; demo?: boolean; steps?: Step[]; news?: boolean }) {
   const t = useT();
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -111,21 +114,21 @@ export default function EditorTour({ onClose, demo = false }: { onClose: () => v
   useLayoutEffect(() => { if (cardRef.current) setCardH(cardRef.current.offsetHeight); });
 
   // Steg utan synligt mål hoppas över (utom välkomststeget, som saknar mål).
-  const available = useCallback((n: number) => STEPS[n].selectors.length === 0 || !!visibleTarget(STEPS[n].selectors), []);
+  const available = useCallback((n: number) => steps[n].selectors.length === 0 || !!visibleTarget(steps[n].selectors), [steps]);
   const stepIdx = useMemo(() => {
     const list: number[] = [];
-    for (let n = 0; n < STEPS.length; n++) if (available(n)) list.push(n);
+    for (let n = 0; n < steps.length; n++) if (available(n)) list.push(n);
     return list;
     // Beräknas en gång när guiden startar, när sidan är ritad.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const total = stepIdx.length;
-  const step = STEPS[stepIdx[Math.min(i, total - 1)]];
+  const step = steps[stepIdx[Math.min(i, total - 1)]];
   const last = i >= total - 1;
 
   // I demon sparas inget: guiden ska komma igen nästa gång, och en besökare som
   // provat demon ska fortfarande få guiden i sin egen, riktiga redigerare.
-  const finish = useCallback(() => { if (!demo) markTourDone(); onClose(); }, [onClose, demo]);
+  const finish = useCallback(() => { if (!demo && !news) markTourDone(); onClose(); }, [onClose, demo, news]);
 
   const measure = useCallback(() => {
     setVp({ w: window.innerWidth, h: window.innerHeight });
@@ -193,7 +196,7 @@ export default function EditorTour({ onClose, demo = false }: { onClose: () => v
         <div aria-hidden className="absolute inset-0 bg-[rgba(17,17,20,0.62)]" />
       )}
       <div ref={cardRef} className="absolute bg-surface text-ink rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.35)] p-5" style={{ width: CARD_W, left, top }} aria-live="polite">
-        <div className="text-[11.5px] font-semibold tracking-wide text-ink-dim mb-1">{t("GUIDE {n} AV {m}", { n: Math.min(i, total - 1) + 1, m: total })}</div>
+        <div className="text-[11.5px] font-semibold tracking-wide text-ink-dim mb-1">{news ? t("NYTT {n} AV {m}", { n: Math.min(i, total - 1) + 1, m: total }) : t("GUIDE {n} AV {m}", { n: Math.min(i, total - 1) + 1, m: total })}</div>
         <div className="text-[17px] font-semibold mb-1.5">{t(step.title)}</div>
         <p className="text-[14px] text-ink-dim leading-relaxed mb-4">{t(step.text)}</p>
         <div className="flex items-center justify-between gap-3">

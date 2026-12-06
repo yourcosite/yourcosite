@@ -3297,5 +3297,8 @@
   "Gör ord till länkar": "Tee sanoista linkkejä",
   "Markera ett ord eller en mening i en text och gör det till en länk till en sida, en fil eller en annan adress.": "Valitse sana tai lause tekstistä ja tee siitä linkki sivulle, tiedostoon tai toiseen osoitteeseen.",
   "Integritetspolicy som ordnar sig": "Tietosuojaseloste, joka järjestyy itsestään",
-  "Skriv din integritetspolicy med några uppgifter, eller ladda upp din egen. Länken hamnar i sidfoten, och vi påminner dig i Kundzonen tills den finns.": "Kirjoita tietosuojaselosteesi muutamasta tiedosta tai lataa oma. Linkki tulee alatunnisteeseen, ja muistutamme sinua Asiakasalueella, kunnes se on olemassa."
+  "Skriv din integritetspolicy med några uppgifter, eller ladda upp din egen. Länken hamnar i sidfoten, och vi påminner dig i Kundzonen tills den finns.": "Kirjoita tietosuojaselosteesi muutamasta tiedosta tai lataa oma. Linkki tulee alatunnisteeseen, ja muistutamme sinua Asiakasalueella, kunnes se on olemassa.",
+  "NYTT {n} AV {m}": "UUTTA {n}/{m}",
+  "Ta bort och länka direkt": "Poista ja linkitä suoraan",
+  "Klicka på en text, knapp eller bild på sajten. Då får du en papperskorg bredvid pennan för att ta bort den. Markerar du ord i en text kan du göra dem till en länk.": "Napsauta sivuston tekstiä, painiketta tai kuvaa. Kynän vieressä näkyy roskakori, jolla voit poistaa sen. Kun valitset tekstistä sanoja, voit tehdä niistä linkin."
 }

@@ -10,6 +10,9 @@
    (de som kräver AI eller utskick ska INTE dit). Demosajten ligger i
    `lib/demoSite.ts`; lägg in exempelinnehåll där när en ny sektionstyp tillkommer.
 3. Nytt-rutan: ny post överst i `lib/whatsNew.ts`.
+3b. Nytt-rundan: för varje ny funktion med något att peka på i redigeraren, lägg
+   en post överst i `lib/newTour.ts` (ett steg per ny sak, `data-tour="…"` på
+   elementet). Visas en gång för återvändande kunder, med guidens spotlight.
 4. Ändras något synligt i redigeraren (flyttad knapp, ny meny): lägg en post i
    `lib/uiPins.ts` och en `<NewPin />` på det ändrade stället. Pinnen visas bara
    för kunder vars sajt skapades före ändringen.

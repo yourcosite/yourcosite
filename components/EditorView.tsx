@@ -1,6 +1,7 @@
 "use client";
 
 import NewPin, { useNewPin } from "@/components/NewPin";
+import { pendingNewTours, markNewToursSeen, type TourStep } from "@/lib/newTour";
 import EditorTour, { TourRepeatPrompt, shouldAutoStartTour, shouldAskAboutTour, registerVisit, markTourAsked, siteIsNewForTour } from "@/components/EditorTour";
 import { CONVERTIBLE_TYPES } from "@/lib/convertSection";
 import { checkTemplateFit } from "@/lib/templateSuggestions";
@@ -292,6 +293,9 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [site, setSite] = useState<SiteMeta | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourAskOpen, setTourAskOpen] = useState(false);
+  // "Nytt-rundan": bara de nya stegen, en gång för återvändande kunder.
+  const [newTour, setNewTour] = useState<{ ids: string[]; steps: TourStep[] } | null>(null);
+  const newTourBlockedRef = useRef(false);
   const tourChecked = useRef(false);
   const [dockMenu, setDockMenu] = useState<null | "edit" | "tips">(null);
   const campaignsPin = useNewPin("campaigns-2026-11", (site as { created_at?: string | null } | null)?.created_at);
@@ -307,6 +311,14 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       setTimeout(() => setTourOpen(true), 900);
     } else if (shouldAskAboutTour(created, demo, visits)) {
       setTimeout(() => setTourAskOpen(true), 900);
+    } else if (!demo) {
+      const pending = pendingNewTours(created);
+      if (pending.length) {
+        setTimeout(() => {
+          if (newTourBlockedRef.current) return;
+          setNewTour({ ids: pending.map((p) => p.id), steps: pending.flatMap((p) => p.steps) });
+        }, 2200);
+      }
     }
   }, [content, site, demo]);
   const [activePath, setActivePath] = useState("/");
@@ -459,6 +471,8 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [myImagesOpen, setMyImagesOpen] = useState(false);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Nytt-rundan väntar hellre till nästa besök än den krockar med guiden eller Tips-rutan.
+  newTourBlockedRef.current = helpOpen || tourOpen || tourAskOpen;
   const [newsOpen, setNewsOpen] = useState(false);
   // Prick på "Nytt"-knappen tills kunden öppnat rutan efter senaste nyheten.
   const [hasUnseenNews, setHasUnseenNews] = useState(false);
@@ -2157,6 +2171,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   return (
     <div className="h-screen h-dvh flex font-sans overflow-hidden overscroll-none bg-[#E5E3DD]">
       {tourOpen && <EditorTour demo={demo} onClose={() => setTourOpen(false)} />}
+      {newTour && !tourOpen && <EditorTour news steps={newTour.steps} onClose={() => { markNewToursSeen(newTour.ids); setNewTour(null); }} />}
       {tourAskOpen && (
         <TourRepeatPrompt
           onSolo={() => { markTourAsked(); setTourAskOpen(false); }}
