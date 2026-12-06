@@ -27,8 +27,10 @@ export function siteIsNewForTour(siteCreatedAt: string | null | undefined): bool
   return Number.isFinite(d) && d >= new Date(TOUR_FROM).getTime();
 }
 export function shouldAutoStartTour(siteCreatedAt: string | null | undefined, demo: boolean): boolean {
+  // Demon startar guiden vid varje sidladdning, för alla besökare.
+  if (demo) return true;
   if (tourDone()) return false;
-  return demo || siteIsNewForTour(siteCreatedAt);
+  return siteIsNewForTour(siteCreatedAt);
 }
 
 // Besök räknas en gång per webbläsarsession (inte vid varje omladdning).
@@ -99,7 +101,7 @@ function visibleTarget(selectors: string[]): HTMLElement | null {
   return null;
 }
 
-export default function EditorTour({ onClose }: { onClose: () => void }) {
+export default function EditorTour({ onClose, demo = false }: { onClose: () => void; demo?: boolean }) {
   const t = useT();
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -121,7 +123,9 @@ export default function EditorTour({ onClose }: { onClose: () => void }) {
   const step = STEPS[stepIdx[Math.min(i, total - 1)]];
   const last = i >= total - 1;
 
-  const finish = useCallback(() => { markTourDone(); onClose(); }, [onClose]);
+  // I demon sparas inget: guiden ska komma igen nästa gång, och en besökare som
+  // provat demon ska fortfarande få guiden i sin egen, riktiga redigerare.
+  const finish = useCallback(() => { if (!demo) markTourDone(); onClose(); }, [onClose, demo]);
 
   const measure = useCallback(() => {
     setVp({ w: window.innerWidth, h: window.innerHeight });

@@ -2156,7 +2156,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
 
   return (
     <div className="h-screen h-dvh flex font-sans overflow-hidden overscroll-none bg-[#E5E3DD]">
-      {tourOpen && <EditorTour onClose={() => setTourOpen(false)} />}
+      {tourOpen && <EditorTour demo={demo} onClose={() => setTourOpen(false)} />}
       {tourAskOpen && (
         <TourRepeatPrompt
           onSolo={() => { markTourAsked(); setTourAskOpen(false); }}
