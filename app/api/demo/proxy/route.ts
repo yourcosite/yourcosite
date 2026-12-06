@@ -35,6 +35,7 @@ const SIMPLE: Record<string, Loader> = {
   "/api/sites/image-focus": () => import("@/app/api/sites/image-focus/route"),
   "/api/sites/edit-campaigns": () => import("@/app/api/sites/edit-campaigns/route"),
   "/api/sites/remove": () => import("@/app/api/sites/remove/route"),
+  "/api/sites/edit-section-style": () => import("@/app/api/sites/edit-section-style/route"),
   "/api/sites/replace-image": () => import("@/app/api/sites/replace-image/route"),
   "/api/sites/versions": () => import("@/app/api/sites/versions/route"),
   "/api/news": () => import("@/app/api/news/route"),

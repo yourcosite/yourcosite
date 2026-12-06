@@ -3293,5 +3293,9 @@
   "Markera ord i rutan först.": "Primero selecciona palabras en el cuadro.",
   "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Selecciona palabras en una sola línea y sin corchetes para convertirlas en enlace.",
   "Det gick inte att spara policyn. Försök igen.": "No se pudo guardar la política. Inténtalo de nuevo.",
-  "Så här ser den sparade texten ut på sajten": "Así se ve el texto guardado en el sitio"
+  "Så här ser den sparade texten ut på sajten": "Así se ve el texto guardado en el sitio",
+  "Gör ord till länkar": "Convierte palabras en enlaces",
+  "Markera ett ord eller en mening i en text och gör det till en länk till en sida, en fil eller en annan adress.": "Selecciona una palabra o una frase de un texto y conviértela en un enlace a una página, un archivo u otra dirección.",
+  "Integritetspolicy som ordnar sig": "Una política de privacidad que se resuelve sola",
+  "Skriv din integritetspolicy med några uppgifter, eller ladda upp din egen. Länken hamnar i sidfoten, och vi påminner dig i Kundzonen tills den finns.": "Escribe tu política de privacidad con unos pocos datos o sube la tuya. El enlace va en el pie de página y te lo recordamos en la Zona de cliente hasta que exista."
 }

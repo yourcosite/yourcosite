@@ -3293,5 +3293,9 @@
   "Markera ord i rutan först.": "Select words in the box first.",
   "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Select words on one line and without square brackets to make them a link.",
   "Det gick inte att spara policyn. Försök igen.": "The policy could not be saved. Please try again.",
-  "Så här ser den sparade texten ut på sajten": "This is how the saved text looks on the site"
+  "Så här ser den sparade texten ut på sajten": "This is how the saved text looks on the site",
+  "Gör ord till länkar": "Turn words into links",
+  "Markera ett ord eller en mening i en text och gör det till en länk till en sida, en fil eller en annan adress.": "Select a word or a sentence in a text and turn it into a link to a page, a file or another address.",
+  "Integritetspolicy som ordnar sig": "A privacy policy that sorts itself out",
+  "Skriv din integritetspolicy med några uppgifter, eller ladda upp din egen. Länken hamnar i sidfoten, och vi påminner dig i Kundzonen tills den finns.": "Write your privacy policy from a few details, or upload your own. The link goes in the footer, and we remind you in the Customer area until it exists."
 }

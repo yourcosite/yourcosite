@@ -3293,5 +3293,9 @@
   "Markera ord i rutan först.": "Valitse ensin sanoja kentästä.",
   "Markera ord på en rad och utan hakparenteser för att göra dem till en länk.": "Valitse sanat yhdeltä riviltä ja ilman hakasulkeita tehdäksesi niistä linkin.",
   "Det gick inte att spara policyn. Försök igen.": "Käytäntöä ei voitu tallentaa. Yritä uudelleen.",
-  "Så här ser den sparade texten ut på sajten": "Näin tallennettu teksti näkyy sivustolla"
+  "Så här ser den sparade texten ut på sajten": "Näin tallennettu teksti näkyy sivustolla",
+  "Gör ord till länkar": "Tee sanoista linkkejä",
+  "Markera ett ord eller en mening i en text och gör det till en länk till en sida, en fil eller en annan adress.": "Valitse sana tai lause tekstistä ja tee siitä linkki sivulle, tiedostoon tai toiseen osoitteeseen.",
+  "Integritetspolicy som ordnar sig": "Tietosuojaseloste, joka järjestyy itsestään",
+  "Skriv din integritetspolicy med några uppgifter, eller ladda upp din egen. Länken hamnar i sidfoten, och vi påminner dig i Kundzonen tills den finns.": "Kirjoita tietosuojaselosteesi muutamasta tiedosta tai lataa oma. Linkki tulee alatunnisteeseen, ja muistutamme sinua Asiakasalueella, kunnes se on olemassa."
 }

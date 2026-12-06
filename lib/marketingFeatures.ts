@@ -22,6 +22,8 @@ export const features = [
   { icon: "bell", title: msg("Kampanjer med schema"), body: msg("Lägg in en toppremsa, ett rullande textband, en kampanjhero eller en ruta som glider in. Du skriver texten själv, väljer start och slut, och sajten sköter resten. Med eller utan nedräkning."), },
   { icon: "crop", title: msg("Beskär bilden där du vill"), body: msg("Välj vilken del av en bild som ska synas, just på den ytan, och se förhandsvisningen innan du sparar. Samma bild kan beskäras olika på olika ställen."), },
   { icon: "trash", title: msg("Ta bort med ett klick"), body: msg("Markera en text, knapp, ruta, bild eller hel sektion och tryck Ta bort. Går att ångra direkt."), },
+  { icon: "link", title: msg("Gör ord till länkar"), body: msg("Markera ett ord eller en mening i en text och gör det till en länk till en sida, en fil eller en annan adress."), },
+  { icon: "check", title: msg("Integritetspolicy som ordnar sig"), body: msg("Skriv din integritetspolicy med några uppgifter, eller ladda upp din egen. Länken hamnar i sidfoten, och vi påminner dig i Kundzonen tills den finns."), },
   { icon: "layout", title: msg("Mallar för bilder och sektioner"), body: msg("Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Passar innehållet inte föreslår systemet en bättre mall."), },
   { icon: "bookings", title: msg("Bokning med påminnelser"), body: msg("Kunderna får påminnelse innan tiden, kan boka om själva och du sätter sista avbokningstid. Mejlen går ut i ditt namn och i din sajts stil."), },
   { icon: "wand", title: msg("Millie säger som det är"), body: msg("Kan hon inte göra något säger hon det rakt, och du kan skicka önskemålet till oss.") },
