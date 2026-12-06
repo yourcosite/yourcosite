@@ -2,7 +2,7 @@
 
 import NewPin, { useNewPin } from "@/components/NewPin";
 import { pendingNewTours, markNewToursSeen, type TourStep } from "@/lib/newTour";
-import EditorTour, { TourRepeatPrompt, shouldAutoStartTour, shouldAskAboutTour, registerVisit, markTourAsked, siteIsNewForTour } from "@/components/EditorTour";
+import EditorTour, { tourDone, TourRepeatPrompt, shouldAutoStartTour, shouldAskAboutTour, registerVisit, markTourAsked, siteIsNewForTour } from "@/components/EditorTour";
 import { CONVERTIBLE_TYPES } from "@/lib/convertSection";
 import { checkTemplateFit } from "@/lib/templateSuggestions";
 import { prepareImage, MAX_UPLOAD_IMAGE_BYTES } from "@/lib/imageUpload";
@@ -301,6 +301,16 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const campaignsPin = useNewPin("campaigns-2026-11", (site as { created_at?: string | null } | null)?.created_at);
   const editPin = useNewPin("field-tools-2026-12", (site as { created_at?: string | null } | null)?.created_at);
   const [content, setContent] = useState<SiteContent | null>(null);
+  // Nytt-rundan (lib/newTour.ts). Nya kunder får den först vid ett senare besök,
+  // när guiden redan är avklarad eller överhoppad.
+  const startNewTourSoon = useCallback((created: string | null | undefined, visits: number) => {
+    const pending = pendingNewTours(created, tourDone() && visits >= 2);
+    if (!pending.length) return;
+    setTimeout(() => {
+      if (newTourBlockedRef.current) return;
+      setNewTour({ ids: pending.map((p) => p.id), steps: pending.flatMap((p) => p.steps) });
+    }, 2200);
+  }, []);
   // Guiden startar av sig själv första gången en ny kund kommer in (och i demon).
   useEffect(() => {
     if (tourChecked.current || !content || (!site && !demo)) return;
@@ -308,17 +318,12 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     const created = (site as { created_at?: string | null } | null)?.created_at;
     const visits = registerVisit();
     if (shouldAutoStartTour(created, demo)) {
+      // Nya kunder får bara grundguiden första gången.
       setTimeout(() => setTourOpen(true), 900);
     } else if (shouldAskAboutTour(created, demo, visits)) {
       setTimeout(() => setTourAskOpen(true), 900);
     } else if (!demo) {
-      const pending = pendingNewTours(created);
-      if (pending.length) {
-        setTimeout(() => {
-          if (newTourBlockedRef.current) return;
-          setNewTour({ ids: pending.map((p) => p.id), steps: pending.flatMap((p) => p.steps) });
-        }, 2200);
-      }
+      startNewTourSoon(created, visits);
     }
   }, [content, site, demo]);
   const [activePath, setActivePath] = useState("/");
@@ -2174,7 +2179,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       {newTour && !tourOpen && <EditorTour news steps={newTour.steps} onClose={() => { markNewToursSeen(newTour.ids); setNewTour(null); }} />}
       {tourAskOpen && (
         <TourRepeatPrompt
-          onSolo={() => { markTourAsked(); setTourAskOpen(false); }}
+          onSolo={() => { markTourAsked(); setTourAskOpen(false); startNewTourSoon((site as { created_at?: string | null } | null)?.created_at, 2); }}
           onRepeat={() => { markTourAsked(); setTourAskOpen(false); setPanel(null); setTourOpen(true); }}
         />
       )}

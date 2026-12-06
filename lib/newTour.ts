@@ -1,7 +1,7 @@
 // "Nytt-rundan": en kort rundtur i redigeraren som bara visar det som är nytt.
 // Samma spotlight som guiden (components/EditorTour.tsx), men med just de
 // nya stegen. Visas EN gång per post för återvändande kunder, och aldrig för
-// kunder vars sajt skapades efter postens datum (de har fått hela guiden).
+// Nya kunder får bara grundguiden första gången och rundan vid nästa besök.
 //
 // KONVENTION: när vi bygger en kundvänd funktion, lägg en post ÖVERST här med
 // ett steg per ny sak. selectors pekar på element med data-tour="…" (se
@@ -39,13 +39,30 @@ function readSeen(): string[] {
   }
 }
 
-/** Posterna som den här kunden inte sett ännu, äldst först. */
-export function pendingNewTours(siteCreatedAt?: string | null): NewTour[] {
+/** Högst så många steg i en runda, så den aldrig blir en ny lång guide. */
+const MAX_STEPS = 4;
+
+/**
+ * Posterna som den här kunden inte sett ännu, äldst först.
+ *  - Återvändande kunder (sajten skapad före postens datum) får den direkt.
+ *  - Nya kunder får först bara den grundläggande guiden. Först vid ett senare
+ *    besök (afterGuide: guiden avklarad eller överhoppad i ett tidigare besök)
+ *    får de de nyare funktionerna.
+ */
+export function pendingNewTours(siteCreatedAt?: string | null, afterGuide = false): NewTour[] {
   if (typeof window === "undefined" || !siteCreatedAt) return [];
   const created = Date.parse(siteCreatedAt);
   if (!Number.isFinite(created)) return [];
   const seen = readSeen();
-  return NEW_TOURS.filter((e) => created < Date.parse(e.date) && !seen.includes(e.id)).reverse();
+  const list = NEW_TOURS.filter((e) => !seen.includes(e.id) && (created < Date.parse(e.date) || afterGuide)).reverse();
+  const out: NewTour[] = [];
+  let steps = 0;
+  for (const e of list) {
+    if (out.length && steps + e.steps.length > MAX_STEPS) break;
+    out.push(e);
+    steps += e.steps.length;
+  }
+  return out;
 }
 
 export function markNewToursSeen(ids: string[]) {
