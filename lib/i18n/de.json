@@ -3301,5 +3301,16 @@
   "NYTT {n} AV {m}": "NEU {n} VON {m}",
   "Ta bort och länka direkt": "Direkt löschen und verlinken",
   "Klicka på en text, knapp eller bild på sajten. Då får du en papperskorg bredvid pennan för att ta bort den. Markerar du ord i en text kan du göra dem till en länk.": "Klicken Sie auf einen Text, eine Schaltfläche oder ein Bild auf der Seite. Neben dem Stift erscheint ein Papierkorb zum Löschen. Wenn Sie Wörter in einem Text markieren, können Sie daraus einen Link machen.",
-  "Ändra bakgrundsfärgen på sektionen till ": "Hintergrundfarbe des Abschnitts ändern in "
+  "Ändra bakgrundsfärgen på sektionen till ": "Hintergrundfarbe des Abschnitts ändern in ",
+  "Bakgrundsfärg": "Hintergrundfarbe",
+  "Gäller bara den här sektionen. Texten blir ljus eller mörk av sig själv så den går att läsa.": "Gilt nur für diesen Abschnitt. Der Text wird von selbst hell oder dunkel, damit er lesbar bleibt.",
+  "Så här ser det ut": "So sieht es aus",
+  "Färg": "Farbe",
+  "Styrka": "Intensität",
+  "Ljus och mörk": "Hell und dunkel",
+  "Ta bort färgen": "Farbe entfernen",
+  "Klart! Bakgrundsfärgen i sektionen är ändrad. Du kan ångra med knappen om du ändrar dig.": "Fertig! Die Hintergrundfarbe des Abschnitts ist geändert. Mit dem Button können Sie es rückgängig machen.",
+  "Klart! Sektionen har fått sajtens vanliga bakgrund igen. Du kan ångra med knappen om du ändrar dig.": "Fertig! Der Abschnitt hat wieder den üblichen Hintergrund der Seite. Mit dem Button können Sie es rückgängig machen.",
+  "Välj bakgrundsfärg på en sektion": "Hintergrundfarbe für einen Abschnitt wählen",
+  "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Markieren Sie einen Abschnitt, öffnen Sie Bearbeiten und tippen Sie auf Hintergrundfarbe. Wählen Sie eine fertige Farbe oder ziehen Sie die Regler für Farbe, Intensität und Helligkeit, dann sehen Sie sofort das Ergebnis. Der Text wird von selbst hell oder dunkel. Sie müssen keinen Farbcode kennen."
 }

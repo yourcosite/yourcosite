@@ -3301,5 +3301,16 @@
   "NYTT {n} AV {m}": "UUTTA {n}/{m}",
   "Ta bort och länka direkt": "Poista ja linkitä suoraan",
   "Klicka på en text, knapp eller bild på sajten. Då får du en papperskorg bredvid pennan för att ta bort den. Markerar du ord i en text kan du göra dem till en länk.": "Napsauta sivuston tekstiä, painiketta tai kuvaa. Kynän vieressä näkyy roskakori, jolla voit poistaa sen. Kun valitset tekstistä sanoja, voit tehdä niistä linkin.",
-  "Ändra bakgrundsfärgen på sektionen till ": "Vaihda osion taustaväriksi "
+  "Ändra bakgrundsfärgen på sektionen till ": "Vaihda osion taustaväriksi ",
+  "Bakgrundsfärg": "Taustaväri",
+  "Gäller bara den här sektionen. Texten blir ljus eller mörk av sig själv så den går att läsa.": "Koskee vain tätä osiota. Teksti muuttuu itsestään vaaleaksi tai tummaksi, jotta se pysyy luettavana.",
+  "Så här ser det ut": "Näin se näyttää",
+  "Färg": "Väri",
+  "Styrka": "Voimakkuus",
+  "Ljus och mörk": "Vaalea ja tumma",
+  "Ta bort färgen": "Poista väri",
+  "Klart! Bakgrundsfärgen i sektionen är ändrad. Du kan ångra med knappen om du ändrar dig.": "Valmis! Osion taustaväri on vaihdettu. Voit kumota sen painikkeella, jos muutat mielesi.",
+  "Klart! Sektionen har fått sajtens vanliga bakgrund igen. Du kan ångra med knappen om du ändrar dig.": "Valmis! Osiolla on taas sivuston tavallinen tausta. Voit kumota sen painikkeella, jos muutat mielesi.",
+  "Välj bakgrundsfärg på en sektion": "Valitse osion taustaväri",
+  "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Valitse osio, avaa Muokkaa ja paina Taustaväri. Valitse valmis väri tai vedä säätimiä värille, voimakkuudelle ja vaaleudelle, niin näet heti lopputuloksen. Teksti muuttuu itsestään vaaleaksi tai tummaksi. Värikoodeja ei tarvitse osata."
 }

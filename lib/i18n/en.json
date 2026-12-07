@@ -3301,5 +3301,16 @@
   "NYTT {n} AV {m}": "NEW {n} OF {m}",
   "Ta bort och länka direkt": "Delete and link directly",
   "Klicka på en text, knapp eller bild på sajten. Då får du en papperskorg bredvid pennan för att ta bort den. Markerar du ord i en text kan du göra dem till en länk.": "Click a text, button or image on the site. You get a trash can next to the pencil to delete it. If you select words in a text you can turn them into a link.",
-  "Ändra bakgrundsfärgen på sektionen till ": "Change the background colour of the section to "
+  "Ändra bakgrundsfärgen på sektionen till ": "Change the background colour of the section to ",
+  "Bakgrundsfärg": "Background colour",
+  "Gäller bara den här sektionen. Texten blir ljus eller mörk av sig själv så den går att läsa.": "Applies only to this section. The text turns light or dark by itself so it stays readable.",
+  "Så här ser det ut": "This is how it looks",
+  "Färg": "Colour",
+  "Styrka": "Intensity",
+  "Ljus och mörk": "Light and dark",
+  "Ta bort färgen": "Remove the colour",
+  "Klart! Bakgrundsfärgen i sektionen är ändrad. Du kan ångra med knappen om du ändrar dig.": "Done! The background colour of the section is changed. You can undo it with the button if you change your mind.",
+  "Klart! Sektionen har fått sajtens vanliga bakgrund igen. Du kan ångra med knappen om du ändrar dig.": "Done! The section has the site's usual background again. You can undo it with the button if you change your mind.",
+  "Välj bakgrundsfärg på en sektion": "Pick a background colour for a section",
+  "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Select a section, open Edit and press Background colour. Pick a ready-made colour or drag the sliders for colour, intensity and brightness, and you see the result right away. The text turns light or dark by itself. You don't need to know any colour code."
 }

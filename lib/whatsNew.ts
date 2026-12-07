@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-07-bakgrundsfarg",
+    date: "2026-12-07",
+    icon: "🎨",
+    title: msg("Välj bakgrundsfärg på en sektion"),
+    text: msg("Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod."),
+  },
+  {
     id: "2026-12-04-papperskorg-lank",
     date: "2026-12-04",
     icon: "🔗",

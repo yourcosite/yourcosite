@@ -3301,5 +3301,16 @@
   "NYTT {n} AV {m}": "NOVEDAD {n} DE {m}",
   "Ta bort och länka direkt": "Elimina y enlaza directamente",
   "Klicka på en text, knapp eller bild på sajten. Då får du en papperskorg bredvid pennan för att ta bort den. Markerar du ord i en text kan du göra dem till en länk.": "Haz clic en un texto, un botón o una imagen del sitio. Aparece una papelera junto al lápiz para eliminarlo. Si seleccionas palabras de un texto, puedes convertirlas en un enlace.",
-  "Ändra bakgrundsfärgen på sektionen till ": "Cambiar el color de fondo de la sección a "
+  "Ändra bakgrundsfärgen på sektionen till ": "Cambiar el color de fondo de la sección a ",
+  "Bakgrundsfärg": "Color de fondo",
+  "Gäller bara den här sektionen. Texten blir ljus eller mörk av sig själv så den går att läsa.": "Solo se aplica a esta sección. El texto se vuelve claro u oscuro por sí solo para que se lea bien.",
+  "Så här ser det ut": "Así se ve",
+  "Färg": "Color",
+  "Styrka": "Intensidad",
+  "Ljus och mörk": "Claro y oscuro",
+  "Ta bort färgen": "Quitar el color",
+  "Klart! Bakgrundsfärgen i sektionen är ändrad. Du kan ångra med knappen om du ändrar dig.": "¡Listo! El color de fondo de la sección ha cambiado. Puedes deshacerlo con el botón si cambias de idea.",
+  "Klart! Sektionen har fått sajtens vanliga bakgrund igen. Du kan ångra med knappen om du ändrar dig.": "¡Listo! La sección vuelve a tener el fondo habitual del sitio. Puedes deshacerlo con el botón si cambias de idea.",
+  "Välj bakgrundsfärg på en sektion": "Elige un color de fondo para una sección",
+  "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Selecciona una sección, abre Editar y pulsa Color de fondo. Elige un color ya hecho o mueve los controles de color, intensidad y luminosidad, y verás al instante cómo queda. El texto se vuelve claro u oscuro por sí solo. No necesitas saber ningún código de color."
 }

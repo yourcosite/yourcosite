@@ -3301,5 +3301,16 @@
   "NYTT {n} AV {m}": "NYT {n} AF {m}",
   "Ta bort och länka direkt": "Slet og link direkte",
   "Klicka på en text, knapp eller bild på sajten. Då får du en papperskorg bredvid pennan för att ta bort den. Markerar du ord i en text kan du göra dem till en länk.": "Klik på en tekst, knap eller et billede på sitet. Så får du en skraldespand ved siden af blyanten til at slette det. Markerer du ord i en tekst, kan du gøre dem til et link.",
-  "Ändra bakgrundsfärgen på sektionen till ": "Skift sektionens baggrundsfarve til "
+  "Ändra bakgrundsfärgen på sektionen till ": "Skift sektionens baggrundsfarve til ",
+  "Bakgrundsfärg": "Baggrundsfarve",
+  "Gäller bara den här sektionen. Texten blir ljus eller mörk av sig själv så den går att läsa.": "Gælder kun denne sektion. Teksten bliver lys eller mørk af sig selv, så den kan læses.",
+  "Så här ser det ut": "Sådan ser det ud",
+  "Färg": "Farve",
+  "Styrka": "Styrke",
+  "Ljus och mörk": "Lys og mørk",
+  "Ta bort färgen": "Fjern farven",
+  "Klart! Bakgrundsfärgen i sektionen är ändrad. Du kan ångra med knappen om du ändrar dig.": "Færdig! Baggrundsfarven i sektionen er ændret. Du kan fortryde med knappen, hvis du ombestemmer dig.",
+  "Klart! Sektionen har fått sajtens vanliga bakgrund igen. Du kan ångra med knappen om du ändrar dig.": "Færdig! Sektionen har fået sitets almindelige baggrund igen. Du kan fortryde med knappen, hvis du ombestemmer dig.",
+  "Välj bakgrundsfärg på en sektion": "Vælg baggrundsfarve til en sektion",
+  "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Markér en sektion, åbn Rediger og tryk på Baggrundsfarve. Vælg en færdig farve eller træk i skyderne for farve, styrke og lys, så ser du med det samme, hvordan det bliver. Teksten bliver lys eller mørk af sig selv. Du behøver ikke kende nogen farvekode."
 }

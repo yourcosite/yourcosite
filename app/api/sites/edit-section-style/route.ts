@@ -17,7 +17,9 @@ async function POST_handler(request: Request) {
 
   const body = await request.json().catch(() => ({}));
   const isToggleOpen = ["first", "none", "all"].includes(body.openState);
-  if (typeof body.pagePath !== "string" || typeof body.sectionId !== "string" || (!isToggleOpen && !["compact", "airy", "normal"].includes(body.spacing))) {
+  // Egen bakgrundsfärg på sektionen: "#RRGGBB", eller null för att ta bort den.
+  const isBg = "bgColor" in body && (body.bgColor === null || (typeof body.bgColor === "string" && /^#[0-9a-f]{6}$/i.test(body.bgColor)));
+  if (typeof body.pagePath !== "string" || typeof body.sectionId !== "string" || (!isToggleOpen && !isBg && !["compact", "airy", "normal"].includes(body.spacing))) {
     return NextResponse.json({ error: t("Det gick inte att avgöra vilken layout som ska användas.") }, { status: 400 });
   }
 
@@ -31,7 +33,10 @@ async function POST_handler(request: Request) {
   if (!section || section.type === "hero") {
     return NextResponse.json({ error: t("Hittade inte sektionen på sidan.") }, { status: 400 });
   }
-  if (isToggleOpen) {
+  if (isBg) {
+    if (body.bgColor === null) delete section.bgColor;
+    else section.bgColor = body.bgColor.toUpperCase();
+  } else if (isToggleOpen) {
     if (section.type !== "toggle") return NextResponse.json({ error: t("Hittade inte sektionen på sidan.") }, { status: 400 });
     if (body.openState === "first") delete section.openState;
     else section.openState = body.openState;

@@ -2,6 +2,7 @@
 
 import NewPin, { useNewPin } from "@/components/NewPin";
 import { pendingNewTours, markNewToursSeen, type TourStep } from "@/lib/newTour";
+import SectionColorModal from "@/components/editor/SectionColorModal";
 import EditorTour, { tourDone, TourRepeatPrompt, shouldAutoStartTour, shouldAskAboutTour, registerVisit, markTourAsked, siteIsNewForTour } from "@/components/EditorTour";
 import { CONVERTIBLE_TYPES } from "@/lib/convertSection";
 import { checkTemplateFit } from "@/lib/templateSuggestions";
@@ -1173,6 +1174,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [layoutPickerOpen, setLayoutPickerOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [buttonStyleOpen, setButtonStyleOpen] = useState(false);
+  const [sectionColorOpen, setSectionColorOpen] = useState(false);
   const [savingPick, setSavingPick] = useState(false);
   const [customBtnColor, setCustomBtnColor] = useState<string | null>(null);
   const pickedSection = (() => {
@@ -1340,6 +1342,11 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       return;
     }
     return savePick("/api/sites/edit-section-style", { spacing: next }, t("Klart! Avståndet i sektionen är ändrat. Du kan ångra med knappen om du ändrar dig."));
+  };
+  // Egen bakgrundsfärg på den markerade sektionen (hero undantagen, precis som avståndet).
+  const saveSectionColor = async (color: string | null) => {
+    await savePick("/api/sites/edit-section-style", { bgColor: color }, color ? t("Klart! Bakgrundsfärgen i sektionen är ändrad. Du kan ångra med knappen om du ändrar dig.") : t("Klart! Sektionen har fått sajtens vanliga bakgrund igen. Du kan ångra med knappen om du ändrar dig."));
+    setSectionColorOpen(false);
   };
   // Utfällbara rutor: knappen sitter i själva sektionen (SitePreview) och växlar
   // mellan första, alla och ingen utfälld från start. Ingen markering krävs.
@@ -2880,6 +2887,11 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   </button>
                 )}
 {canSpacing && (
+                  <button type="button" onClick={() => setSectionColorOpen(true)} disabled={sending || savingPick} className={dockBtn}>
+                    <YIcon name="design" size={15} />{t("Bakgrundsfärg")}
+                  </button>
+                )}
+{canSpacing && (
                   <>
                     <button type="button" onClick={() => saveSpacing("more")} disabled={sending || savingPick} className={dockBtn}>
                       <YIcon name="layout" size={15} />{t("Mer luft")}
@@ -3614,6 +3626,15 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   </div>
                 </div>
               </div>
+            )}
+            {sectionColorOpen && canSpacing && (
+              <SectionColorModal
+                current={typeof pickedSection?.bgColor === "string" ? pickedSection.bgColor : null}
+                siteColors={[content?.theme.accentColor || "", ...(((content?.theme.secondaryColors as string[] | undefined) ?? []))]}
+                busy={savingPick}
+                onSave={saveSectionColor}
+                onClose={() => setSectionColorOpen(false)}
+              />
             )}
             {galleryOpen && (
               <SectionGalleryModal
