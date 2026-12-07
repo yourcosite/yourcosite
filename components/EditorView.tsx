@@ -2152,7 +2152,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     ? [t("Skriv en bildtext för den här bilden"), t("Byt ut bilden mot den jag bifogar")]
     : selection.target === "field"
     ? fieldChips(selection.field)
-    : [t("Gör sektionen mörk"), t("Centrera texten i sektionen"), t("Flytta sektionen längst ner på sidan")];
+    : [t("Gör sektionen mörk"), t("Ändra bakgrundsfärgen på sektionen till "), t("Centrera texten i sektionen"), t("Flytta sektionen längst ner på sidan")];
   // "Optimera för Google": visas på texter och sektioner. Ett klick skickar
   // uppdraget direkt till Millie, som använder sajtens sökord (eller frågar).
   // Är sökordet redan med i den markerade texten visas det på knappen.

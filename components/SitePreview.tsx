@@ -7618,7 +7618,14 @@ function SectionBlockInner({
       return null;
   }
   })();
-  return sectionBgColor ? <div style={{ color: palette.text }}>{node}</div> : node;
+  // Sektionens bakgrund (egen bgColor eller det växlande bandet) ska täcka HELA
+  // bredden. Många sektioner målar den bara på sin smala mittkolumn
+  // (max-w-[900px] osv.), vilket gav mörka/ljusa kanter på sidorna på breda
+  // skärmar. Här läggs den därför bakom hela sektionen; de inre målningarna har
+  // samma färg och syns inte.
+  if (!node) return node;
+  if (sectionBg) return <div style={{ background: sectionBg, color: sectionBgColor ? palette.text : undefined }}>{node}</div>;
+  return node;
 }
 
 // Ytterst tunt omslag runt SectionBlockInner — lägger bara till
