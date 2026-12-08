@@ -22,7 +22,8 @@ async function statusFor(admin: ReturnType<typeof createAdminClient>, site: { id
   const dnsRes = await checkDns(domain);
   const vs = await vercelStatus(domain);
   // Aktiv: DNS pekar hit och (om vi kan fråga Vercel) domänen är tillagd där.
-  const vercelOk = vs === null ? true : vs.added && vs.verified;
+  // Ingen nyckel (manuellt läge) litar vi på DNS. Har vi nyckel men Vercel inte svarade räknas det som ej klart.
+  const vercelOk = vs === null ? !vercelConfigured() : vs.added && vs.verified;
   const active = dnsRes.dnsOk && vercelOk;
   const status = active ? "active" : "pending";
   await admin.from("sites").update({ custom_domain_status: status }).eq("id", site.id);
