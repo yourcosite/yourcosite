@@ -82,13 +82,21 @@ const team = () => (process.env.VERCEL_TEAM_ID ? `?teamId=${encodeURIComponent(p
 export const vercelConfigured = () => !!(token() && project());
 
 async function vercel(method: string, path: string, body?: unknown): Promise<{ ok: boolean; status: number; json: any }> {
-  const res = await fetch(`https://api.vercel.com${path}${team()}`, {
-    method,
-    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const json = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, json };
+  // Nätverksfel mot Vercel ("fetch failed") ska aldrig fälla hela domänsidan:
+  // status 0 behandlas som "vet ej" (se vercelStatus) eller ett vänligt fel.
+  try {
+    const res = await fetch(`https://api.vercel.com${path}${team()}`, {
+      method,
+      headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(8000),
+    });
+    const json = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, json };
+  } catch (e) {
+    console.error("Vercel API-anrop misslyckades:", method, path, e instanceof Error ? `${e.message} ${String((e as { cause?: unknown }).cause ?? "")}` : e);
+    return { ok: false, status: 0, json: { error: { message: "Kunde inte nå Vercel just nu. Försök igen om en stund." } } };
+  }
 }
 
 // Lägger till domänen (och www för rotdomäner) i Vercel-projektet. Redan
