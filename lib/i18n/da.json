@@ -3354,5 +3354,9 @@
   "Egen beskärning för mobil": "Egen beskæring til mobil",
   "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Vælg en separat beskæring til mobilen, når du justerer et billede. Billedet kan se godt ud både på computeren og telefonen, og du ser mobilen med det samme i forhåndsvisningen.",
   "Din logga som ikon i webbläsarfliken": "Dit logo som ikon i browserfanen",
-  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "Har du lagt et logo ind, bruger vi det som lille ikon i browserfanen og når sitet gemmes som genvej, i stedet for et bogstav. Du kan stadig uploade dit eget ikon under Indstillinger."
+  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "Har du lagt et logo ind, bruger vi det som lille ikon i browserfanen og når sitet gemmes som genvej, i stedet for et bogstav. Du kan stadig uploade dit eget ikon under Indstillinger.",
+  "Automatisk sida (bokning eller kontakt)": "Automatisk side (booking eller kontakt)",
+  "Knapptexten får vara högst 30 tecken.": "Knapteksten må højst være 30 tegn.",
+  "Ändra text och länk på knappen i menyn": "Ret tekst og link på knappen i menuen",
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klik på knappen i menuen og vælg Ret tekst eller Ret link, ligesom på de andre knapper. Den kan gå til en side, en egen webadresse eller et dokument."
 }

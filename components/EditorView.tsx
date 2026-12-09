@@ -57,7 +57,7 @@ import { GridIcon, GRID_ICON_IDS, iconsForItems } from "@/lib/gridIcons";
 import type { NewsArticle } from "@/lib/newsArticles";
 import NewsPreviewModal from "@/components/NewsPreviewModal";
 import VersionsModal from "@/components/editor/VersionsModal";
-import { getFieldText, getLinkValue, getNewTab, getStat, linkFieldFor, textFieldFor } from "@/lib/fieldPath";
+import { HEADER_SECTION_ID, getFieldText, getLinkValue, getNewTab, getStat, headerButtonValues, linkFieldFor, textFieldFor } from "@/lib/fieldPath";
 
 type ChatMessage = {
   from: "user" | "bot";
@@ -1116,6 +1116,8 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [savingText, setSavingText] = useState(false);
   const selectedFieldText = (() => {
     if (!content || selection?.target !== "field") return null;
+    // Knappen i menyn: texten som visas på knappen nu.
+    if (selection.sectionId === HEADER_SECTION_ID) return headerButtonValues(content as any).label;
     const section = content.pages.find((p) => p.path === selection.pagePath)?.sections.find((sec) => sec.id === selection.sectionId);
     if (!section) return null;
     const tf = textFieldFor(selection.field);
@@ -1843,8 +1845,10 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     setInlineLinkText(null);
     setInlineLinkRange(null);
     if (selection?.target !== "field" || !selectedLinkField || !content) return;
-    const section = content.pages.find((p) => p.path === selection.pagePath)?.sections.find((sec) => sec.id === selection.sectionId);
-    const current = section ? getLinkValue(section, selectedLinkField) : "";
+    const isHeader = selection.sectionId === HEADER_SECTION_ID;
+    const hv = isHeader ? headerButtonValues(content as any) : null;
+    const section = isHeader ? null : content.pages.find((p) => p.path === selection.pagePath)?.sections.find((sec) => sec.id === selection.sectionId);
+    const current = hv ? hv.path : section ? getLinkValue(section, selectedLinkField) : "";
     const isPage = content.pages.some((p) => p.path === current);
     const isDoc = isUploadedDoc(current);
     setLinkChoice(current === "" ? "" : isPage ? current : isDoc ? "__doc" : "__egen");
@@ -1853,7 +1857,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     setLinkDocName(isDoc ? docNameFromUrl(current) : "");
     setLinkDocError("");
     // Utan eget val: externa adresser öppnas i ett nytt fönster, egna sidor i samma.
-    setLinkNewTab((section ? getNewTab(section, selectedLinkField) : undefined) ?? (current !== "" && !isPage));
+    setLinkNewTab((hv ? hv.newTab : section ? getNewTab(section, selectedLinkField) : undefined) ?? (current !== "" && !isPage));
     setLinkEditOpen(true);
   };
   const saveLink = async () => {
@@ -1897,6 +1901,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   // så länken följs bara när kunden uttryckligen ber om det.
   const selectedLinkValue = (() => {
     if (!content || selection?.target !== "field" || !selectedLinkField) return "";
+    if (selection.sectionId === HEADER_SECTION_ID) return headerButtonValues(content as any).path;
     const section = content.pages.find((p) => p.path === selection.pagePath)?.sections.find((sec) => sec.id === selection.sectionId);
     return section ? getLinkValue(section, selectedLinkField) : "";
   })();
@@ -1922,7 +1927,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     !savingPick &&
     ((selection?.target === "field" && selection.sectionId !== "__header__") ||
       (selection?.target === "image" && (selectedGalleryIndex !== null || !!selectedImageUrl)));
-  const canLinkSelection = canEditText && !selectedStat;
+  const canLinkSelection = canEditText && !selectedStat && !(selection?.target === "field" && selection.sectionId === HEADER_SECTION_ID);
   const fieldEditValue = useMemo(
     () => ({
       canEditText,
@@ -3190,7 +3195,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                     onChange={(e) => setLinkChoice(e.target.value)}
                     className="w-full bg-bg border border-line rounded-lg p-2 text-[14px]"
                   >
-                    <option value="">{inlineLinkText !== null ? t("Välj vart länken ska leda …") : t("Ingen länk")}</option>
+                    <option value="">{inlineLinkText !== null ? t("Välj vart länken ska leda …") : selection?.target === "field" && selection.sectionId === HEADER_SECTION_ID ? t("Automatisk sida (bokning eller kontakt)") : t("Ingen länk")}</option>
                     {content.pages.map((p) => (
                       <option key={p.path} value={p.path}>{rich(t, "Sidan “{v1}”", {}, { v1: p.label })}</option>
                     ))}

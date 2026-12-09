@@ -658,11 +658,11 @@ function applyPatch(content: SiteContent, patch: EditPatch, moveErrors: string[]
       // Skickar Millie bara ett fält (t.ex. style) ska resten av knappen behållas.
       const prevCta = content.theme.headerCta;
       const sentAny = !!cta && Object.keys(cta).length > 0;
-      const next: { path?: string; label?: string; off?: boolean; hideFromMenu?: boolean; style?: any; color?: string } = sentAny && prevCta ? { ...prevCta } : {};
+      const next: { path?: string; label?: string; off?: boolean; hideFromMenu?: boolean; style?: any; color?: string; newTab?: boolean } = sentAny && prevCta ? { ...prevCta } : {};
       if (sentAny && cta.off !== true) delete next.off;
       if (cta?.style === "auto") delete next.style;
       if (cta && typeof cta.color === "string") { if (/^#[0-9a-fA-F]{6}$/.test(cta.color.trim())) next.color = cta.color.trim(); else delete next.color; }
-      if (cta && typeof cta.path === "string" && content.pages.some((pg) => pg.path === cta.path)) next.path = cta.path;
+      if (cta && typeof cta.path === "string" && content.pages.some((pg) => pg.path === cta.path)) { next.path = cta.path; delete next.newTab; }
       if (cta && typeof cta.label === "string" && cta.label.trim()) next.label = cta.label.trim().slice(0, 30);
       if (cta?.off === true) next.off = true;
       if (cta?.hideFromMenu === true) next.hideFromMenu = true;

@@ -396,6 +396,12 @@ function SitePreviewInner({
     if (!HEADER_BUTTON_LAYOUTS.includes(headerLayout) || content.theme.headerCta?.off) return null;
     const want = content.theme.headerCta;
     const hasType = (pg: SiteContent["pages"][number], types: string[]) => pg.sections.some((sec) => types.includes(sec.type));
+    // Kunden kan låta knappen gå till en egen adress eller ett dokument (https).
+    if (want?.path && /^https?:\/\/\S+$/i.test(want.path)) {
+      let host = want.path;
+      try { host = new URL(want.path).hostname.replace(/^www\./, ""); } catch { /* behåll adressen */ }
+      return { path: want.path, label: want.label?.trim() || host, keepInMenu: true, style: want.style, color: want.color, newTab: want.newTab };
+    }
     const target =
       (want?.path && content.pages.find((pg) => pg.path === want.path)) ||
       content.pages.find((pg) => hasType(pg, ["booking"])) ||
@@ -405,7 +411,7 @@ function SitePreviewInner({
     // kvar som vanligt menyval (t.ex. knappen "Boka" och länken "Kontakt" till
     // samma sida). Bara den helautomatiska knappen tar bort dubbletten.
     const custom = !!(want?.path || want?.label?.trim());
-    return { path: target.path, label: want?.label?.trim() || target.label, keepInMenu: custom && !want?.hideFromMenu, style: want?.style, color: want?.color };
+    return { path: target.path, label: want?.label?.trim() || target.label, keepInMenu: custom && !want?.hideFromMenu, style: want?.style, color: want?.color, newTab: want?.newTab };
   })();
   const fontClass = font === "serif" ? "font-serif" : "font-sans";
   const accent = skin?.accent ? skin.accent(content.theme.accentColor) : content.theme.accentColor;
@@ -621,7 +627,7 @@ function SitePreviewInner({
           glass={headerGlass && overlayHeader}
           ctaEditable={editable}
           ctaSelected={selectedFieldKey === `${page.path}::header::cta`}
-          onSelectCta={() => onSelectField?.({ key: `${page.path}::header::cta`, pagePath: page.path, sectionId: "__header__", field: "headerCta", label: "menyknappen" })}
+          onSelectCta={() => onSelectField?.({ key: `${page.path}::header::cta`, pagePath: page.path, sectionId: "__header__", field: "ctaLabel", label: "menyknappen" })}
           layout={headerLayout}
           cta={headerCta}
           accent={accent}
@@ -1094,7 +1100,7 @@ function Header({
   accent = "#C6FF5E",
   buttonShape = "pill",
 }: {
-  cta?: { path: string; label: string; keepInMenu?: boolean; style?: ButtonStyle; color?: string } | null;
+  cta?: { path: string; label: string; keepInMenu?: boolean; style?: ButtonStyle; color?: string; newTab?: boolean } | null;
   // Redigeraren: menyknappen går att markera (fältet "headerCta").
   ctaEditable?: boolean;
   ctaSelected?: boolean;
@@ -1312,7 +1318,7 @@ function Header({
 
   const ctaEl = cta ? (
     <FieldBadge editable={ctaEditable} selected={ctaSelected} onSelect={onSelectCta}>
-      <CtaPill accent={accent} link={cta.path} basePath={basePath} onNavigate={onNavigate} shape={cta.style ?? buttonShape} colorOverride={cta.color} size="sm" textColor={overlay ? "#FFFFFF" : palette.text}>
+      <CtaPill accent={accent} link={cta.path} newTab={cta.newTab} basePath={basePath} onNavigate={onNavigate} shape={cta.style ?? buttonShape} colorOverride={cta.color} size="sm" textColor={overlay ? "#FFFFFF" : palette.text}>
         {cta.label}
       </CtaPill>
     </FieldBadge>

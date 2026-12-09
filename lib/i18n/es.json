@@ -3354,5 +3354,9 @@
   "Egen beskärning för mobil": "Recorte propio para móvil",
   "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Elige un recorte propio para el móvil al ajustar una imagen. La imagen puede verse bien tanto en el ordenador como en el teléfono, y ves el móvil al instante en la vista previa.",
   "Din logga som ikon i webbläsarfliken": "Tu logotipo como icono de la pestaña del navegador",
-  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "Si has añadido un logotipo, lo usamos como icono pequeño en la pestaña del navegador y cuando el sitio se guarda como acceso directo, en lugar de una letra. Aún puedes subir tu propio icono en Ajustes."
+  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "Si has añadido un logotipo, lo usamos como icono pequeño en la pestaña del navegador y cuando el sitio se guarda como acceso directo, en lugar de una letra. Aún puedes subir tu propio icono en Ajustes.",
+  "Automatisk sida (bokning eller kontakt)": "Página automática (reserva o contacto)",
+  "Knapptexten får vara högst 30 tecken.": "El texto del botón puede tener como máximo 30 caracteres.",
+  "Ändra text och länk på knappen i menyn": "Cambia el texto y el enlace del botón del menú",
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Haz clic en el botón del menú y elige Cambiar texto o Cambiar enlace, igual que en los demás botones. Puede ir a una página, a tu propia dirección web o a un documento."
 }

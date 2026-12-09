@@ -3354,5 +3354,9 @@
   "Egen beskärning för mobil": "Separate crop for mobile",
   "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Pick a separate crop for mobile when you adjust an image. The image can look good on both desktop and phone, and you see mobile right away in the preview.",
   "Din logga som ikon i webbläsarfliken": "Your logo as the browser tab icon",
-  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "If you have added a logo, we use it as the small icon in the browser tab and when the site is saved as a shortcut, instead of a letter. You can still upload your own icon under Settings."
+  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "If you have added a logo, we use it as the small icon in the browser tab and when the site is saved as a shortcut, instead of a letter. You can still upload your own icon under Settings.",
+  "Automatisk sida (bokning eller kontakt)": "Automatic page (booking or contact)",
+  "Knapptexten får vara högst 30 tecken.": "The button text can be at most 30 characters.",
+  "Ändra text och länk på knappen i menyn": "Change the text and link of the menu button",
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Click the button in the menu and choose Change text or Change link, just like on the other buttons. It can go to a page, your own web address or a document."
 }

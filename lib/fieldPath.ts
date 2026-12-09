@@ -162,3 +162,30 @@ export function textFieldFor(field: string): string | null {
   const m = /^items\.(\d+)\.link$/.exec(field);
   return m ? `items.${m[1]}.linkLabel` : null;
 }
+
+// ---- Knappen i menyn (theme.headerCta) ----
+// Markeras menyknappen i redigeraren är sektionen "__header__". Texten och
+// länken redigeras med samma rutor som övriga knappar, men sparas i
+// theme.headerCta (label, path, newTab). Utan eget val väljs bokningssidan,
+// annars kontaktsidan (samma regel som Header i SitePreview).
+export const HEADER_SECTION_ID = "__header__";
+
+type HeaderContent = {
+  theme: { headerCta?: { path?: string; label?: string; off?: boolean; newTab?: boolean } };
+  pages: { path: string; label: string; sections: { type: string }[] }[];
+};
+
+export function defaultHeaderTarget(content: HeaderContent): { path: string; label: string } | null {
+  const has = (pg: HeaderContent["pages"][number], types: string[]) => pg.sections.some((s) => types.includes(s.type));
+  const pg = content.pages.find((p) => has(p, ["booking"])) || content.pages.find((p) => has(p, ["contactForm", "contact"]) && p.path !== "/");
+  return pg ? { path: pg.path, label: pg.label } : null;
+}
+
+// Det som visas på knappen nu: kundens egna val, annars det automatiska.
+export function headerButtonValues(content: HeaderContent): { label: string; path: string; newTab: boolean | undefined } {
+  const want = content.theme.headerCta;
+  const auto = defaultHeaderTarget(content);
+  const path = want?.path || auto?.path || "";
+  const pageLabel = content.pages.find((p) => p.path === path)?.label;
+  return { label: want?.label?.trim() || pageLabel || auto?.label || "", path, newTab: want?.newTab };
+}

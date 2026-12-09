@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-09-menyknapp-lank",
+    date: "2026-12-09",
+    icon: "🔗",
+    title: msg("Ändra text och länk på knappen i menyn"),
+    text: msg("Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument."),
+  },
+  {
     id: "2026-12-09-logga-ikon",
     date: "2026-12-09",
     icon: "✨",

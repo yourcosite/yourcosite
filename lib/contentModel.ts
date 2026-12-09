@@ -77,7 +77,7 @@ export interface SiteTheme {
   headerGlass?: boolean;
   // Bakgrundsfärg (hex) bakom loggan i sidhuvudet, t.ex. vit så en mörk logga syns. Satt av Millie.
   logoBg?: string;
-  headerCta?: { path?: string; label?: string; off?: boolean; hideFromMenu?: boolean; style?: ButtonStyle; color?: string };
+  headerCta?: { path?: string; label?: string; off?: boolean; hideFromMenu?: boolean; style?: ButtonStyle; color?: string; newTab?: boolean };
   // FEMTE stilaxeln, samma princip: bunden till varje stilvariant
   // (lib/themeVariants.ts), satt i kod i /api/sites/choose-look. Gäller
   // BARA startsidans hero (se SitePreview.tsx) — undersidornas hero-layout
