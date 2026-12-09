@@ -12,9 +12,9 @@ export function buildSignupReminderEmail(p: { full_name: string | null; language
   const hello = first ? t("Hej {name}!", { name: first }) : t("Hej!");
   return {
     lang: locale,
-    subject: t("Slutför din registrering hos YourCoSite"),
-    title: t("Slutför din registrering hos YourCoSite"),
-    intro: `${hello}\n${t("Du har skapat ett konto men inte lagt in ditt kort än, så din sajt är inte igång.")}`,
+    subject: t("Vi saknar dig redan"),
+    title: t("Vi saknar dig redan"),
+    intro: `${hello}\n${t("Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.")}`,
     sectionHeading: undefined as string | undefined,
     steps: undefined,
     note: { heading: t("Så här gör du"), text: t("Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Slutförs inte registreringen inom några dagar tar vi bort kontot automatiskt.") },
