@@ -4459,7 +4459,7 @@ function SectionBlockInner({
             <ImageOrArt
               imageUrl={section.imageUrl}
               art={art}
-              className={heroEmphasis ? "h-[420px] @3xl:h-[580px]" : "h-[300px] @3xl:h-[380px]"}
+              className={heroEmphasis ? "h-[484px] @3xl:h-[660px]" : "h-[356px] @3xl:h-[444px]"}
               dark={mode === "dark"}
               selectable={editable}
               selected={!!heroSelection && selectedImageKey === heroSelection.key}
