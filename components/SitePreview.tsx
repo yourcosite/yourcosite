@@ -4372,7 +4372,7 @@ function SectionBlockInner({
         // organiskt alternativ som också gör att besökarens blick leds
         // naturligt vidare ner på sidan istället för att stanna i en ruta.
         return (
-          <div>
+          <div style={{ background: sectionBg }}>
             <div className={`relative ${heroEmphasis ? "h-[420px] @3xl:h-[560px]" : "h-[300px] @3xl:h-[400px]"}`}>
               <ImageOrArt
                 imageUrl={section.imageUrl}
@@ -4388,7 +4388,7 @@ function SectionBlockInner({
                   motsvarande kommentar vid overlay-bottom ovan. */}
               <div
                 className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none"
-                style={{ background: `linear-gradient(0deg, ${palette.bg} 0%, transparent 100%)` }}
+                style={{ background: `linear-gradient(0deg, ${sectionBg || palette.bg} 0%, transparent 100%)` }}
               />
             </div>
             <div
