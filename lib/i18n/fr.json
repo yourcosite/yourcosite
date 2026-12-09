@@ -3348,5 +3348,9 @@
   "Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.": "Il ne s'est écoulé qu'un jour et vous nous manquez déjà. Ce serait dommage de passer à côté de la façon la plus simple et la meilleure de créer un site web, et il ne manque que votre carte.",
   "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Connectez-vous et ajoutez votre carte pour accéder directement à l'espace client et commencer à créer votre site. Nous faisons parfois le ménage dans les comptes inachevés après quelques jours, pensez donc à terminer avant.",
   "Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Payé chaque mois par carte, sans engagement. Ajoutez ou retirez des options quand vous le souhaitez.",
-  "Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.": "Tous les prix hors TVA · Payé chaque mois par carte · Sans engagement, 3 mois de préavis."
+  "Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.": "Tous les prix hors TVA · Payé chaque mois par carte · Sans engagement, 3 mois de préavis.",
+  "Samma som dator": "Comme sur ordinateur",
+  "Välj en egen beskärning för mobilen. Förhandsvisningen visar mobilvyn. Tills du väljer en punkt följer mobilen datorns.": "Choisissez un recadrage propre au mobile. L'aperçu affiche la vue mobile. Tant que vous ne choisissez pas de point, le mobile suit celui de l'ordinateur.",
+  "Egen beskärning för mobil": "Recadrage propre au mobile",
+  "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Choisissez un recadrage propre au mobile en ajustant une image. L'image peut être belle sur ordinateur comme sur téléphone, et vous voyez le mobile tout de suite dans l'aperçu."
 }

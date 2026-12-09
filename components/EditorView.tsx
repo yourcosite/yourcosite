@@ -1020,7 +1020,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [imageEditorOpen, setImageEditorOpen] = useState(false);
   const [savingImage, setSavingImage] = useState(false);
   // Utkast på fokuspunkt medan panelen är öppen: visas live i sektionen men sparas inte förrän man trycker Spara.
-  const [focusDraft, setFocusDraft] = useState<{ sel: any; url: string; x: number; y: number } | null>(null);
+  const [focusDraft, setFocusDraft] = useState<{ sel: any; url: string; x: number; y: number; m: { x: number; y: number } | null } | null>(null);
   const [savingFocus, setSavingFocus] = useState(false);
   const selKeyForFocus = selection ? selection.key : null;
   useEffect(() => { setFocusDraft(null); }, [selKeyForFocus]);
@@ -1040,7 +1040,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     const url = holder?.imageUrl as string | undefined;
     if (!url) return;
     const cur = sel.kind === "hero" ? sec.imageFocus : holder.focus;
-    setFocusDraft({ sel, url, x: cur?.x ?? 50, y: cur?.y ?? 50 });
+    setFocusDraft({ sel, url, x: cur?.x ?? 50, y: cur?.y ?? 50, m: cur?.m ?? null });
   };
   // Sektionens huvudbild (hero, bakgrund, bild bredvid text), om den har en.
   const selectedSectionImage: string | null = (() => {
@@ -1048,7 +1048,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     const sec: any = content.pages.find((pg) => pg.path === selection.pagePath)?.sections.find((sc) => sc.id === selection.sectionId);
     return (sec?.imageUrl as string | undefined) || null;
   })();
-  const saveFocus = async (pos: { x: number; y: number } | null) => {
+  const saveFocus = async (pos: { x: number; y: number } | null, mobile: { x: number; y: number } | null = null) => {
     if (!focusDraft || !content) return;
     const sel = focusDraft.sel;
     setSavingFocus(true);
@@ -1056,14 +1056,14 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       const res = await fetch("/api/sites/image-focus", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ siteId: site?.id, selection: { pagePath: sel.pagePath, sectionId: sel.sectionId, kind: sel.kind, itemIndex: sel.itemIndex }, x: pos?.x ?? null, y: pos?.y ?? null }),
+        body: JSON.stringify({ siteId: site?.id, selection: { pagePath: sel.pagePath, sectionId: sel.sectionId, kind: sel.kind, itemIndex: sel.itemIndex }, x: pos?.x ?? null, y: pos?.y ?? null, mx: mobile?.x ?? null, my: mobile?.y ?? null }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t("Något gick fel."));
       setUndoStack((st) => [...st.slice(-9), content]);
       setContent(data.content);
       setFocusDraft(null);
-      setMessages((m) => [...m, { from: "bot", text: pos ? t("Klart! Bilden beskärs nu runt den punkt du valde, bara här. Du kan ångra med knappen om du ändrar dig.") : t("Klart! Bilden beskärs mot mitten igen.") }]);
+      setMessages((m) => [...m, { from: "bot", text: pos || mobile ? t("Klart! Bilden beskärs nu runt den punkt du valde, bara här. Du kan ångra med knappen om du ändrar dig.") : t("Klart! Bilden beskärs mot mitten igen.") }]);
     } catch (e: any) {
       setMessages((m) => [...m, { from: "bot", text: t("Beskärningen kunde inte sparas: {message}", { message: e.message }) }]);
       setFocusDraft(null);
@@ -2115,7 +2115,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
           ...pg,
           sections: pg.sections.map((sc: any) => {
             if (sc.id !== s.sectionId) return sc;
-            const f = { x: focusDraft.x, y: focusDraft.y };
+            const f = { x: focusDraft.x, y: focusDraft.y, ...(focusDraft.m ? { m: focusDraft.m } : {}) };
             if (s.kind === "hero") return { ...sc, imageFocus: f };
             return { ...sc, items: (sc.items || []).map((it: any, i: number) => (i === s.itemIndex ? { ...it, focus: f } : it)) };
           }),
@@ -3784,11 +3784,15 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
         <ImageFocusPanel
           src={focusDraft.url}
           pos={{ x: focusDraft.x, y: focusDraft.y }}
+          mobilePos={focusDraft.m}
+          mode={device}
+          onMode={(m) => setDevice(m)}
+          onUseDesktop={() => setFocusDraft((d) => (d ? { ...d, m: null } : d))}
           hadSaved={(() => { const s = focusDraft.sel; const sec: any = content?.pages.find((pg) => pg.path === s.pagePath)?.sections.find((sc) => sc.id === s.sectionId); return !!(s.kind === "hero" ? sec?.imageFocus : sec?.items?.[s.itemIndex ?? -1]?.focus); })()}
           saving={savingFocus}
-          onChange={(p) => setFocusDraft((d) => (d ? { ...d, ...p } : d))}
+          onChange={(m, p) => setFocusDraft((d) => (d ? (m === "mobile" ? { ...d, m: p } : { ...d, ...p }) : d))}
           onCancel={() => setFocusDraft(null)}
-          onSave={() => saveFocus({ x: focusDraft.x, y: focusDraft.y })}
+          onSave={() => saveFocus({ x: focusDraft.x, y: focusDraft.y }, focusDraft.m)}
           onReset={() => saveFocus(null)}
         />
       )}

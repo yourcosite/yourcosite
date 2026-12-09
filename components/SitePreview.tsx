@@ -184,7 +184,8 @@ type SitePreviewProps = Parameters<typeof SitePreviewInner>[0] & {
 const ImageAltContext = createContext<Record<string, string> | undefined>(undefined);
 // Bildform per bild-url (section.imageShape), se ImageOrArt.
 const ImageShapeContext = createContext<Record<string, string> | undefined>(undefined);
-const ImageFocusContext = createContext<Record<string, { x: number; y: number }> | undefined>(undefined);
+type FocusPoint = { x: number; y: number; m?: { x: number; y: number } };
+const ImageFocusContext = createContext<Record<string, FocusPoint> | undefined>(undefined);
 
 // Adressen till en sida. basePath "/" betyder att sajten ligger på roten av en
 // egen domän (inget prefix); annars är den ett prefix, t.ex. /s/namn.
@@ -2223,7 +2224,7 @@ function ImageOrArt({
       {imageUrl && !natural && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl} alt={imgAlt} loading={lazy ? "lazy" : undefined} className="absolute inset-0 w-full h-full object-cover" style={fp ? { objectPosition: `${fp.x}% ${fp.y}%` } : undefined} {...imgProps(imageUrl)} />
+          <img src={imageUrl} alt={imgAlt} loading={lazy ? "lazy" : undefined} className={`absolute inset-0 w-full h-full object-cover${fp?.m ? " [object-position:var(--fp-m)] @3xl:[object-position:var(--fp-d)]" : ""}`} style={fp ? (fp.m ? ({ "--fp-d": `${fp.x}% ${fp.y}%`, "--fp-m": `${fp.m.x}% ${fp.m.y}%` } as React.CSSProperties) : { objectPosition: `${fp.x}% ${fp.y}%` }) : undefined} {...imgProps(imageUrl)} />
           {dark && <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.18)" }} />}
         </>
       )}
@@ -7646,7 +7647,7 @@ function SectionBlock(
   const { selectedSectionKey, onSelectSection, ...inner } = props;
   // Fokuspunkter (var i bilden det viktiga ligger) gäller bara bilderna i den
   // här sektionen: section.imageFocus för huvudbilden, item.focus för övriga.
-  const focusMap: Record<string, { x: number; y: number }> = {};
+  const focusMap: Record<string, FocusPoint> = {};
   const secAny = inner.section as any;
   if (secAny.imageUrl && secAny.imageFocus) focusMap[secAny.imageUrl] = secAny.imageFocus;
   if (Array.isArray(secAny.items)) for (const it of secAny.items) if (it?.imageUrl && it.focus) focusMap[it.imageUrl] = it.focus;

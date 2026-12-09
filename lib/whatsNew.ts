@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-09-mobil-beskarning",
+    date: "2026-12-09",
+    icon: "📱",
+    title: msg("Egen beskärning för mobil"),
+    text: msg("Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen."),
+  },
+  {
     id: "2026-12-09-sprak-ingar",
     date: "2026-12-09",
     icon: "🌍",

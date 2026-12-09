@@ -9,7 +9,9 @@ import { withErrorLog } from "@/lib/errorLog";
 // Bildens fokuspunkt (var i bilden det viktiga ligger) för EN bild på EN yta:
 // sparas på sektionen (imageFocus för huvudbilden) eller på rutan/bilden
 // (focus), så att samma bild kan beskäras olika på olika ställen. x och y är
-// procent (0-100). Utan x/y tas fokuspunkten bort (mittbeskärning).
+// procent (0-100). Utan x/y tas fokuspunkten bort (mittbeskärning). Valfritt
+// kan mobilen ha en egen punkt (mx, my): sparas som focus.m och används under
+// 48rem breda sidor, annars gäller datorns punkt.
 export const dynamic = "force-dynamic";
 
 async function POST_handler(request: Request) {
@@ -27,7 +29,14 @@ async function POST_handler(request: Request) {
   const x = Number(body.x), y = Number(body.y);
   const reset = body.x == null || body.y == null;
   if (!reset && !(isFinite(x) && isFinite(y))) return NextResponse.json({ error: t("Ogiltig position.") }, { status: 400 });
-  const focus = reset ? null : { x: Math.round(Math.min(100, Math.max(0, x))), y: Math.round(Math.min(100, Math.max(0, y))) };
+  const clamp = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
+  const mx = Number(body.mx), my = Number(body.my);
+  const hasMobile = body.mx != null && body.my != null;
+  if (hasMobile && !(isFinite(mx) && isFinite(my))) return NextResponse.json({ error: t("Ogiltig position.") }, { status: 400 });
+  // Bara mobilens punkt satt: datorn beskärs mot mitten.
+  const focus: { x: number; y: number; m?: { x: number; y: number } } | null =
+    reset && !hasMobile ? null : { x: reset ? 50 : clamp(x), y: reset ? 50 : clamp(y) };
+  if (focus && hasMobile) focus.m = { x: clamp(mx), y: clamp(my) };
 
   const site = await getCurrentPublishedSite(supabase, user.id, siteId);
   if (site) await saveSiteVersion(supabase, site as any, "image-focus");
