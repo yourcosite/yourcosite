@@ -2767,7 +2767,6 @@
   "Allt ni behöver för en egen sajt. Tillägg för fler ändringar och språk.": "Alles, was ihr für eine eigene Website braucht. Zusatzoptionen für mehr Änderungen und Sprachen.",
   "1 sajt, egen domän, hosting och SSL": "1 Website, eigene Domain, Hosting und SSL",
   "Faktureras en gång i månaden": "Abrechnung einmal im Monat",
-  "Faktureras en gång i månaden, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Abrechnung einmal im Monat, keine Bindung. Fügt Zusatzoptionen hinzu oder entfernt sie, wann ihr wollt.",
   "Ange ett antal mellan 1 och 1000.": "Gib eine Zahl zwischen 1 und 1000 an.",
   "Du har använt alla dina {limit} ändringar den här månaden. De nollställs när en ny månad börjar, eller så kan du lägga till fler.": "Du hast alle {limit} Änderungen für diesen Monat verbraucht. Sie werden zu Beginn eines neuen Monats zurückgesetzt, oder du kannst weitere hinzufügen.",
   "Du har redan skickat en beställning. Vi hör av oss.": "Du hast bereits eine Bestellung gesendet. Wir melden uns.",
@@ -3315,7 +3314,6 @@
   "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Markieren Sie einen Abschnitt, öffnen Sie Bearbeiten und tippen Sie auf Hintergrundfarbe. Wählen Sie eine fertige Farbe oder ziehen Sie die Regler für Farbe, Intensität und Helligkeit, dann sehen Sie sofort das Ergebnis. Der Text wird von selbst hell oder dunkel. Sie müssen keinen Farbcode kennen.",
   "Aktuella priser anges i tjänsten och på yourcosite.com. Priser kan ändras med minst 30 dagars varsel via e-post; ändringen gäller från nästa förnyelseperiod. Alla priser anges exklusive moms om inte annat anges. Moms tillkommer enligt gällande regler.": "Aktuelle Preise werden im Dienst und auf yourcosite.com angezeigt. Preise können mit mindestens 30 Tagen Vorankündigung per E-Mail geändert werden; die Änderung gilt ab dem nächsten Verlängerungszeitraum. Alle Preise verstehen sich exklusive Mehrwertsteuer, sofern nicht anders angegeben. Die Mehrwertsteuer wird nach den geltenden Regeln hinzugerechnet.",
   "© 2026 YourCoSite. Ägs och drivs av CS Kommunikationsbyrå AB, org.nr 5592612120": "© 2026 YourCoSite. Betrieben und im Besitz von CS Kommunikationsbyrå AB, Org.-Nr. 5592612120",
-  "Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders uppsägningstid.": "Alle Preise zzgl. MwSt. · Monatliche Abrechnung · Keine Mindestlaufzeit, 3 Monate Kündigungsfrist.",
   "Företagsuppgifter": "Unternehmensangaben",
   "YourCoSite ägs och drivs av CS Kommunikationsbyrå AB.": "YourCoSite gehört der CS Kommunikationsbyrå AB und wird von ihr betrieben.",
   "Ange 0, 1, 2 eller 3 extra språk.": "Gib 0, 1, 2 oder 3 zusätzliche Sprachen an.",
@@ -3348,5 +3346,7 @@
   "Du får det här mejlet för att du har påbörjat en registrering hos YourCoSite. Det går inte att svara på mejlet.": "Du erhältst diese E-Mail, weil du eine Registrierung bei YourCoSite begonnen hast. Auf diese E-Mail kann nicht geantwortet werden.",
   "Vi saknar dig redan": "Wir vermissen dich schon",
   "Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.": "Es ist erst ein Tag vergangen und wir vermissen dich schon. Es wäre schade, wenn du den einfachsten und besten Weg, eine Website zu bauen, verpasst, und es fehlt nur noch deine Karte.",
-  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Melde dich an und hinterlege deine Karte, dann gelangst du direkt in den Kundenbereich und kannst deine Website bauen. Wir räumen angefangene Konten nach einigen Tagen manchmal auf, schließe die Registrierung also am besten vorher ab."
+  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Melde dich an und hinterlege deine Karte, dann gelangst du direkt in den Kundenbereich und kannst deine Website bauen. Wir räumen angefangene Konten nach einigen Tagen manchmal auf, schließe die Registrierung also am besten vorher ab.",
+  "Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Monatliche Zahlung per Karte, keine Bindungsfrist. Zusatzleistungen jederzeit hinzufügen oder entfernen.",
+  "Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.": "Alle Preise exkl. MwSt. · Monatliche Zahlung per Karte · Keine Bindungsfrist, 3 Monate Kündigungsfrist."
 }

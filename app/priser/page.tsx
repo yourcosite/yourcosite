@@ -14,7 +14,7 @@ export function generateMetadata(): Metadata {
   return {
   title: t("Priser"),
   description:
-    t("Faktureras en gång i månaden, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill."),
+    t("Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill."),
   };
 }
 
@@ -62,7 +62,7 @@ export default function PricingPage() {
           <h1 className="text-[36px] md:text-[42px] leading-[1.15] font-medium text-white">{rich(t, "Enkel prissättning, <span>inga överraskningar</span>", { span: (c) => <span className="italic text-accent">{c}</span> })}
           </h1>
           <p className="text-[16px] leading-relaxed text-[#C9C7C2] mt-4">
-            {t("Faktureras en gång i månaden, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.")}
+            {t("Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.")}
           </p>
         </div>
       </section>
@@ -131,7 +131,7 @@ export default function PricingPage() {
           </div>
           <div className="text-center mt-7">
             <span className="text-[13px] text-ink-dim">
-              {t("Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders uppsägningstid.")}
+              {t("Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.")}
             </span>
           </div>
         </div>

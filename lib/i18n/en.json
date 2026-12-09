@@ -2767,7 +2767,6 @@
   "Allt ni behöver för en egen sajt. Tillägg för fler ändringar och språk.": "Everything you need for your own site. Add-ons for more changes and languages.",
   "1 sajt, egen domän, hosting och SSL": "1 site, own domain, hosting and SSL",
   "Faktureras en gång i månaden": "Invoiced once a month",
-  "Faktureras en gång i månaden, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Invoiced once a month, no lock-in. Add or remove add-ons whenever you like.",
   "Ange ett antal mellan 1 och 1000.": "Enter a number between 1 and 1000.",
   "Du har använt alla dina {limit} ändringar den här månaden. De nollställs när en ny månad börjar, eller så kan du lägga till fler.": "You have used all {limit} of your changes this month. They reset when a new month starts, or you can add more.",
   "Du har redan skickat en beställning. Vi hör av oss.": "You have already sent an order. We will be in touch.",
@@ -3315,7 +3314,6 @@
   "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Select a section, open Edit and press Background colour. Pick a ready-made colour or drag the sliders for colour, intensity and brightness, and you see the result right away. The text turns light or dark by itself. You don't need to know any colour code.",
   "Aktuella priser anges i tjänsten och på yourcosite.com. Priser kan ändras med minst 30 dagars varsel via e-post; ändringen gäller från nästa förnyelseperiod. Alla priser anges exklusive moms om inte annat anges. Moms tillkommer enligt gällande regler.": "Current prices are shown in the service and on yourcosite.com. Prices may change with at least 30 days' notice by email; the change applies from the next renewal period. All prices are stated excluding VAT unless otherwise stated. VAT is added according to applicable rules.",
   "© 2026 YourCoSite. Ägs och drivs av CS Kommunikationsbyrå AB, org.nr 5592612120": "© 2026 YourCoSite. Owned and operated by CS Kommunikationsbyrå AB, reg. no. 5592612120",
-  "Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders uppsägningstid.": "All prices excl. VAT · Billed once a month · No lock-in period, 3 months' notice.",
   "Företagsuppgifter": "Company details",
   "YourCoSite ägs och drivs av CS Kommunikationsbyrå AB.": "YourCoSite is owned and operated by CS Kommunikationsbyrå AB.",
   "Ange 0, 1, 2 eller 3 extra språk.": "Enter 0, 1, 2 or 3 extra languages.",
@@ -3348,5 +3346,7 @@
   "Du får det här mejlet för att du har påbörjat en registrering hos YourCoSite. Det går inte att svara på mejlet.": "You are receiving this email because you started a registration with YourCoSite. You can't reply to this email.",
   "Vi saknar dig redan": "We miss you already",
   "Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.": "It's only been a day and we already miss you. It would be a shame if you missed out on the easiest and best way to build a website, and the only thing missing is your card.",
-  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Log in and add your card, and you go straight to the customer area where you can start building your site. We sometimes tidy away unfinished accounts after a few days, so make sure to finish before then."
+  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Log in and add your card, and you go straight to the customer area where you can start building your site. We sometimes tidy away unfinished accounts after a few days, so make sure to finish before then.",
+  "Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Paid monthly by card, no lock-in period. Add or remove add-ons whenever you like.",
+  "Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.": "All prices excl. VAT · Paid monthly by card · No lock-in period, 3 months' notice."
 }

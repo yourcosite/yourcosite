@@ -2767,7 +2767,6 @@
   "Allt ni behöver för en egen sajt. Tillägg för fler ändringar och språk.": "Alt hvad I skal bruge til en egen side. Tilvalg til flere ændringer og sprog.",
   "1 sajt, egen domän, hosting och SSL": "1 side, eget domæne, hosting og SSL",
   "Faktureras en gång i månaden": "Faktureres en gang om måneden",
-  "Faktureras en gång i månaden, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Faktureres en gang om måneden, ingen binding. Tilføj eller fjern tilvalg, når I vil.",
   "Ange ett antal mellan 1 och 1000.": "Angiv et antal mellem 1 og 1000.",
   "Du har använt alla dina {limit} ändringar den här månaden. De nollställs när en ny månad börjar, eller så kan du lägga till fler.": "Du har brugt alle dine {limit} ændringer denne måned. De nulstilles, når en ny måned begynder, eller du kan tilføje flere.",
   "Du har redan skickat en beställning. Vi hör av oss.": "Du har allerede sendt en bestilling. Vi vender tilbage.",
@@ -3315,7 +3314,6 @@
   "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Markér en sektion, åbn Rediger og tryk på Baggrundsfarve. Vælg en færdig farve eller træk i skyderne for farve, styrke og lys, så ser du med det samme, hvordan det bliver. Teksten bliver lys eller mørk af sig selv. Du behøver ikke kende nogen farvekode.",
   "Aktuella priser anges i tjänsten och på yourcosite.com. Priser kan ändras med minst 30 dagars varsel via e-post; ändringen gäller från nästa förnyelseperiod. Alla priser anges exklusive moms om inte annat anges. Moms tillkommer enligt gällande regler.": "Aktuelle priser fremgår af tjenesten og på yourcosite.com. Priser kan ændres med mindst 30 dages varsel via e-mail; ændringen gælder fra næste fornyelsesperiode. Alle priser er angivet eksklusive moms, medmindre andet er angivet. Moms tilkommer efter gældende regler.",
   "© 2026 YourCoSite. Ägs och drivs av CS Kommunikationsbyrå AB, org.nr 5592612120": "© 2026 YourCoSite. Ejes og drives af CS Kommunikationsbyrå AB, org.nr. 5592612120",
-  "Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders uppsägningstid.": "Alle priser ekskl. moms · Faktureres én gang om måneden · Ingen binding, 3 måneders opsigelsesvarsel.",
   "Företagsuppgifter": "Virksomhedsoplysninger",
   "YourCoSite ägs och drivs av CS Kommunikationsbyrå AB.": "YourCoSite ejes og drives af CS Kommunikationsbyrå AB.",
   "Ange 0, 1, 2 eller 3 extra språk.": "Angiv 0, 1, 2 eller 3 ekstra sprog.",
@@ -3348,5 +3346,7 @@
   "Du får det här mejlet för att du har påbörjat en registrering hos YourCoSite. Det går inte att svara på mejlet.": "Du modtager denne mail, fordi du er begyndt at registrere dig hos YourCoSite. Du kan ikke svare på mailen.",
   "Vi saknar dig redan": "Vi savner dig allerede",
   "Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.": "Der er kun gået et døgn, og vi savner dig allerede. Det ville være ærgerligt, hvis du gik glip af den nemmeste og bedste måde at bygge en hjemmeside på, og det eneste, der mangler, er dit kort.",
-  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Log ind og indtast dit kort, så kommer du direkte til kundezonen og kan begynde at bygge dit site. Vi rydder af og til op i påbegyndte konti efter nogle dage, så sørg for at gøre dig færdig inden da."
+  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Log ind og indtast dit kort, så kommer du direkte til kundezonen og kan begynde at bygge dit site. Vi rydder af og til op i påbegyndte konti efter nogle dage, så sørg for at gøre dig færdig inden da.",
+  "Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Betales månedligt med kort, ingen binding. Tilføj eller fjern tilkøb, når I vil.",
+  "Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.": "Alle priser ekskl. moms · Betales månedligt med kort · Ingen binding, 3 måneders opsigelse."
 }

@@ -2767,7 +2767,6 @@
   "Allt ni behöver för en egen sajt. Tillägg för fler ändringar och språk.": "Kaikki mitä tarvitset omalle sivustolle. Lisät lisämuutoksiin ja -kieliin.",
   "1 sajt, egen domän, hosting och SSL": "1 sivusto, oma verkkotunnus, hosting ja SSL",
   "Faktureras en gång i månaden": "Laskutetaan kerran kuussa",
-  "Faktureras en gång i månaden, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Laskutetaan kerran kuussa, ei sitoutumista. Lisää tai poista lisät milloin haluat.",
   "Ange ett antal mellan 1 och 1000.": "Anna määrä väliltä 1–1000.",
   "Du har använt alla dina {limit} ändringar den här månaden. De nollställs när en ny månad börjar, eller så kan du lägga till fler.": "Olet käyttänyt kaikki {limit} muutostasi tässä kuussa. Ne nollautuvat uuden kuukauden alussa, tai voit lisätä lisää.",
   "Du har redan skickat en beställning. Vi hör av oss.": "Olet jo lähettänyt tilauksen. Otamme yhteyttä.",
@@ -3315,7 +3314,6 @@
   "Markera en sektion, öppna Redigera och tryck på Bakgrundsfärg. Välj en färdig färg eller dra i reglagen för färg, styrka och ljus, så ser du direkt hur det blir. Texten blir ljus eller mörk av sig själv. Du behöver inte kunna någon färgkod.": "Valitse osio, avaa Muokkaa ja paina Taustaväri. Valitse valmis väri tai vedä säätimiä värille, voimakkuudelle ja vaaleudelle, niin näet heti lopputuloksen. Teksti muuttuu itsestään vaaleaksi tai tummaksi. Värikoodeja ei tarvitse osata.",
   "Aktuella priser anges i tjänsten och på yourcosite.com. Priser kan ändras med minst 30 dagars varsel via e-post; ändringen gäller från nästa förnyelseperiod. Alla priser anges exklusive moms om inte annat anges. Moms tillkommer enligt gällande regler.": "Voimassa olevat hinnat näkyvät palvelussa ja osoitteessa yourcosite.com. Hintoja voidaan muuttaa vähintään 30 päivän ennakkoilmoituksella sähköpostitse; muutos tulee voimaan seuraavalta uusimiskaudelta. Kaikki hinnat ilmoitetaan ilman arvonlisäveroa, ellei toisin mainita. Arvonlisävero lisätään voimassa olevien sääntöjen mukaan.",
   "© 2026 YourCoSite. Ägs och drivs av CS Kommunikationsbyrå AB, org.nr 5592612120": "© 2026 YourCoSite. Omistaja ja ylläpitäjä CS Kommunikationsbyrå AB, y-tunnus 5592612120",
-  "Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders uppsägningstid.": "Kaikki hinnat ilman alv:ia · Laskutus kerran kuussa · Ei sitoumusaikaa, 3 kuukauden irtisanomisaika.",
   "Företagsuppgifter": "Yritystiedot",
   "YourCoSite ägs och drivs av CS Kommunikationsbyrå AB.": "YourCoSite on CS Kommunikationsbyrå AB:n omistama ja ylläpitämä.",
   "Ange 0, 1, 2 eller 3 extra språk.": "Anna 0, 1, 2 tai 3 lisäkieltä.",
@@ -3348,5 +3346,7 @@
   "Du får det här mejlet för att du har påbörjat en registrering hos YourCoSite. Det går inte att svara på mejlet.": "Saat tämän viestin, koska aloitit rekisteröitymisen YourCoSitessa. Tähän viestiin ei voi vastata.",
   "Vi saknar dig redan": "Meillä on jo ikävä sinua",
   "Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.": "On kulunut vasta yksi päivä ja meillä on jo ikävä sinua. Olisi harmi, jos jäisit paitsi helpoimmasta ja parhaasta tavasta rakentaa verkkosivut, ja ainoa puuttuva asia on korttisi.",
-  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Kirjaudu sisään ja lisää korttisi, niin pääset suoraan asiakasalueelle ja voit alkaa rakentaa sivustoasi. Siivoamme joskus keskeneräiset tilit muutaman päivän kuluttua, joten viimeistele rekisteröityminen ennen sitä."
+  "Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.": "Kirjaudu sisään ja lisää korttisi, niin pääset suoraan asiakasalueelle ja voit alkaa rakentaa sivustoasi. Siivoamme joskus keskeneräiset tilit muutaman päivän kuluttua, joten viimeistele rekisteröityminen ennen sitä.",
+  "Betalas månadsvis med kort, ingen bindningstid. Lägg till eller ta bort tillägg när ni vill.": "Maksetaan kuukausittain kortilla, ei sitoutumisaikaa. Lisää tai poista lisäpalveluita milloin haluat.",
+  "Alla priser exkl. moms · Betalas månadsvis med kort · Ingen bindningstid, 3 månaders uppsägningstid.": "Kaikki hinnat ilman alv:tä · Maksetaan kuukausittain kortilla · Ei sitoutumisaikaa, 3 kuukauden irtisanomisaika."
 }
