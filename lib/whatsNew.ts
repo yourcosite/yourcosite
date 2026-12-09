@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-09-logga-ikon",
+    date: "2026-12-09",
+    icon: "✨",
+    title: msg("Din logga som ikon i webbläsarfliken"),
+    text: msg("Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar."),
+  },
+  {
     id: "2026-12-09-mobil-beskarning",
     date: "2026-12-09",
     icon: "📱",

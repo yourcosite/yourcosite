@@ -3352,5 +3352,7 @@
   "Samma som dator": "Same as desktop",
   "Välj en egen beskärning för mobilen. Förhandsvisningen visar mobilvyn. Tills du väljer en punkt följer mobilen datorns.": "Pick a separate crop for mobile. The preview shows the mobile view. Until you pick a point, mobile follows the desktop one.",
   "Egen beskärning för mobil": "Separate crop for mobile",
-  "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Pick a separate crop for mobile when you adjust an image. The image can look good on both desktop and phone, and you see mobile right away in the preview."
+  "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Pick a separate crop for mobile when you adjust an image. The image can look good on both desktop and phone, and you see mobile right away in the preview.",
+  "Din logga som ikon i webbläsarfliken": "Your logo as the browser tab icon",
+  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "If you have added a logo, we use it as the small icon in the browser tab and when the site is saved as a shortcut, instead of a letter. You can still upload your own icon under Settings."
 }

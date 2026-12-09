@@ -3352,5 +3352,7 @@
   "Samma som dator": "Sama kuin tietokoneella",
   "Välj en egen beskärning för mobilen. Förhandsvisningen visar mobilvyn. Tills du väljer en punkt följer mobilen datorns.": "Valitse matkapuhelimelle oma rajaus. Esikatselu näyttää mobiilinäkymän. Kunnes valitset pisteen, mobiili noudattaa tietokoneen rajausta.",
   "Egen beskärning för mobil": "Oma rajaus mobiilille",
-  "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Valitse mobiilille oma rajaus, kun säädät kuvaa. Kuva voi näyttää hyvältä sekä tietokoneella että puhelimella, ja näet mobiilin heti esikatselussa."
+  "Välj en egen beskärning för mobilen när du justerar en bild. Bilden kan se bra ut både på datorn och i telefonen, och du ser mobilen direkt i förhandsvisningen.": "Valitse mobiilille oma rajaus, kun säädät kuvaa. Kuva voi näyttää hyvältä sekä tietokoneella että puhelimella, ja näet mobiilin heti esikatselussa.",
+  "Din logga som ikon i webbläsarfliken": "Logosi selaimen välilehden kuvakkeena",
+  "Har du lagt in en logga använder vi den som liten ikon i webbläsarfliken och när sajten sparas som genväg, i stället för en bokstav. Du kan fortfarande ladda upp en egen ikon under Inställningar.": "Jos olet lisännyt logon, käytämme sitä pienenä kuvakkeena selaimen välilehdessä ja kun sivusto tallennetaan pikakuvakkeeksi kirjaimen sijaan. Voit yhä ladata oman kuvakkeen Asetuksissa."
 }
