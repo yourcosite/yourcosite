@@ -51,6 +51,21 @@ export default function SupportPage() {
               </p>
             </div>
 
+            <div className="bg-bg border border-line rounded-2xl p-6 text-[13.5px] leading-relaxed">
+              <div className="font-semibold mb-2">{t("Företagsuppgifter")}</div>
+              <p className="text-ink-dim mb-2.5">{t("YourCoSite ägs och drivs av CS Kommunikationsbyrå AB.")}</p>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                <dt className="text-ink-dim">{t("Organisationsnummer")}</dt>
+                <dd>5592612120</dd>
+                <dt className="text-ink-dim">{t("Adress")}</dt>
+                <dd>Rördromsvägen 3, 591 74 Borensberg</dd>
+                <dt className="text-ink-dim">{t("Telefon")}</dt>
+                <dd>073-150 24 17</dd>
+                <dt className="text-ink-dim">{t("E-post")}</dt>
+                <dd>hej@cskb.se</dd>
+              </dl>
+            </div>
+
             <ContactForm />
           </div>
         </div>

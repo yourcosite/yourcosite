@@ -11,12 +11,7 @@ export default function Page() {
   return (
     <LegalLayout
       title={t("Användarvillkor")}
-      updated="2026-10-06"
-      intro={
-        <>
-          {t("Detta är mallar baserade på svensk och EU-rättslig standardpraxis (GDPR, e-handelslagen, distansavtalslagen) — inte juridisk rådgivning. CS Kommunikationsbyrå AB granskar och uppdaterar dessa villkor löpande.")}
-        </>
-      }
+      updated="2026-12-09"
     >
       <h2>{t("Användarvillkor")}</h2>
 
@@ -79,7 +74,7 @@ export default function Page() {
 
       <h3>{t("2. Priser och avgifter")}</h3>
       <p>
-        {t("Aktuella priser anges i tjänsten och på yourcosite.se. Priser kan ändras med minst 30 dagars varsel via e-post; ändringen gäller från nästa förnyelseperiod. Alla priser anges inklusive svensk moms om inte annat anges.")}
+        {t("Aktuella priser anges i tjänsten och på yourcosite.com. Priser kan ändras med minst 30 dagars varsel via e-post; ändringen gäller från nästa förnyelseperiod. Alla priser anges exklusive moms om inte annat anges. Moms tillkommer enligt gällande regler.")}
       </p>
 
       <h3>{t("3. Betalning")}</h3>

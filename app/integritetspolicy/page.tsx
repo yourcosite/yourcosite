@@ -13,11 +13,6 @@ export default function Page() {
     <LegalLayout
       title={t("Integritetspolicy")}
       updated="2026-11-14"
-      intro={
-        <>
-          {t("Detta är mallar baserade på svensk och EU-rättslig standardpraxis (GDPR m.fl.) — inte juridisk rådgivning. CS Kommunikationsbyrå AB granskar och uppdaterar denna policy löpande.")}
-        </>
-      }
     >
       <h2>{t("Integritetspolicy")}</h2>
 

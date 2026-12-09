@@ -130,7 +130,7 @@ export default function PricingPage() {
           </div>
           <div className="text-center mt-7">
             <span className="text-[13px] text-ink-dim">
-              {t("Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders löpande uppsägningstid.")}
+              {t("Alla priser exkl. moms · Faktureras en gång i månaden · Ingen bindningstid, 3 månaders uppsägningstid.")}
             </span>
           </div>
         </div>
