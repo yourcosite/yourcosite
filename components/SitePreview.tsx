@@ -4186,7 +4186,15 @@ function SectionBlockInner({
               className="absolute inset-0 pointer-events-none"
               style={{ background: "linear-gradient(0deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.05) 75%)" }}
             />
-            <div className={`absolute bottom-0 left-0 right-0 px-8 @3xl:px-14 pb-10 @3xl:pb-14 text-white ${heroEmphasis ? "max-w-[680px]" : "max-w-[560px]"}`}>
+            {/* Mjuk nedtoning: nederkanten av bilden tonar ut i sidans bakgrund så
+                att kanten mot nästa sektion inte blir skarp. Texten ligger ovanför
+                (längre ned i DOM:en) och har extra marginal så att den hamnar över
+                nedtoningen, inte i den. */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[72px] @3xl:h-[104px] pointer-events-none"
+              style={{ background: `linear-gradient(0deg, ${sectionBg || palette.bg} 0%, transparent 100%)` }}
+            />
+            <div className={`absolute bottom-0 left-0 right-0 px-8 @3xl:px-14 pb-20 @3xl:pb-28 text-white ${heroEmphasis ? "max-w-[680px]" : "max-w-[560px]"}`}>
               {section.eyebrow && (
                 <Field
                   editable={editable}
