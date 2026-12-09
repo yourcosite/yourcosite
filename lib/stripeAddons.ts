@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import type { createAdminClient } from "@/lib/supabase/admin";
-import { getStripe, isCardOnly, stripeEnabledFor } from "@/lib/stripe";
+import { getStripe, stripeEnabledFor } from "@/lib/stripe";
+import { isCardOnlyProfile } from "@/lib/cardOnly";
 import { ADDON_PRICES } from "@/lib/pricing";
 import { monthKey } from "@/lib/changeLimit";
 
@@ -60,12 +61,13 @@ type BillingProfile = {
   extra_sites: number | null;
   extra_languages: number | null;
   created_at: string | null;
+  billing_setup_complete: boolean | null;
 };
 
 async function billingProfile(admin: Admin, userId: string): Promise<BillingProfile | null> {
   const { data } = await admin
     .from("profiles")
-    .select("stripe_customer_id, stripe_subscription_id, billing_status, billing_exempt, extra_sites, extra_languages, created_at")
+    .select("stripe_customer_id, stripe_subscription_id, billing_status, billing_exempt, extra_sites, extra_languages, created_at, billing_setup_complete")
     .eq("id", userId)
     .maybeSingle();
   return (data as BillingProfile | null) ?? null;
@@ -184,7 +186,7 @@ export async function buyLanguage(admin: Admin, userId: string): Promise<Languag
   if (before >= MAX_LANGUAGES_TOTAL) return { mode: "failed", error: "Max antal språk är uppnått.", code: "max" };
   const next = before + 1;
   const card = !!p.stripe_subscription_id && p.billing_status === "active";
-  if (!p.billing_exempt && !card && isCardOnly(p.created_at)) {
+  if (!p.billing_exempt && !card && isCardOnlyProfile(p)) {
     return { mode: "failed", error: "Lägg in ditt kort under Fakturering först.", code: "no_card" };
   }
   const { error: upErr } = await admin.from("profiles").update({ extra_languages: next }).eq("id", userId);

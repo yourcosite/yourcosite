@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { impersonatingCustomer } from "@/lib/impersonationEdge";
-import { hasActiveCardBilling, isCardOnly } from "@/lib/cardOnly";
+import { hasActiveCardBilling, isCardOnlyProfile } from "@/lib/cardOnly";
 import { aalOfToken, hasVerifiedFactor } from "@/lib/supabase/aal";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isLocale, isLocalizedPath, localizedPath, matchLocale, splitLocalePrefix } from "@/lib/i18n/config";
 
@@ -203,10 +203,10 @@ export async function middleware(request: NextRequest) {
   ) {
     const { data: bp } = await supabase
       .from("profiles")
-      .select("role, created_at, billing_exempt, billing_status, stripe_subscription_id")
+      .select("role, created_at, billing_exempt, billing_status, stripe_subscription_id, billing_setup_complete")
       .eq("id", user.id)
       .maybeSingle();
-    if (bp && bp.role === "customer" && isCardOnly(bp.created_at) && !bp.billing_exempt && !hasActiveCardBilling(bp)) {
+    if (bp && bp.role === "customer" && isCardOnlyProfile(bp) && !bp.billing_exempt && !hasActiveCardBilling(bp)) {
       const url = request.nextUrl.clone();
       url.pathname = "/skapa-konto/paket";
       url.search = "";

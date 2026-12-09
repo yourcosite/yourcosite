@@ -65,6 +65,8 @@ async function POST_handler(request: Request) {
       address_postal_code: addressPostalCode,
       address_city: addressCity,
       billing_email: billingEmail,
+      // Upplagt av personalen: kort krävs inte (se lib/cardOnly.ts).
+      billing_setup_complete: true,
     })
     .eq("id", created.user.id);
 

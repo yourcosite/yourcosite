@@ -6,7 +6,7 @@ import { isValidSiteContent } from "@/lib/contentModel";
 import { withErrorLog } from "@/lib/errorLog";
 import { isReservedSlug } from "@/lib/reservedSlugs";
 import { actingOwnerIds, canAdmin, roleIn } from "@/lib/accountAccess";
-import { hasActiveCardBilling, isCardOnly } from "@/lib/stripe";
+import { hasActiveCardBilling, isCardOnlyProfile } from "@/lib/cardOnly";
 
 // Publicera eller avpublicera en sajt. En publicerad sajt får en publik adress
 // (<slug>.yourcosite.com) och visas för alla; en egen domän kopplas
@@ -61,8 +61,8 @@ async function POST_handler(request: Request) {
   // Konton skapade efter kort-gränsen betalar bara med kort: sajten går inte
   // att publicera förrän prenumerationen är igång. Personalen och kostnadsfria
   // konton är undantagna.
-  const { data: ownerBilling } = await admin.from("profiles").select("created_at, billing_exempt, billing_status, stripe_subscription_id").eq("id", site.owner_id).maybeSingle();
-  if (ownerBilling && isCardOnly(ownerBilling.created_at) && !ownerBilling.billing_exempt && !hasActiveCardBilling(ownerBilling)) {
+  const { data: ownerBilling } = await admin.from("profiles").select("created_at, billing_exempt, billing_status, stripe_subscription_id, billing_setup_complete").eq("id", site.owner_id).maybeSingle();
+  if (ownerBilling && isCardOnlyProfile(ownerBilling) && !ownerBilling.billing_exempt && !hasActiveCardBilling(ownerBilling)) {
     const { data: me } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (!me || me.role === "customer") {
       return NextResponse.json({ error: t("Lägg in ditt kort under Fakturering för att publicera sajten."), needsPayment: true }, { status: 402 });

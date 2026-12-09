@@ -5,7 +5,8 @@ import Link from "next/link";
 import AccountHeader from "@/components/AccountHeader";
 import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
-import { getStripe, isCardOnly, stripeEnabledFor } from "@/lib/stripe";
+import { getStripe, stripeEnabledFor } from "@/lib/stripe";
+import { isCardOnlyProfile } from "@/lib/cardOnly";
 import BillingActions from "./BillingActions";
 
 export default async function BillingPage() {
@@ -43,8 +44,8 @@ export default async function BillingPage() {
     stripeCustomer = !!st?.stripe_customer_id && !!st?.stripe_subscription_id;
     billingStatus = st?.billing_status ?? null;
     customerId = st?.stripe_customer_id ?? null;
-    const { data: cr } = await supabase.from("profiles").select("created_at").eq("id", user.id).maybeSingle();
-    cardOnly = isCardOnly(cr?.created_at);
+    const { data: cr } = await supabase.from("profiles").select("created_at, billing_setup_complete, stripe_subscription_id").eq("id", user.id).maybeSingle();
+    cardOnly = isCardOnlyProfile(cr);
   }
 
   // Senaste betalningarna hämtas live från Stripe (bara för kunder med kortbetalning).
