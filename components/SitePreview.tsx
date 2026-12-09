@@ -4165,7 +4165,11 @@ function SectionBlockInner({
         );
       }
 
-      if (layout === "overlay-bottom") {
+      // "fade-bottom" ser ut som "overlay-bottom" (text över bildens nedre del)
+      // men bildens nederkant tonas ut i sidans bakgrund så att kanten mot nästa
+      // sektion inte blir skarp.
+      if (layout === "overlay-bottom" || layout === "fade-bottom") {
+        const fadeDown = layout === "fade-bottom";
         return (
           <div className={`relative ${heroEmphasis ? "h-[560px] @3xl:h-[720px]" : "h-[460px] @3xl:h-[560px]"}`}>
             <ImageOrArt
@@ -4186,15 +4190,15 @@ function SectionBlockInner({
               className="absolute inset-0 pointer-events-none"
               style={{ background: "linear-gradient(0deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0.05) 75%)" }}
             />
-            {/* Mjuk nedtoning: nederkanten av bilden tonar ut i sidans bakgrund så
-                att kanten mot nästa sektion inte blir skarp. Texten ligger ovanför
-                (längre ned i DOM:en) och har extra marginal så att den hamnar över
-                nedtoningen, inte i den. */}
-            <div
-              className="absolute inset-x-0 bottom-0 h-[72px] @3xl:h-[104px] pointer-events-none"
-              style={{ background: `linear-gradient(0deg, ${sectionBg || palette.bg} 0%, transparent 100%)` }}
-            />
-            <div className={`absolute bottom-0 left-0 right-0 px-8 @3xl:px-14 pb-20 @3xl:pb-28 text-white ${heroEmphasis ? "max-w-[680px]" : "max-w-[560px]"}`}>
+            {/* Bara fade-bottom: texten ligger ovanför nedtoningen (längre ned i
+                DOM:en) och har extra marginal så att den hamnar över bilden. */}
+            {fadeDown && (
+              <div
+                className="absolute inset-x-0 bottom-0 h-[72px] @3xl:h-[104px] pointer-events-none"
+                style={{ background: `linear-gradient(0deg, ${sectionBg || palette.bg} 0%, transparent 100%)` }}
+              />
+            )}
+            <div className={`absolute bottom-0 left-0 right-0 px-8 @3xl:px-14 ${fadeDown ? "pb-20 @3xl:pb-28" : "pb-10 @3xl:pb-14"} text-white ${heroEmphasis ? "max-w-[680px]" : "max-w-[560px]"}`}>
               {section.eyebrow && (
                 <Field
                   editable={editable}
@@ -4367,90 +4371,6 @@ function SectionBlockInner({
                   </FieldBadge>
                 )}
               </div>
-            </div>
-          </div>
-        );
-      }
-
-      if (layout === "fade-bottom") {
-        // Bilden tonar mjukt ut i sidans egen bakgrundsfärg istället för att
-        // sluta med en hård kant (som "centered" nedan) eller ligga bakom en
-        // mörk gradient (som "overlay-bottom" ovan) — texten ligger sedan på
-        // vanlig bakgrund under, ingen egen kortruta. Ett lugnare, mer
-        // organiskt alternativ som också gör att besökarens blick leds
-        // naturligt vidare ner på sidan istället för att stanna i en ruta.
-        return (
-          <div style={{ background: sectionBg }}>
-            <div className={`relative ${heroEmphasis ? "h-[420px] @3xl:h-[560px]" : "h-[300px] @3xl:h-[400px]"}`}>
-              <ImageOrArt
-                imageUrl={section.imageUrl}
-                art={art}
-                fill
-                dark={mode === "dark"}
-                selectable={editable}
-                selected={!!heroSelection && selectedImageKey === heroSelection.key}
-                onSelect={() => heroSelection && onSelectImage?.(heroSelection)}
-              />
-              <HeroTint mode={mode} />
-              {/* pointer-events-none: rent dekorativt uttoningslager, se
-                  motsvarande kommentar vid overlay-bottom ovan. */}
-              <div
-                className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none"
-                style={{ background: `linear-gradient(0deg, ${sectionBg || palette.bg} 0%, transparent 100%)` }}
-              />
-            </div>
-            <div
-              className={`relative ${heroEmphasis ? "-mt-10 @3xl:-mt-14" : "-mt-8 @3xl:-mt-10"}`}
-              style={nextBg ? { background: `linear-gradient(180deg, transparent 0%, transparent 35%, ${nextBg} 100%)` } : undefined}
-            >
-            <div
-              className={`px-8 @3xl:px-14 max-w-[620px] relative ${
-                nextBg ? (heroEmphasis ? "pb-24" : "pb-20") : heroEmphasis ? "pb-14" : "pb-10"
-              }`}
-            >
-              {section.eyebrow && (
-                <Field
-                  editable={editable}
-                  as="div"
-                  className="text-[12px] tracking-[0.12em] font-semibold mb-3"
-                  style={{ color: accent }}
-                  selected={selectedFieldKey === fieldSel("eyebrow", section.eyebrow, "förtexten")?.key}
-                  onSelect={() => { const s = fieldSel("eyebrow", section.eyebrow, "förtexten"); s && onSelectField?.(s); }}
-                >
-                  {section.eyebrow.toUpperCase()}
-                </Field>
-              )}
-              <Field
-                editable={editable}
-                as="h1"
-                className={`font-heading leading-[1.1] mb-4 ${heroEmphasis ? "text-[length:calc(36px*var(--ycs-ts,1))] @3xl:text-[length:calc(46px*var(--ycs-ts,1))]" : "text-[length:calc(28px*var(--ycs-ts,1))] @3xl:text-[length:calc(34px*var(--ycs-ts,1))]"}`}
-                selected={selectedFieldKey === fieldSel("headline", section.headline, "rubriken")?.key}
-                onSelect={() => { const s = fieldSel("headline", section.headline, "rubriken"); s && onSelectField?.(s); }}
-              >
-                {section.headline}
-              </Field>
-              <Field
-                editable={editable}
-                as="p"
-                className={`leading-relaxed mb-6 ${heroEmphasis ? "text-[16.5px]" : "text-[15px]"}`}
-                style={{ color: palette.textDim }}
-                selected={selectedFieldKey === fieldSel("body", section.body, "brödtexten")?.key}
-                onSelect={() => { const s = fieldSel("body", section.body, "brödtexten"); s && onSelectField?.(s); }}
-              >
-                {section.body}
-              </Field>
-              {section.ctaLabel && (
-                <FieldBadge
-                  editable={editable}
-                  selected={selectedFieldKey === fieldSel("ctaLabel", section.ctaLabel, "knapptexten")?.key}
-                  onSelect={() => { const s = fieldSel("ctaLabel", section.ctaLabel, "knapptexten"); s && onSelectField?.(s); }}
-                >
-                  <CtaPill accent={accent} link={section.ctaLink} newTab={(section as any).ctaNewTab} basePath={basePath} onNavigate={onNavigate} shape={buttonShape} colorOverride={section.ctaColor} textColor={palette.text}>
-                    {section.ctaLabel}
-                  </CtaPill>
-                </FieldBadge>
-              )}
-            </div>
             </div>
           </div>
         );
