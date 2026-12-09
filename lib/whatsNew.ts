@@ -15,6 +15,14 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-09-sidfot-mallar",
+    date: "2026-12-09",
+    icon: "🧱",
+    title: msg("Fler sidfötter"),
+    text: msg("Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta."),
+    try: msg("Byt sidfoten till tre kolumner"),
+  },
+  {
     id: "2026-12-09-menyknapp-lank",
     date: "2026-12-09",
     icon: "🔗",

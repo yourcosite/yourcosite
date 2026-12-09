@@ -707,6 +707,12 @@ export const EDIT_PATCH_PROPERTIES = {
         description:
           "Headerns uppbyggnad: left = logga vänster och meny höger (klassisk), centered-stacked = logga centrerad med menyn på en egen rad under, split = logga vänster och menyn centrerad. Menyer MED en tydlig knapp (t.ex. Bokning): left-button = klassisk meny med knapp ytterst till höger, split-button = logga vänster, meny i mitten, knapp höger, centered-button = loggan centrerad, knapp uppe till höger och menyn under, pill-bar = menyn i en rundad flytande ruta med knapp höger, minimal = bara logga, knapp och hamburgarmeny även på bred skärm. Sätt bara när kunden ber om en annan header/meny-placering eller en knapp i menyn.",
       },
+      footerLayout: {
+        type: "string",
+        enum: ["centered", "columns", "split", "minimal", "band", "dark"],
+        description:
+          "Sidfotens uppbyggnad: centered = logga och meny centrerade (standard), columns = tre kolumner med logga och namn, menyn som lista och sociala medier, split = logga vänster och meny höger på en rad, minimal = en enda smal rad med bara namn, policy och sociala medier, band = sidfoten som en yta i kundens accentfärg, dark = alltid mörk sidfot oavsett sajtens bakgrund. Sätt bara när kunden ber om en annan sidfot/footer-stil eller en mörk/färgad sidfot. Texten i sidfoten ändras med footerName, inte här.",
+      },
       logoBg: {
         type: "string",
         description:

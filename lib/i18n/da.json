@@ -3358,5 +3358,12 @@
   "Automatisk sida (bokning eller kontakt)": "Automatisk side (booking eller kontakt)",
   "Knapptexten får vara högst 30 tecken.": "Knapteksten må højst være 30 tegn.",
   "Ändra text och länk på knappen i menyn": "Ret tekst og link på knappen i menuen",
-  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klik på knappen i menuen og vælg Ret tekst eller Ret link, ligesom på de andre knapper. Den kan gå til en side, en egen webadresse eller et dokument."
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klik på knappen i menuen og vælg Ret tekst eller Ret link, ligesom på de andre knapper. Den kan gå til en side, en egen webadresse eller et dokument.",
+  "Sidfot": "Sidefod",
+  "Kolumner": "Kolonner",
+  "Logga och meny": "Logo og menu",
+  "Färgad yta": "Farvet flade",
+  "Fler sidfötter": "Flere sidefødder",
+  "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Vælg mellem seks sidefødder under Design: centreret, kolonner, logo og menu, minimal, farvet flade eller mørk. Du kan også bede Millie skifte.",
+  "Byt sidfoten till tre kolumner": "Skift sidefoden til tre kolonner"
 }

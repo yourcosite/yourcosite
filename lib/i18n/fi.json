@@ -3358,5 +3358,12 @@
   "Automatisk sida (bokning eller kontakt)": "Automaattinen sivu (varaus tai yhteystiedot)",
   "Knapptexten får vara högst 30 tecken.": "Painikkeen teksti saa olla enintään 30 merkkiä.",
   "Ändra text och länk på knappen i menyn": "Muuta valikon painikkeen tekstiä ja linkkiä",
-  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klikkaa valikon painiketta ja valitse Muuta tekstiä tai Muuta linkkiä, kuten muissakin painikkeissa. Se voi johtaa sivulle, omaan verkkosoitteeseen tai asiakirjaan."
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klikkaa valikon painiketta ja valitse Muuta tekstiä tai Muuta linkkiä, kuten muissakin painikkeissa. Se voi johtaa sivulle, omaan verkkosoitteeseen tai asiakirjaan.",
+  "Sidfot": "Alatunniste",
+  "Kolumner": "Sarakkeet",
+  "Logga och meny": "Logo ja valikko",
+  "Färgad yta": "Värillinen alue",
+  "Fler sidfötter": "Lisää alatunnisteita",
+  "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Valitse Ulkoasu-kohdasta kuudesta alatunnisteesta: keskitetty, sarakkeet, logo ja valikko, minimaalinen, värillinen alue tai tumma. Voit myös pyytää Millietä vaihtamaan.",
+  "Byt sidfoten till tre kolumner": "Vaihda alatunniste kolmeen sarakkeeseen"
 }

@@ -2,7 +2,7 @@ import { saveSiteVersion } from "@/lib/siteVersions";
 import { getT } from "@/lib/i18n/server";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isValidSiteContent, HEADER_LAYOUTS, type SiteContent } from "@/lib/contentModel";
+import { isValidSiteContent, HEADER_LAYOUTS, FOOTER_LAYOUTS, type SiteContent } from "@/lib/contentModel";
 import { SKINS } from "@/lib/skins";
 import { getCurrentPublishedSite } from "@/lib/supabase/currentSite";
 import { withErrorLog } from "@/lib/errorLog";
@@ -60,6 +60,11 @@ async function POST_handler(request: Request) {
         break;
       case "headerLayout":
         if (typeof value === "string" && (HEADER_LAYOUTS as readonly string[]).includes(value)) theme.headerLayout = value;
+        else return bad();
+        break;
+      case "footerLayout":
+        if (value === null || value === "centered") delete theme.footerLayout;
+        else if (typeof value === "string" && (FOOTER_LAYOUTS as readonly string[]).includes(value)) theme.footerLayout = value;
         else return bad();
         break;
       case "headerGlass":

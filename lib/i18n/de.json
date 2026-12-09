@@ -3358,5 +3358,12 @@
   "Automatisk sida (bokning eller kontakt)": "Automatische Seite (Buchung oder Kontakt)",
   "Knapptexten får vara högst 30 tecken.": "Der Schaltflächentext darf höchstens 30 Zeichen lang sein.",
   "Ändra text och länk på knappen i menyn": "Text und Link der Menü-Schaltfläche ändern",
-  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klicke auf die Schaltfläche im Menü und wähle Text ändern oder Link ändern, genau wie bei den anderen Schaltflächen. Sie kann zu einer Seite, einer eigenen Webadresse oder einem Dokument führen."
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Klicke auf die Schaltfläche im Menü und wähle Text ändern oder Link ändern, genau wie bei den anderen Schaltflächen. Sie kann zu einer Seite, einer eigenen Webadresse oder einem Dokument führen.",
+  "Sidfot": "Fußzeile",
+  "Kolumner": "Spalten",
+  "Logga och meny": "Logo und Menü",
+  "Färgad yta": "Farbfläche",
+  "Fler sidfötter": "Mehr Fußzeilen",
+  "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Wähle unter Design zwischen sechs Fußzeilen: zentriert, Spalten, Logo und Menü, minimal, Farbfläche oder dunkel. Du kannst auch Millie bitten, zu wechseln.",
+  "Byt sidfoten till tre kolumner": "Wechsle die Fußzeile zu drei Spalten"
 }

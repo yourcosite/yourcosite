@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import { msg } from "@/lib/i18n/config";
 import { SKINS } from "@/lib/skins";
-import type { SiteContent, SkinId, HeaderLayout, ButtonStyle } from "@/lib/contentModel";
+import type { SiteContent, SkinId, HeaderLayout, FooterLayout, ButtonStyle } from "@/lib/contentModel";
 
 // Designpanelen i redigeraren: allt som gäller hela sajtens utseende på ett
 // ställe. Varje val sparas direkt via /api/sites/edit-theme (se onChange i
@@ -38,6 +38,45 @@ const HEADERS: { id: HeaderLayout; label: string }[] = [
   { id: "pill-bar", label: msg("Flytande ruta") },
   { id: "minimal", label: msg("Minimal") },
 ];
+
+const FOOTERS: { id: FooterLayout; label: string }[] = [
+  { id: "centered", label: msg("Centrerad") },
+  { id: "columns", label: msg("Kolumner") },
+  { id: "split", label: msg("Logga och meny") },
+  { id: "minimal", label: msg("Minimal") },
+  { id: "band", label: msg("Färgad yta") },
+  { id: "dark", label: msg("Mörk") },
+];
+
+// Miniatyr av en sidfot: grå streck på en liten yta, så man ser upplägget.
+function FooterThumb({ id, accent }: { id: FooterLayout; accent: string }) {
+  const bar = (w: string, strong = false) => <span className="block h-[3px] rounded-full" style={{ width: w, background: "currentColor", opacity: strong ? 0.75 : 0.35 }} />;
+  const tone = id === "dark" ? { background: "#17171A", color: "#F5F4F1" } : id === "band" ? { background: accent, color: "#FFFFFF" } : { background: "#F7F6F3", color: "#17171A" };
+  return (
+    <div className="h-10 rounded-md border border-line px-2 py-1.5 flex flex-col justify-center gap-1" style={tone} aria-hidden="true">
+      {id === "columns" ? (
+        <div className="flex justify-between items-start">
+          <div className="space-y-1">{bar("14px", true)}{bar("10px")}</div>
+          <div className="space-y-1">{bar("12px")}{bar("12px")}{bar("12px")}</div>
+          <div className="flex gap-0.5"><span className="w-1.5 h-1.5 rounded-full bg-current opacity-50" /><span className="w-1.5 h-1.5 rounded-full bg-current opacity-50" /></div>
+        </div>
+      ) : id === "split" ? (
+        <>
+          <div className="flex justify-between items-center">{bar("14px", true)}<div className="flex gap-1">{bar("8px")}{bar("8px")}{bar("8px")}</div></div>
+          <div className="border-t border-current/30 pt-1 flex justify-between">{bar("18px")}{bar("8px")}</div>
+        </>
+      ) : id === "minimal" ? (
+        <div className="flex justify-between items-center">{bar("22px")}{bar("8px")}</div>
+      ) : (
+        <>
+          <div className="flex justify-center gap-1.5">{bar("8px")}{bar("8px")}{bar("8px")}</div>
+          <div className="flex justify-center">{bar("16px", true)}</div>
+          <div className="border-t border-current/30 pt-1 flex justify-center">{bar("22px")}</div>
+        </>
+      )}
+    </div>
+  );
+}
 
 const SCALES: { v: number; label: string }[] = [
   { v: 0.85, label: msg("Mindre") },
@@ -224,6 +263,17 @@ export default function DesignPanel({
             <div className="text-[12.5px] font-semibold">{t("Genomskinlig över bilden")}</div>
             <div className="text-[11.5px] text-ink-dim">{t("Bilden syns svagt genom menyn när sidan börjar med en stor bild.")}</div>
           </button>
+        </Section>
+
+        <Section title={t("Sidfot")}>
+          <div className="grid grid-cols-2 gap-2">
+            {FOOTERS.map((f) => (
+              <button key={f.id} type="button" disabled={busy} onClick={() => onChange({ footerLayout: f.id })} className={`${opt((th.footerLayout || "centered") === f.id)} p-2`}>
+                <FooterThumb id={f.id} accent={accent} />
+                <div className="text-[12px] font-semibold mt-1">{t(f.label)}</div>
+              </button>
+            ))}
+          </div>
         </Section>
       </div>
       <div className="px-5 py-3 border-t border-line text-[11.5px] text-ink-dim">{t("Sparas direkt. Ångra finns kvar.")}</div>

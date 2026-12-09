@@ -9,7 +9,7 @@ import { SiteLangProvider, useSiteT, useSiteLocale } from "@/components/SiteI18n
 import { useState, useEffect, useRef, useCallback, createContext, useContext, createElement, Fragment } from "react";
 import Script from "next/script";
 import { HEADER_BUTTON_LAYOUTS } from "@/lib/contentModel";
-import type { FixtureItem, FixturesSection, MenuCategory, MenuItem, MenuSection, SiteContent, Section, SocialLink, BackgroundMode, ThemeFont, ButtonStyle, HeaderLayout, HeroLayout, AboutLayout, GridLayout, GridItem, TeamItem, CtaLayout, ContactFormSection, BookingSection, PhotoCredit, SkinId } from "@/lib/contentModel";
+import type { FixtureItem, FixturesSection, MenuCategory, MenuItem, MenuSection, SiteContent, Section, SocialLink, BackgroundMode, ThemeFont, ButtonStyle, HeaderLayout, FooterLayout, HeroLayout, AboutLayout, GridLayout, GridItem, TeamItem, CtaLayout, ContactFormSection, BookingSection, PhotoCredit, SkinId } from "@/lib/contentModel";
 import { SKINS } from "@/lib/skins";
 import { topLevelPages, childPagesOf } from "@/lib/pageTree";
 import { formatWhen } from "@/lib/booking";
@@ -780,6 +780,8 @@ function SitePreviewInner({
         privacyPolicyMode={privacyPolicyMode}
         privacyPolicyFileUrl={privacyPolicyFileUrl}
         photoCredits={creditsInUse(content)}
+        layout={content.theme.footerLayout}
+        accent={accent}
       />
       )}
       {!hideChrome && <CampaignSlot slot="float" {...campaignProps} cookieOpen={showCookieBanner && cookieChoice === "pending"} />}
@@ -1454,6 +1456,8 @@ function Footer({
   privacyPolicyMode,
   privacyPolicyFileUrl,
   photoCredits,
+  layout = "centered",
+  accent,
 }: {
   photoCredits?: PhotoCredit[];
   siteName?: string;
@@ -1470,6 +1474,8 @@ function Footer({
   onNavigate?: (path: string) => void;
   privacyPolicyMode?: "uploaded" | "generated" | null;
   privacyPolicyFileUrl?: string | null;
+  layout?: FooterLayout;
+  accent?: string;
 }) {
   const t = useSiteT();
   // "uploaded" länkar rakt till kundens egen fil (ny flik); "generated" går
@@ -1489,95 +1495,156 @@ function Footer({
   const homeHref = (p: string) => (basePath ? siteHref(basePath, p) : "#");
   const linkClass = "text-[12.5px] font-semibold";
 
-  return (
-    <div>
-      {/* Sidfotsmenyn — samma sidor, samma tre-vägs länklogik som
-          huvudmenyn (onNavigate i chattredigeraren, riktig <a href> på en
-          publicerad sida, annars bara text i /forslag-miniatyrerna). */}
-      <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 @3xl:px-12 py-5 text-[12.5px]">
-        {topLevelPages(pages).map((p) =>
-          onNavigate ? (
-            <button
-              key={p.path}
-              type="button"
-              onClick={() => onNavigate(p.path)}
-              className={linkClass}
-              style={{ color: p.path === activePath ? palette.text : palette.textDim }}
-            >
-              {p.label}
-            </button>
-          ) : basePath ? (
-            <a
-              key={p.path}
-              href={homeHref(p.path)}
-              className={linkClass}
-              style={{ color: p.path === activePath ? palette.text : palette.textDim }}
-            >
-              {p.label}
-            </a>
-          ) : (
-            <span key={p.path} className={linkClass} style={{ color: p.path === activePath ? palette.text : palette.textDim }}>
-              {p.label}
-            </span>
-          )
-        )}
-      </nav>
+  // "band" = sidfoten som en yta i accentfärgen, "dark" = alltid mörk. Båda
+  // får en egen, läsbar palett (text, dämpad text och kantlinje räknas ut
+  // från ytans färg) i stället för sajtens.
+  // Bandets textfärg väljs efter bästa kontrast mot accentfärgen (en ljus
+  // accent som koppar ska få mörk text, inte vit).
+  const bandPalette = (hex: string): Palette => {
+    const base = buildContrastPalette(hex);
+    const L = relativeLuminance(hexToRgb(hex));
+    const darkText = (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? [23, 23, 26] as [number, number, number] : [255, 255, 255] as [number, number, number];
+    const toward = darkText[0] === 255 ? [255, 255, 255] as [number, number, number] : [0, 0, 0] as [number, number, number];
+    const bgRgb = hexToRgb(hex);
+    return { ...base, text: rgbToHex(darkText), textDim: rgbToHex(mixRgb(darkText, bgRgb, 0.22)), cardBorder: rgbToHex(mixRgb(bgRgb, toward, 0.28)) };
+  };
+  const p: Palette = layout === "band" && accent ? bandPalette(accent) : layout === "dark" ? buildContrastPalette("#17171A") : palette;
+  const tinted = p !== palette;
 
-      {/* Loggan större och centrerad under menyn (kundönskemål). */}
-      {logoUrl && (
-        <div className="flex justify-center px-5 @3xl:px-12 pb-6 pt-1">
-          {(() => {
-            const inner = (
-              <div className={logoBg ? "rounded-lg px-3 py-1.5" : ""} style={logoBg ? { background: logoBg } : undefined}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={logoUrl} alt={siteName || t("Logga")} className="h-14 @3xl:h-16 max-w-[220px] @3xl:max-w-[280px] object-contain" />
-              </div>
-            );
-            return onNavigate ? (
-              <button type="button" onClick={() => onNavigate("/")} aria-label={siteName || t("Startsida")}>{inner}</button>
-            ) : basePath ? (
-              <a href={homeHref("/")} aria-label={siteName || t("Startsida")}>{inner}</a>
-            ) : (
-              inner
-            );
-          })()}
-        </div>
-      )}
+  // Sidfotsmenyn — samma sidor, samma tre-vägs länklogik som huvudmenyn
+  // (onNavigate i chattredigeraren, riktig <a href> på en publicerad sida,
+  // annars bara text i /forslag-miniatyrerna).
+  const menuLinks = topLevelPages(pages).map((pg) => {
+    const color = pg.path === activePath ? p.text : p.textDim;
+    return onNavigate ? (
+      <button key={pg.path} type="button" onClick={() => onNavigate(pg.path)} className={`${linkClass} text-left`} style={{ color }}>
+        {pg.label}
+      </button>
+    ) : basePath ? (
+      <a key={pg.path} href={homeHref(pg.path)} className={linkClass} style={{ color }}>
+        {pg.label}
+      </a>
+    ) : (
+      <span key={pg.path} className={linkClass} style={{ color }}>
+        {pg.label}
+      </span>
+    );
+  });
 
-      <div
-        // pb lite större än pt — den nedersta raden låg annars väldigt nära
-        // sajtens absoluta nederkant (ingenting kommer efter den).
-        className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 @3xl:px-12 pt-6 pb-8 text-[12px]"
-        style={{ borderTop: `1px solid ${palette.cardBorder}`, color: palette.textDim }}
-      >
-        <span className="flex items-center gap-x-4 gap-y-3 flex-wrap justify-center">
-          <span>
-            {siteName || t("Ditt företag")} ·{" "}
-            <a href="https://www.yourcosite.com" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">
-              {t("Byggd med YourCoSite")}
-            </a>
-          </span>
-          {policyInPreview && (
-            <button type="button" onClick={() => onNavigate!("/integritetspolicy")} className="underline">
-              {t("Integritetspolicy")}
-            </button>
-          )}
-          {policyHref && (
-            <a
-              href={policyHref}
-              target={privacyPolicyMode === "uploaded" ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              className="underline"
-            >
-              {t("Integritetspolicy")}
-            </a>
-          )}
-        </span>
-        {socialLinks && socialLinks.length > 0 && <SocialIcons socialLinks={socialLinks} palette={palette} />}
+  // Loggan. På en mörk eller färgad yta får en logga utan egen platta en vit
+  // platta, annars kan en mörk logga försvinna.
+  const logoEl = (size: "big" | "small") => {
+    if (!logoUrl) return null;
+    const plate = logoBg || (tinted ? "#FFFFFF" : undefined);
+    const inner = (
+      <div className={plate ? "rounded-lg px-3 py-1.5" : ""} style={plate ? { background: plate } : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={logoUrl}
+          alt={siteName || t("Logga")}
+          className={size === "big" ? "h-14 @3xl:h-16 max-w-[220px] @3xl:max-w-[280px] object-contain" : "h-10 @3xl:h-12 max-w-[180px] @3xl:max-w-[220px] object-contain"}
+        />
       </div>
+    );
+    return onNavigate ? (
+      <button type="button" onClick={() => onNavigate("/")} aria-label={siteName || t("Startsida")}>{inner}</button>
+    ) : basePath ? (
+      <a href={homeHref("/")} aria-label={siteName || t("Startsida")}>{inner}</a>
+    ) : (
+      inner
+    );
+  };
+
+  const copyEl = (
+    <span className="flex items-center gap-x-4 gap-y-3 flex-wrap justify-center">
+      <span>
+        {siteName || t("Ditt företag")} ·{" "}
+        <a href="https://www.yourcosite.com" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">
+          {t("Byggd med YourCoSite")}
+        </a>
+      </span>
+      {policyInPreview && (
+        <button type="button" onClick={() => onNavigate!("/integritetspolicy")} className="underline">
+          {t("Integritetspolicy")}
+        </button>
+      )}
+      {policyHref && (
+        <a href={policyHref} target={privacyPolicyMode === "uploaded" ? "_blank" : undefined} rel="noopener noreferrer" className="underline">
+          {t("Integritetspolicy")}
+        </a>
+      )}
+    </span>
+  );
+
+  const social = socialLinks && socialLinks.length > 0 ? <SocialIcons socialLinks={socialLinks} palette={p} /> : null;
+
+  // pb lite större än pt — den nedersta raden låg annars väldigt nära
+  // sajtens absoluta nederkant (ingenting kommer efter den).
+  const bottomRow = (withSocial: boolean) => (
+    <div
+      className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 @3xl:px-12 pt-6 pb-8 text-[12px]"
+      style={{ borderTop: `1px solid ${p.cardBorder}`, color: p.textDim }}
+    >
+      {copyEl}
+      {withSocial && social}
+    </div>
+  );
+
+  let body: React.ReactNode;
+  if (layout === "columns") {
+    body = (
+      <>
+        <div className="grid gap-8 @3xl:grid-cols-[1.3fr_1fr_auto] px-5 @3xl:px-12 py-10 items-start">
+          <div className="flex flex-col items-start gap-3">
+            {logoEl("small")}
+            <div className="text-[14px] font-bold" style={{ color: p.text }}>{siteName || t("Ditt företag")}</div>
+          </div>
+          <nav className="flex flex-col items-start gap-2.5">{menuLinks}</nav>
+          {social}
+        </div>
+        {bottomRow(false)}
+      </>
+    );
+  } else if (layout === "split") {
+    body = (
+      <>
+        <div className="flex flex-col @3xl:flex-row @3xl:items-center @3xl:justify-between gap-6 px-5 @3xl:px-12 py-8">
+          <div className="flex-shrink-0">
+            {logoUrl ? logoEl("small") : <div className="text-[15px] font-bold" style={{ color: p.text }}>{siteName || t("Ditt företag")}</div>}
+          </div>
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 @3xl:justify-end">{menuLinks}</nav>
+        </div>
+        {bottomRow(true)}
+      </>
+    );
+  } else if (layout === "minimal") {
+    body = (
+      <div
+        className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 @3xl:px-12 py-6 text-[12px]"
+        style={{ borderTop: `1px solid ${p.cardBorder}`, color: p.textDim }}
+      >
+        {copyEl}
+        {social}
+      </div>
+    );
+  } else {
+    // "centered" (standard), "band" och "dark": menyn centrerad, loggan större
+    // och centrerad under (kundönskemål), sedan den nedersta raden.
+    body = (
+      <>
+        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 @3xl:px-12 py-5 text-[12.5px]">{menuLinks}</nav>
+        {logoUrl && <div className="flex justify-center px-5 @3xl:px-12 pb-6 pt-1">{logoEl("big")}</div>}
+        {bottomRow(true)}
+      </>
+    );
+  }
+
+  return (
+    <div style={tinted ? { background: p.bg, color: p.text } : undefined}>
+      {body}
       {/* Unsplashs licens: fotografen ska anges med länk till deras profil. */}
       {photoCredits && photoCredits.length > 0 && (
-        <div className="px-8 @3xl:px-12 pb-6 text-[11px] text-center" style={{ color: palette.textDim }}>
+        <div className="px-8 @3xl:px-12 pb-6 text-[11px] text-center" style={{ color: p.textDim }}>
           {t("Foto:")}{" "}
           {photoCredits.map((c, i) => (
             <span key={c.profileUrl}>

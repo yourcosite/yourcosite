@@ -47,6 +47,14 @@ export const HEADER_LAYOUTS = ["left", "centered-stacked", "split", "left-button
 export type HeaderLayout = (typeof HEADER_LAYOUTS)[number];
 export const HEADER_BUTTON_LAYOUTS: readonly HeaderLayout[] = ["left-button", "split-button", "centered-button", "pill-bar", "minimal"];
 
+// Sidfotens uppbyggnad. centered = meny och logga centrerade (klassisk, som
+// innan valet fanns). columns = logga och namn, menyn som en lista och
+// sociala medier i tre kolumner. split = logga vänster och meny höger.
+// minimal = en enda smal rad. band = färgyta i kundens accentfärg.
+// dark = alltid mörk sidfot, oavsett sajtens bakgrund.
+export const FOOTER_LAYOUTS = ["centered", "columns", "split", "minimal", "band", "dark"] as const;
+export type FooterLayout = (typeof FOOTER_LAYOUTS)[number];
+
 export interface SiteTheme {
   skin?: SkinId;
   /** Kundens egen justering av rubrikernas storlek (1 = som mallen). Multipliceras med skinnets skala. */
@@ -67,6 +75,8 @@ export interface SiteTheme {
   // Saknas den (sajter skapade innan det här fältet fanns) faller
   // SitePreview.tsx tillbaka på "left" — se headerLayout där.
   headerLayout?: HeaderLayout;
+  // Sidfotens uppbyggnad. Saknas = "centered". Satt i designpanelen eller av Millie.
+  footerLayout?: FooterLayout;
   // Knappen i menyn (bara i header-stilarna med knapp, se HEADER_BUTTON_LAYOUTS).
   // Saknas den väljs automatiskt: sidan med bokning ("Bokning"), annars
   // sidan med kontakt. path = vilken sida knappen går till, label = texten

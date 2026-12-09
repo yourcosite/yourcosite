@@ -3358,5 +3358,12 @@
   "Automatisk sida (bokning eller kontakt)": "Page automatique (réservation ou contact)",
   "Knapptexten får vara högst 30 tecken.": "Le texte du bouton peut contenir au maximum 30 caractères.",
   "Ändra text och länk på knappen i menyn": "Modifier le texte et le lien du bouton du menu",
-  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Cliquez sur le bouton du menu et choisissez Modifier le texte ou Modifier le lien, comme pour les autres boutons. Il peut mener à une page, à votre propre adresse web ou à un document."
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Cliquez sur le bouton du menu et choisissez Modifier le texte ou Modifier le lien, comme pour les autres boutons. Il peut mener à une page, à votre propre adresse web ou à un document.",
+  "Sidfot": "Pied de page",
+  "Kolumner": "Colonnes",
+  "Logga och meny": "Logo et menu",
+  "Färgad yta": "Bandeau de couleur",
+  "Fler sidfötter": "Plus de styles de pied de page",
+  "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Choisissez parmi six pieds de page sous Design : centré, colonnes, logo et menu, minimal, bandeau de couleur ou sombre. Vous pouvez aussi demander à Millie de changer.",
+  "Byt sidfoten till tre kolumner": "Passe le pied de page en trois colonnes"
 }

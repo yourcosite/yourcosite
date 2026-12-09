@@ -3358,5 +3358,12 @@
   "Automatisk sida (bokning eller kontakt)": "Automatic page (booking or contact)",
   "Knapptexten får vara högst 30 tecken.": "The button text can be at most 30 characters.",
   "Ändra text och länk på knappen i menyn": "Change the text and link of the menu button",
-  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Click the button in the menu and choose Change text or Change link, just like on the other buttons. It can go to a page, your own web address or a document."
+  "Klicka på knappen i menyn och välj Ändra text eller Ändra länk, precis som på övriga knappar. Den kan gå till en sida, en egen webbadress eller ett dokument.": "Click the button in the menu and choose Change text or Change link, just like on the other buttons. It can go to a page, your own web address or a document.",
+  "Sidfot": "Footer",
+  "Kolumner": "Columns",
+  "Logga och meny": "Logo and menu",
+  "Färgad yta": "Colour band",
+  "Fler sidfötter": "More footer styles",
+  "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Choose between six footers under Design: centred, columns, logo and menu, minimal, colour band or dark. You can also ask Millie to switch.",
+  "Byt sidfoten till tre kolumner": "Switch the footer to three columns"
 }
