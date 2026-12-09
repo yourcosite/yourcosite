@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { impersonatingCustomer } from "@/lib/impersonationEdge";
+import { hasActiveCardBilling, isCardOnly } from "@/lib/cardOnly";
 import { aalOfToken, hasVerifiedFactor } from "@/lib/supabase/aal";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isLocale, isLocalizedPath, localizedPath, matchLocale, splitLocalePrefix } from "@/lib/i18n/config";
 
@@ -26,6 +27,11 @@ const PROTECTED_PREFIXES = [
 const ADMIN_PREFIXES = ["/admin"];
 // Exakt mapp eller undersida: "/sidor" ska inte träffa en kunds adress "/sidor-och-mer".
 const hasPrefix = (path: string, p: string) => path === p || path.startsWith(p + "/");
+
+// Nya konton (kort-only) kommer inte in i onboardingen, kundzonen eller
+// redigeraren förrän kortet är inlagt. Fakturering, inställningar och demon
+// är alltid öppna så att man kan betala eller prova först.
+const PAYMENT_GATED_PREFIXES = ["/dashboard", "/redigera", "/bygger", "/onboarding", "/sidor", "/nyheter", "/forbattra", "/bokningar", "/forslag", "/forhandsgranska", "/skapa-konto/valkommen"];
 
 const ADMIN_LOGIN_PATH = "/admin/logga-in";
 const ADMIN_2FA_PATH = "/admin/tvafaktor";
@@ -185,6 +191,27 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/logga-in";
     return NextResponse.redirect(url);
+  }
+
+  // Efter betalningen hinner webhooken inte alltid före omdirigeringen, därför
+  // släpps ?betalning=klar igenom (publiceringen kontrolleras ändå på servern).
+  if (
+    user && !mfaPending && !path.startsWith("/api/") && request.method === "GET" &&
+    PAYMENT_GATED_PREFIXES.some((p) => hasPrefix(path, p)) &&
+    request.nextUrl.searchParams.get("betalning") !== "klar" &&
+    !request.cookies.get("ycs_imp")?.value
+  ) {
+    const { data: bp } = await supabase
+      .from("profiles")
+      .select("role, created_at, billing_exempt, billing_status, stripe_subscription_id")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (bp && bp.role === "customer" && isCardOnly(bp.created_at) && !bp.billing_exempt && !hasActiveCardBilling(bp)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/skapa-konto/paket";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   return response;

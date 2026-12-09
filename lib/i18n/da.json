@@ -3327,5 +3327,21 @@
   "2 språk till": "2 sprog mere",
   "1 extra språk ingår": "1 ekstra sprog inkluderet",
   "Ett extra språk ingår i paketet": "Ét ekstra sprog er inkluderet i pakken",
-  "Din sajt kan finnas på ett språk till utan extra kostnad. Hör av dig till supporten så aktiverar vi det. Vill du ha fler språk går det bra att lägga till dem mot en liten avgift.": "Din side kan findes på ét sprog mere uden ekstra omkostninger. Kontakt support, så aktiverer vi det. Vil du have flere sprog, kan du tilføje dem mod en lille afgift."
+  "Betalas varje månad med kort": "Betales hver måned med kort",
+  "Paketet betalas med kort varje månad. Du kan följa dina betalningar och byta kort under Fakturering.": "Pakken betales med kort hver måned. Du kan følge dine betalinger og skifte kort under Fakturering.",
+  "Du skickas till vår betalpartner Stripe för att lägga in ditt kort. Kortuppgifterna sparas hos Stripe, aldrig hos oss. Du kan byta kort och se dina kvitton när som helst under Fakturering.": "Du sendes til vores betalingspartner Stripe for at indtaste dit kort. Kortoplysningerne gemmes hos Stripe, aldrig hos os. Du kan skifte kort og se dine kvitteringer når som helst under Fakturering.",
+  "Kortbetalningen är tillfälligt otillgänglig. Försök igen om en stund eller kontakta oss.": "Kortbetaling er midlertidigt utilgængelig. Prøv igen om lidt eller kontakt os.",
+  "Alla priser exkl. moms. Tillägg (extra ändringar, språk, sajter) dras från ditt kort.": "Alle priser er ekskl. moms. Tilkøb (ekstra ændringer, sprog, sites) trækkes fra dit kort.",
+  "Lägg in ditt kort för att aktivera ditt paket. Det dras automatiskt varje månad.": "Indtast dit kort for at aktivere din pakke. Det trækkes automatisk hver måned.",
+  "Lägg in ditt kort under Fakturering för att publicera sajten.": "Indtast dit kort under Fakturering for at udgive sitet.",
+  "Du har redan max antal språk.": "Du har allerede det maksimale antal sprog.",
+  "Lägg in ditt kort under Fakturering först, sedan kan du lägga till fler språk.": "Indtast først dit kort under Fakturering, så kan du tilføje flere sprog.",
+  "Du behöver köpa ett språk till för att lägga till fler.": "Du skal købe et sprog mere for at tilføje flere.",
+  "+{price} kr/mån": "+{price} kr/md",
+  "Ett extra språk ingår i paketet. Fler kostar extra per månad, priserna är exkl. moms.": "Ét ekstra sprog er inkluderet i pakken. Flere koster ekstra pr. måned, priserne er ekskl. moms.",
+  "Lägg till {language} för {price} kr/mån?": "Tilføj {language} for {price} kr/md?",
+  "Priset (exkl. moms) läggs på din ordinarie betalning. Första gången dras bara resten av den här månaden.": "Prisen (ekskl. moms) lægges oven i din almindelige betaling. Første gang trækkes kun resten af denne måned.",
+  "Köp och lägg till": "Køb og tilføj",
+  "Köper …": "Køber …",
+  "Din sajt kan finnas på ett språk till utan extra kostnad. Vill du ha fler språk lägger du till dem själv under Inställningar, så läggs priset på din månadsbetalning.": "Dit site kan findes på ét ekstra sprog uden ekstra omkostning. Vil du have flere sprog, tilføjer du dem selv under Indstillinger, og prisen lægges på din månedlige betaling."
 }

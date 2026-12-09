@@ -3327,5 +3327,21 @@
   "2 språk till": "2 idiomas más",
   "1 extra språk ingår": "1 idioma adicional incluido",
   "Ett extra språk ingår i paketet": "Un idioma adicional está incluido en el paquete",
-  "Din sajt kan finnas på ett språk till utan extra kostnad. Hör av dig till supporten så aktiverar vi det. Vill du ha fler språk går det bra att lägga till dem mot en liten avgift.": "Tu sitio puede estar disponible en un idioma más sin coste adicional. Contacta con soporte y lo activamos. Si quieres más idiomas, puedes añadirlos por una pequeña tarifa."
+  "Betalas varje månad med kort": "Pago mensual con tarjeta",
+  "Paketet betalas med kort varje månad. Du kan följa dina betalningar och byta kort under Fakturering.": "El paquete se paga con tarjeta cada mes. En Facturación puedes ver tus pagos y cambiar de tarjeta.",
+  "Du skickas till vår betalpartner Stripe för att lägga in ditt kort. Kortuppgifterna sparas hos Stripe, aldrig hos oss. Du kan byta kort och se dina kvitton när som helst under Fakturering.": "Te enviamos a nuestro socio de pagos Stripe para añadir tu tarjeta. Los datos de la tarjeta se guardan en Stripe, nunca con nosotros. En Facturación puedes cambiar de tarjeta y ver tus recibos cuando quieras.",
+  "Kortbetalningen är tillfälligt otillgänglig. Försök igen om en stund eller kontakta oss.": "El pago con tarjeta no está disponible temporalmente. Inténtalo de nuevo en un momento o contáctanos.",
+  "Alla priser exkl. moms. Tillägg (extra ändringar, språk, sajter) dras från ditt kort.": "Todos los precios sin IVA. Los extras (cambios adicionales, idiomas, sitios) se cargan a tu tarjeta.",
+  "Lägg in ditt kort för att aktivera ditt paket. Det dras automatiskt varje månad.": "Añade tu tarjeta para activar tu paquete. Se cobra automáticamente cada mes.",
+  "Lägg in ditt kort under Fakturering för att publicera sajten.": "Añade tu tarjeta en Facturación para publicar el sitio.",
+  "Du har redan max antal språk.": "Ya tienes el número máximo de idiomas.",
+  "Lägg in ditt kort under Fakturering först, sedan kan du lägga till fler språk.": "Primero añade tu tarjeta en Facturación; después podrás añadir más idiomas.",
+  "Du behöver köpa ett språk till för att lägga till fler.": "Necesitas comprar un idioma más para añadir otros.",
+  "+{price} kr/mån": "+{price} kr/mes",
+  "Ett extra språk ingår i paketet. Fler kostar extra per månad, priserna är exkl. moms.": "Un idioma adicional está incluido en el paquete. Los demás cuestan extra al mes, precios sin IVA.",
+  "Lägg till {language} för {price} kr/mån?": "¿Añadir {language} por {price} kr/mes?",
+  "Priset (exkl. moms) läggs på din ordinarie betalning. Första gången dras bara resten av den här månaden.": "El precio (sin IVA) se suma a tu pago habitual. La primera vez solo se cobra el resto de este mes.",
+  "Köp och lägg till": "Comprar y añadir",
+  "Köper …": "Comprando …",
+  "Din sajt kan finnas på ett språk till utan extra kostnad. Vill du ha fler språk lägger du till dem själv under Inställningar, så läggs priset på din månadsbetalning.": "Tu sitio puede estar en un idioma más sin coste adicional. Si quieres más idiomas, añádelos tú mismo en Ajustes y el precio se suma a tu pago mensual."
 }

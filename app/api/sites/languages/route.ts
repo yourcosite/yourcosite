@@ -7,6 +7,9 @@ import { withErrorLog } from "@/lib/errorLog";
 import { isLocale } from "@/lib/i18n/config";
 import { translateMany } from "@/lib/translate";
 import { rateLimited } from "@/lib/rateLimit";
+import { allowedExtraLanguages, chargeableLanguages } from "@/lib/stripeAddons";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { languageTotalSek } from "@/lib/pricing";
 import { MAX_EXTRA_LANGUAGES, hashText, missingTexts, type SiteTranslations } from "@/lib/siteTranslateCore";
 
 // Fler språk på kundens sajt. Huvudspråket (sites.language) är alltid sanningen;
@@ -15,6 +18,24 @@ import { MAX_EXTRA_LANGUAGES, hashText, missingTexts, type SiteTranslations } fr
 // minnet, så att uppdatera efter en ändring kostar nästan ingenting.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+
+// Hur många extra språk kunden har rätt till (ett ingår, resten är köpta) och
+// vad nästa kostar per månad. Kostnadsfria konton har alla gratis.
+async function allowance(userId: string) {
+  const { data: p } = await createAdminClient().from("profiles").select("extra_languages, billing_exempt").eq("id", userId).maybeSingle();
+  const exempt = !!p?.billing_exempt;
+  const allowed = exempt ? MAX_EXTRA_LANGUAGES : allowedExtraLanguages(p?.extra_languages);
+  const paid = chargeableLanguages(allowed);
+  const nextSek = exempt || allowed >= MAX_EXTRA_LANGUAGES ? 0 : languageTotalSek(paid + 1) - languageTotalSek(paid);
+  return { allowed, max: MAX_EXTRA_LANGUAGES, exempt, nextSek };
+}
+
+async function GET_handler() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Inte inloggad." }, { status: 401 });
+  return NextResponse.json(await allowance(user.id));
+}
 
 async function POST_handler(request: Request) {
   const t = getT();
@@ -52,6 +73,10 @@ async function POST_handler(request: Request) {
     if (action === "add" && !translations[lang] && Object.keys(translations).length >= MAX_EXTRA_LANGUAGES) {
       return NextResponse.json({ error: t("Du kan ha högst {n} extra språk.", { n: MAX_EXTRA_LANGUAGES }) }, { status: 400 });
     }
+    // Fler språk än kunden har rätt till kräver ett köp (order-addon, kind "language").
+    if (action === "add" && !translations[lang] && Object.keys(translations).length >= (await allowance(user.id)).allowed) {
+      return NextResponse.json({ error: t("Du behöver köpa ett språk till för att lägga till fler."), needsPurchase: true }, { status: 402 });
+    }
     if (action === "update" && !translations[lang]) {
       return NextResponse.json({ error: t("Språket är inte tillagt.") }, { status: 400 });
     }
@@ -69,4 +94,5 @@ async function POST_handler(request: Request) {
   return NextResponse.json({ translations });
 }
 
+export const GET = withErrorLog("GET /api/sites/languages", GET_handler);
 export const POST = withErrorLog("POST /api/sites/languages", POST_handler);

@@ -19,7 +19,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: "2026-12-09",
     icon: "🌍",
     title: msg("Ett extra språk ingår i paketet"),
-    text: msg("Din sajt kan finnas på ett språk till utan extra kostnad. Hör av dig till supporten så aktiverar vi det. Vill du ha fler språk går det bra att lägga till dem mot en liten avgift."),
+    text: msg("Din sajt kan finnas på ett språk till utan extra kostnad. Vill du ha fler språk lägger du till dem själv under Inställningar, så läggs priset på din månadsbetalning."),
   },
   {
     id: "2026-12-07-bakgrundsfarg",

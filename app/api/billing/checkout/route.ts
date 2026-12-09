@@ -14,17 +14,16 @@ async function POST_handler(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: t("Inte inloggad.") }, { status: 401 });
   const stripe = getStripe();
-  if (!stripe || !stripeEnabledFor(user.email)) {
-    return NextResponse.json({ error: t("Kortbetalning är inte öppen än.") }, { status: 403 });
-  }
-
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from("profiles")
-    .select("full_name, company_name, email, billing_email, stripe_customer_id, stripe_subscription_id, billing_status, billing_exempt")
+    .select("full_name, company_name, email, billing_email, stripe_customer_id, stripe_subscription_id, billing_status, billing_exempt, created_at")
     .eq("id", user.id)
     .maybeSingle();
   if (!profile) return NextResponse.json({ error: t("Hittade ingen profil.") }, { status: 404 });
+  if (!stripe || !stripeEnabledFor(user.email, profile.created_at)) {
+    return NextResponse.json({ error: t("Kortbetalning är inte öppen än.") }, { status: 403 });
+  }
   if (profile.billing_exempt) return NextResponse.json({ error: t("Ditt konto är kostnadsfritt.") }, { status: 400 });
   if (profile.stripe_subscription_id && profile.billing_status === "active") {
     return NextResponse.json({ error: t("Du har redan en aktiv prenumeration.") }, { status: 400 });

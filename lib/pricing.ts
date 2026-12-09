@@ -31,6 +31,11 @@ export const ADDON_PRICES = {
   site: { SEK: 150, EUR: 14 },
 } as const;
 
+// Pris i kronor per månad för att ha n betalda extra språk (ett ingår).
+export function languageTotalSek(chargeable: number): number {
+  return chargeable <= 0 ? 0 : chargeable === 1 ? ADDON_PRICES.language1.SEK : ADDON_PRICES.language2.SEK;
+}
+
 export function planPrice(plan: string | null | undefined, currency: Currency = "SEK"): number {
   if (!plan) return 0;
   const table = currency === "EUR" ? PLAN_PRICES_EUR : PLAN_PRICES;

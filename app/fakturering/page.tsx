@@ -5,7 +5,7 @@ import Link from "next/link";
 import AccountHeader from "@/components/AccountHeader";
 import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
-import { getStripe, stripeEnabledFor } from "@/lib/stripe";
+import { getStripe, isCardOnly, stripeEnabledFor } from "@/lib/stripe";
 import BillingActions from "./BillingActions";
 
 export default async function BillingPage() {
@@ -20,6 +20,7 @@ export default async function BillingPage() {
   let stripeCustomer = false;
   let billingStatus: string | null = null;
   let customerId: string | null = null;
+  let cardOnly = false;
   let invoices: { id: string; date: string; amount: string; status: string; url: string | null }[] = [];
   const userEmail = user?.email ?? "";
   if (user) {
@@ -42,6 +43,8 @@ export default async function BillingPage() {
     stripeCustomer = !!st?.stripe_customer_id && !!st?.stripe_subscription_id;
     billingStatus = st?.billing_status ?? null;
     customerId = st?.stripe_customer_id ?? null;
+    const { data: cr } = await supabase.from("profiles").select("created_at").eq("id", user.id).maybeSingle();
+    cardOnly = isCardOnly(cr?.created_at);
   }
 
   // Senaste betalningarna hämtas live från Stripe (bara för kunder med kortbetalning).
@@ -86,7 +89,9 @@ export default async function BillingPage() {
             <p className="text-[13px] text-ink-dim mt-2">
               {exempt
                 ? t("Du faktureras inte för det här kontot.")
-                : t("Alla priser exkl. moms. Tillägg (extra ändringar, språk, sajter) faktureras tillsammans med paketet.")}
+                : cardOnly
+                  ? t("Alla priser exkl. moms. Tillägg (extra ändringar, språk, sajter) dras från ditt kort.")
+                  : t("Alla priser exkl. moms. Tillägg (extra ändringar, språk, sajter) faktureras tillsammans med paketet.")}
             </p>
             {!exempt && (
               <div className="mt-4">
@@ -153,6 +158,15 @@ export default async function BillingPage() {
                 )}
               </>
             ) : (
+              cardOnly ? (
+                <>
+                  <div className="font-semibold text-[14px] mb-1">{t("Betala med kort")}</div>
+                  <p className="text-[12.5px] text-ink-dim">
+                    {t("Lägg in ditt kort för att aktivera ditt paket. Det dras automatiskt varje månad.")}
+                  </p>
+                  <BillingActions mode="pay" />
+                </>
+              ) : (
               <>
                 <div className="font-semibold text-[14px] mb-1">{t("Faktura en gång i månaden")}</div>
                 <p className="text-[12.5px] text-ink-dim">
@@ -163,6 +177,7 @@ export default async function BillingPage() {
                   {t("Kontakta oss")}
                 </Link>
               </>
+              )
             )}
           </div>
         </div>

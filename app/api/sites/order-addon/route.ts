@@ -6,7 +6,7 @@ import { rateLimited } from "@/lib/rateLimit";
 import { sendEmail, escapeHtml } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { withErrorLog } from "@/lib/errorLog";
-import { autoActivateAddon } from "@/lib/stripeAddons";
+import { autoActivateAddon, buyLanguage } from "@/lib/stripeAddons";
 import { brandedEmail } from "@/lib/emailBrand";
 import { buildOrderEmail } from "@/lib/orderEmails";
 
@@ -19,6 +19,7 @@ const ADDONS: Record<string, string> = {
   language1: "1 språk till, utöver det som ingår (39 kr/mån)",
   language2: "2 språk till, utöver det som ingår (59 kr/mån)",
   site: "1 extra sajt (150 kr/mån)",
+  language: "1 extra språk",
 };
 
 async function POST_handler(request: Request) {
@@ -35,6 +36,34 @@ async function POST_handler(request: Request) {
   if (!ADDONS[kind]) return NextResponse.json({ error: t("Okänt tillägg.") }, { status: 400 });
 
   const site = await getCurrentPublishedSite(supabase, user.id, typeof body.siteId === "string" ? body.siteId : null);
+
+  // Extra språk köps helt av kunden själv: kort dras via prenumerationen,
+  // fakturakunder får det på nästa faktura. Inget manuellt hos oss.
+  if (kind === "language") {
+    const admin = createAdminClient();
+    const r = await buyLanguage(admin, user.id);
+    if (r.mode === "failed") {
+      console.error("[order-addon] språkköp misslyckades", user.id, r.error);
+      const msgText = r.code === "max" ? t("Du har redan max antal språk.")
+        : r.code === "no_card" ? t("Lägg in ditt kort under Fakturering först, sedan kan du lägga till fler språk.")
+        : t("Betalningen gick inte igenom. Kontrollera ditt kort under Fakturering och försök igen.");
+      return NextResponse.json({ error: msgText }, { status: r.code === "max" ? 400 : 402 });
+    }
+    try {
+      await admin.from("addon_orders").insert({ user_id: user.id, site_id: site?.id ?? null, kind, label: ADDONS[kind], handled_at: new Date().toISOString() });
+    } catch (e) {
+      console.error("[order-addon] kunde inte spara beställningen", e);
+    }
+    const how = r.mode === "card" ? "Debiteras via Stripe." : r.mode === "invoice" ? "Kommer med på nästa faktura (fakturakund)." : "Kostnadsfritt konto.";
+    const rows = [`Tillägg: ${ADDONS[kind]} (totalt ${r.allowed} extra språk)`, how, `Kund: ${user.email || user.id}`, `Kund-id: ${user.id}`];
+    await sendEmail({
+      to: process.env.ALERT_EMAIL || "hej@cskb.se",
+      subject: `Köpt och aktiverat: ${ADDONS[kind]}`,
+      text: rows.join("\n"),
+      html: rows.map((l) => `<p>${escapeHtml(l)}</p>`).join(""),
+    }).catch(() => {});
+    return NextResponse.json({ ok: true, auto: true, allowed: r.allowed, mode: r.mode });
+  }
 
   // Kort: köp och aktivera direkt. Misslyckas dragningen aktiveras inget.
   const auto = kind === "changes50" || kind === "site"

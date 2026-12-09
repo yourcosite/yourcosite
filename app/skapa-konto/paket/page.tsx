@@ -36,10 +36,12 @@ export default function SignupPlanPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [stripeOn, setStripeOn] = useState(false);
+  // Nya konton betalar alltid med kort: ingen faktura och inget "hoppa över".
+  const [required, setRequired] = useState(false);
 
   useEffect(() => {
     // Kortbetalning visas bara för konton som fått den öppnad (under test).
-    fetch("/api/billing/status").then((r) => r.json()).then((d) => setStripeOn(!!d.enabled)).catch(() => {});
+    fetch("/api/billing/status").then((r) => r.json()).then((d) => { setStripeOn(!!d.enabled); setRequired(!!d.required); }).catch(() => {});
     const supabase = createClient();
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) {
@@ -93,7 +95,9 @@ export default function SignupPlanPage() {
       <div className="w-full max-w-[720px]">
         <h1 className="text-[26px] font-medium mb-2">{t("Välj paket")}</h1>
         <p className="text-[14.5px] text-ink-dim mb-7">
-          {t("Du kan byta paket när som helst senare i Fakturering. Det går bra att hoppa över det här steget helt för nu också.")}
+          {required
+            ? t("Paketet betalas med kort varje månad. Du kan följa dina betalningar och byta kort under Fakturering.")
+            : t("Du kan byta paket när som helst senare i Fakturering. Det går bra att hoppa över det här steget helt för nu också.")}
         </p>
 
         <div className="grid gap-3.5 mb-7 max-w-[360px]">
@@ -120,7 +124,7 @@ export default function SignupPlanPage() {
               <ul className="flex flex-col gap-1.5">
                 {p.features.map((f) => (
                   <li key={f} className="text-[12.5px] text-ink-dim">
-                    · {t(f)}
+                    · {required && f === "Faktureras en gång i månaden" ? t("Betalas varje månad med kort") : t(f)}
                   </li>
                 ))}
               </ul>
@@ -128,12 +132,15 @@ export default function SignupPlanPage() {
           ))}
         </div>
 
-        {stripeOn ? (
+        {stripeOn || required ? (
           <div className="bg-surface border border-line rounded-2xl p-6 mb-7">
             <div className="font-semibold text-[15px] mb-2">{t("Betala med kort")}</div>
             <p className="text-[12.5px] text-ink-dim leading-relaxed">
-              {t("Du skickas till vår betalpartner Stripe för att lägga in ditt kort. Kortuppgifterna sparas hos Stripe, aldrig hos oss. Du kan säga upp eller byta kort när som helst under Fakturering.")}
+              {t("Du skickas till vår betalpartner Stripe för att lägga in ditt kort. Kortuppgifterna sparas hos Stripe, aldrig hos oss. Du kan byta kort och se dina kvitton när som helst under Fakturering.")}
             </p>
+            {required && !stripeOn && (
+              <p className="text-[12.5px] text-warm font-medium mt-3">{t("Kortbetalningen är tillfälligt otillgänglig. Försök igen om en stund eller kontakta oss.")}</p>
+            )}
           </div>
         ) : (
         <div className="bg-surface border border-line rounded-2xl p-6 mb-7 opacity-70">
@@ -170,20 +177,22 @@ export default function SignupPlanPage() {
         <div className="flex items-center gap-3 flex-wrap">
           <button
             type="button"
-            disabled={saving || !plan}
-            onClick={() => finish(plan, stripeOn)}
+            disabled={saving || !plan || (required && !stripeOn)}
+            onClick={() => finish(plan, stripeOn || required)}
             className="bg-accent text-accent-ink font-semibold text-[15px] px-6 py-3.5 rounded-[10px] disabled:opacity-60"
           >
-            {saving ? t("Sparar …") : stripeOn ? t("Fortsätt till betalning →") : t("Spara och fortsätt →")}
+            {saving ? t("Sparar …") : stripeOn || required ? t("Fortsätt till betalning →") : t("Spara och fortsätt →")}
           </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => finish(plan)}
-            className="text-[14px] font-semibold text-ink-dim px-3 py-3.5 disabled:opacity-60"
-          >
-            {t("Hoppa över för nu")}
-          </button>
+          {!required && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => finish(plan)}
+              className="text-[14px] font-semibold text-ink-dim px-3 py-3.5 disabled:opacity-60"
+            >
+              {t("Hoppa över för nu")}
+            </button>
+          )}
         </div>
       </div>
     </OnboardingShell>

@@ -21,9 +21,14 @@ export function getStripe(): Stripe | null {
   return client;
 }
 
-export function stripeEnabledFor(email: string | null | undefined): boolean {
+import { isCardOnly } from "@/lib/cardOnly";
+export { CARD_ONLY_FROM, isCardOnly, hasActiveCardBilling } from "@/lib/cardOnly";
+
+export function stripeEnabledFor(email: string | null | undefined, createdAt?: string | null): boolean {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_PRICE_ID) return false;
   if (process.env.STRIPE_ENABLED === "all") return true;
+  // Nya konton ska alltid kunna betala med kort, även innan Stripe öppnats för alla.
+  if (isCardOnly(createdAt)) return true;
   // Under test ser bara det här kontot betalsteget (kan ersättas med STRIPE_TEST_EMAILS).
   const list = (process.env.STRIPE_TEST_EMAILS || "calle_schnell@hotmail.com").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   return !!email && list.includes(email.toLowerCase());

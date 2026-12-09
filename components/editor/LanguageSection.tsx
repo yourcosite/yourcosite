@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config";
 import { MAX_EXTRA_LANGUAGES, languageStatus, type SiteTranslations } from "@/lib/siteTranslateCore";
@@ -30,7 +30,14 @@ export default function LanguageSection({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  // Hur många extra språk kunden har rätt till (ett ingår) och vad nästa kostar.
+  const [allowance, setAllowance] = useState<{ allowed: number; max: number; exempt: boolean; nextSek: number } | null>(null);
+  const [pendingBuy, setPendingBuy] = useState<string | null>(null);
+  const loadAllowance = () =>
+    fetch("/api/sites/languages").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && typeof d.allowed === "number") setAllowance(d); }).catch(() => {});
+  useEffect(() => { loadAllowance(); }, []);
   const extra = Object.keys(translations);
+  const needsPurchase = !!allowance && extra.length >= allowance.allowed;
   const available = LOCALES.filter((l) => l !== baseLang && !extra.includes(l));
 
   const run = async (action: "add" | "update" | "remove", language: string) => {
@@ -59,6 +66,29 @@ export default function LanguageSection({
     } finally {
       setBusy(null);
     }
+  };
+
+  const buyAndAdd = async (language: string) => {
+    setBusy(language);
+    setError("");
+    setDone("");
+    try {
+      const res = await fetch("/api/sites/order-addon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "language", siteId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || t("Något gick fel. Försök igen."));
+      setPendingBuy(null);
+      await loadAllowance();
+    } catch (e: any) {
+      setError(e.message);
+      setBusy(null);
+      return;
+    }
+    setBusy(null);
+    await run("add", language);
   };
 
   return (
@@ -99,12 +129,34 @@ export default function LanguageSection({
           <div className="text-[12.5px] font-semibold">{t("Lägg till språk")}</div>
           <div className="flex flex-wrap gap-2">
             {available.map((l) => (
-              <button key={l} type="button" disabled={!!busy} onClick={() => run("add", l)} className="flex items-center gap-1.5 text-[12.5px] font-semibold border border-line bg-white rounded-full pl-1.5 pr-3 py-1.5 disabled:opacity-60">
+              <button key={l} type="button" disabled={!!busy} onClick={() => (needsPurchase && allowance && allowance.nextSek > 0 ? setPendingBuy(l) : run("add", l))} className="flex items-center gap-1.5 text-[12.5px] font-semibold border border-line bg-white rounded-full pl-1.5 pr-3 py-1.5 disabled:opacity-60">
                 <Flag lang={l} size={18} />
                 {busy === l ? t("Översätter …") : LOCALE_NAMES[l]}
+                {needsPurchase && allowance && allowance.nextSek > 0 && busy !== l && (
+                  <span className="text-ink-dim font-normal">{t("+{price} kr/mån", { price: allowance.nextSek })}</span>
+                )}
               </button>
             ))}
           </div>
+          {allowance && !allowance.exempt && (
+            <p className="text-[11.5px] text-ink-dim">{t("Ett extra språk ingår i paketet. Fler kostar extra per månad, priserna är exkl. moms.")}</p>
+          )}
+          {pendingBuy && allowance && (
+            <div className="rounded-xl border border-line bg-bg px-3 py-3 flex flex-col gap-2" role="group">
+              <div className="text-[13px] font-semibold">
+                {t("Lägg till {language} för {price} kr/mån?", { language: LOCALE_NAMES[pendingBuy as Locale] ?? pendingBuy, price: allowance.nextSek })}
+              </div>
+              <p className="text-[11.5px] text-ink-dim leading-relaxed">
+                {t("Priset (exkl. moms) läggs på din ordinarie betalning. Första gången dras bara resten av den här månaden.")}
+              </p>
+              <div className="flex gap-2">
+                <button type="button" disabled={!!busy} onClick={() => buyAndAdd(pendingBuy)} className="text-[12px] font-semibold bg-ink text-white rounded-lg px-3 py-1.5 disabled:opacity-60">
+                  {busy === pendingBuy ? t("Köper …") : t("Köp och lägg till")}
+                </button>
+                <button type="button" disabled={!!busy} onClick={() => setPendingBuy(null)} className="text-[12px] font-semibold text-ink-dim rounded-lg px-3 py-1.5 disabled:opacity-60">{t("Avbryt")}</button>
+              </div>
+            </div>
+          )}
           {busy && <p className="text-[11.5px] text-ink-dim">{t("Det här tar upp till en minut. Stäng inte sidan.")}</p>}
         </div>
       ) : (

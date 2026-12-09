@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import type { createAdminClient } from "@/lib/supabase/admin";
-import { getStripe, stripeEnabledFor } from "@/lib/stripe";
+import { getStripe, isCardOnly, stripeEnabledFor } from "@/lib/stripe";
 import { ADDON_PRICES } from "@/lib/pricing";
 import { monthKey } from "@/lib/changeLimit";
 
@@ -59,12 +59,13 @@ type BillingProfile = {
   billing_exempt: boolean | null;
   extra_sites: number | null;
   extra_languages: number | null;
+  created_at: string | null;
 };
 
 async function billingProfile(admin: Admin, userId: string): Promise<BillingProfile | null> {
   const { data } = await admin
     .from("profiles")
-    .select("stripe_customer_id, stripe_subscription_id, billing_status, billing_exempt, extra_sites, extra_languages")
+    .select("stripe_customer_id, stripe_subscription_id, billing_status, billing_exempt, extra_sites, extra_languages, created_at")
     .eq("id", userId)
     .maybeSingle();
   return (data as BillingProfile | null) ?? null;
@@ -136,8 +137,9 @@ export type AutoResult = { mode: "manual" } | { mode: "auto" } | { mode: "failed
 // som förut (mejl till oss och faktura).
 export async function autoActivateAddon(admin: Admin, userId: string, email: string | null | undefined, kind: "changes50" | "site", siteId: string | null): Promise<AutoResult> {
   const stripe = getStripe();
-  if (!stripe || !stripeEnabledFor(email)) return { mode: "manual" };
+  if (!stripe) return { mode: "manual" };
   const p = await billingProfile(admin, userId);
+  if (!stripeEnabledFor(email, p?.created_at)) return { mode: "manual" };
   if (!p?.stripe_customer_id || !p.stripe_subscription_id || p.billing_exempt || p.billing_status !== "active") return { mode: "manual" };
 
   if (kind === "changes50") {
@@ -162,4 +164,37 @@ export async function autoActivateAddon(admin: Admin, userId: string, email: str
     return { mode: "failed", error: sync.error || "Det gick inte att lägga till tillägget." };
   }
   return { mode: "auto" };
+}
+
+export const MAX_LANGUAGES_TOTAL = 3;
+// Så många extra språk kunden har rätt till nu: ett ingår, resten är köpta.
+export const allowedExtraLanguages = (extraLanguages: number | null | undefined) => Math.min(MAX_LANGUAGES_TOTAL, Math.max(INCLUDED_LANGUAGES, Number(extraLanguages) || 0));
+
+export type LanguageBuyResult =
+  | { mode: "card" | "invoice" | "free"; allowed: number }
+  | { mode: "failed"; error: string; code?: "max" | "no_card" };
+
+// Kunden köper ett extra språk själv. Kortkunder debiteras via prenumerationen
+// (pro rata), äldre fakturakunder får det på nästa faktura, kostnadsfria konton
+// betalar inget. Nya konton utan aktivt kort får inte köpa.
+export async function buyLanguage(admin: Admin, userId: string): Promise<LanguageBuyResult> {
+  const p = await billingProfile(admin, userId);
+  if (!p) return { mode: "failed", error: "Hittade ingen profil." };
+  const before = allowedExtraLanguages(p.extra_languages);
+  if (before >= MAX_LANGUAGES_TOTAL) return { mode: "failed", error: "Max antal språk är uppnått.", code: "max" };
+  const next = before + 1;
+  const card = !!p.stripe_subscription_id && p.billing_status === "active";
+  if (!p.billing_exempt && !card && isCardOnly(p.created_at)) {
+    return { mode: "failed", error: "Lägg in ditt kort under Fakturering först.", code: "no_card" };
+  }
+  const { error: upErr } = await admin.from("profiles").update({ extra_languages: next }).eq("id", userId);
+  if (upErr) return { mode: "failed", error: upErr.message };
+  if (p.billing_exempt) return { mode: "free", allowed: next };
+  if (!card) return { mode: "invoice", allowed: next };
+  const sync = await syncSubscriptionAddons(admin, userId);
+  if (!sync.ok) {
+    await admin.from("profiles").update({ extra_languages: p.extra_languages ?? 0 }).eq("id", userId);
+    return { mode: "failed", error: sync.error || "Det gick inte att lägga till språket." };
+  }
+  return { mode: "card", allowed: next };
 }
