@@ -4459,7 +4459,7 @@ function SectionBlockInner({
             <ImageOrArt
               imageUrl={section.imageUrl}
               art={art}
-              className={heroEmphasis ? "h-[484px] @3xl:h-[660px]" : "h-[356px] @3xl:h-[444px]"}
+              className={heroEmphasis ? "h-[420px] @3xl:h-[580px]" : "h-[300px] @3xl:h-[380px]"}
               dark={mode === "dark"}
               selectable={editable}
               selected={!!heroSelection && selectedImageKey === heroSelection.key}
@@ -4469,7 +4469,7 @@ function SectionBlockInner({
           </div>
           <div
             className={`max-w-2xl mx-auto text-center px-8 @3xl:px-12 relative rounded-2xl ${
-              heroEmphasis ? "py-12 @3xl:py-16 -mt-16 @3xl:-mt-20" : "py-10 @3xl:py-12 -mt-14 @3xl:-mt-16"
+              heroEmphasis ? "py-12 @3xl:py-16 mt-3 @3xl:-mt-20" : "py-10 @3xl:py-12 mt-3 @3xl:-mt-16"
             }`}
             style={{ background: palette.cardBg, boxShadow: "0 16px 40px rgba(0,0,0,0.10)" }}
           >
