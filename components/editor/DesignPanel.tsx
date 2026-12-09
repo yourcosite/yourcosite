@@ -39,6 +39,56 @@ const HEADERS: { id: HeaderLayout; label: string }[] = [
   { id: "minimal", label: msg("Minimal") },
 ];
 
+// Miniatyr av en meny: streck för logga och menyval, en liten ruta för knappen.
+function HeaderThumb({ id, accent }: { id: HeaderLayout; accent: string }) {
+  const bar = (w: string, strong = false) => <span className="block h-[3px] rounded-full flex-shrink-0" style={{ width: w, background: "currentColor", opacity: strong ? 0.75 : 0.35 }} />;
+  const nav = (n = 3) => <div className="flex items-center gap-1">{Array.from({ length: n }, (_, i) => <span key={i}>{bar("8px")}</span>)}</div>;
+  const btn = <span className="block h-[7px] w-[14px] rounded-sm flex-shrink-0" style={{ background: accent }} />;
+  const burger = <div className="space-y-[2px]">{bar("8px", true)}{bar("8px", true)}{bar("8px", true)}</div>;
+  const row = "flex items-center justify-between gap-1";
+  let inner: React.ReactNode;
+  switch (id) {
+    case "centered-stacked":
+      inner = <div className="flex flex-col items-center gap-1.5">{bar("16px", true)}{nav()}</div>;
+      break;
+    case "split":
+      inner = <div className={row}>{bar("14px", true)}{nav()}<span className="w-[14px]" /></div>;
+      break;
+    case "left-button":
+      inner = <div className={row}>{bar("14px", true)}<div className="flex items-center gap-1.5">{nav()}{btn}</div></div>;
+      break;
+    case "split-button":
+      inner = <div className={row}>{bar("14px", true)}{nav()}{btn}</div>;
+      break;
+    case "centered-button":
+      inner = (
+        <div className="flex flex-col gap-1.5">
+          <div className={row}><span className="w-[14px]" />{bar("16px", true)}{btn}</div>
+          <div className="flex justify-center">{nav()}</div>
+        </div>
+      );
+      break;
+    case "pill-bar":
+      inner = (
+        <div className={row}>
+          {bar("12px", true)}
+          <div className="flex items-center gap-1.5 rounded-full px-1.5 py-[3px]" style={{ background: "rgba(0,0,0,0.08)" }}>{nav()}{btn}</div>
+        </div>
+      );
+      break;
+    case "minimal":
+      inner = <div className={row}>{bar("14px", true)}<div className="flex items-center gap-1.5">{btn}{burger}</div></div>;
+      break;
+    default:
+      inner = <div className={row}>{bar("14px", true)}{nav()}</div>;
+  }
+  return (
+    <div className="h-10 rounded-md border border-line px-2 flex flex-col justify-center" style={{ background: "#F7F6F3", color: "#17171A" }} aria-hidden="true">
+      {inner}
+    </div>
+  );
+}
+
 const FOOTERS: { id: FooterLayout; label: string }[] = [
   { id: "centered", label: msg("Centrerad") },
   { id: "columns", label: msg("Kolumner") },
@@ -254,8 +304,9 @@ export default function DesignPanel({
         <Section title={t("Meny och logga")}>
           <div className="grid grid-cols-2 gap-2">
             {HEADERS.map((h) => (
-              <button key={h.id} type="button" disabled={busy} onClick={() => onChange({ headerLayout: h.id })} className={`${opt((th.headerLayout || "left") === h.id)} px-3 py-2.5 text-[12px] font-semibold`}>
-                {t(h.label)}
+              <button key={h.id} type="button" disabled={busy} onClick={() => onChange({ headerLayout: h.id })} className={`${opt((th.headerLayout || "left") === h.id)} p-2`}>
+                <HeaderThumb id={h.id} accent={accent} />
+                <div className="text-[12px] font-semibold mt-1">{t(h.label)}</div>
               </button>
             ))}
           </div>
