@@ -37,17 +37,17 @@ export default function ImpersonationBanner() {
 
   return (
     <div
-      className="fixed top-2 left-1/2 -translate-x-1/2 z-[100] flex flex-wrap items-center justify-center gap-3 bg-ink text-white rounded-full pl-4 pr-1.5 py-1.5 shadow-lg opacity-95 max-w-[calc(100vw-24px)]"
+      className="fixed bottom-3 left-3 z-[100] flex flex-wrap items-center gap-2 bg-ink text-white rounded-full pl-3 pr-1 py-1 shadow-lg opacity-90 hover:opacity-100 max-w-[calc(100vw-24px)]"
       role="status"
     >
-      <span className="text-[13px]">
+      <span className="text-[12px]">
         Du är inloggad som <strong>{name}</strong>
       </span>
       <button
         type="button"
         onClick={back}
         disabled={busy}
-        className="text-[12.5px] font-semibold bg-white text-ink rounded-full px-3 py-1 disabled:opacity-60"
+        className="text-[11.5px] font-semibold bg-white text-ink rounded-full px-2.5 py-1 disabled:opacity-60"
       >
         {busy ? "Går tillbaka …" : "← Tillbaka till admin"}
       </button>
