@@ -17,7 +17,7 @@ export function buildSignupReminderEmail(p: { full_name: string | null; language
     intro: `${hello}\n${t("Det har bara gått ett dygn och vi saknar dig redan. Det vore tråkigt om du missar det enklaste och bästa sättet att bygga en hemsida, och det enda som saknas är ditt kort.")}`,
     sectionHeading: undefined as string | undefined,
     steps: undefined,
-    note: { heading: t("Så här gör du"), text: t("Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Slutförs inte registreringen inom några dagar tar vi bort kontot automatiskt.") },
+    note: { heading: t("Så här gör du"), text: t("Logga in och lägg in ditt kort så kommer du direkt till kundzonen och kan börja bygga din sajt. Vi städar ibland bort påbörjade konton efter några dagar, så passa på att slutföra innan dess.") },
     button: { label: t("Slutför registreringen"), url: `${BASE}/dashboard` },
     footer: t("Du får det här mejlet för att du har påbörjat en registrering hos YourCoSite. Det går inte att svara på mejlet."),
     footerLinks: [{ label: t("Kontakta supporten"), url: `${BASE}/support` }],
