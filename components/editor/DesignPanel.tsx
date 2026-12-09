@@ -151,8 +151,8 @@ function btnSample(id: ButtonStyle, accent: string): React.CSSProperties {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-ink-dim">{title}</div>
+    <div className="flex flex-col gap-3 py-5 border-t border-line first:border-t-0 first:pt-1">
+      <div className="text-[14px] font-bold text-ink">{title}</div>
       {children}
     </div>
   );
@@ -187,7 +187,7 @@ export default function DesignPanel({
         </div>
         <button type="button" onClick={onClose} aria-label={t("Stäng")} className="text-ink-dim text-[18px] leading-none px-1">×</button>
       </div>
-      <div className="flex-1 overflow-y-auto px-5 pb-10 md:pb-6 flex flex-col gap-5">
+      <div className="flex-1 overflow-y-auto px-5 pb-10 md:pb-6 flex flex-col">
         <Section title={t("Utseende")}>
           <div className="grid grid-cols-2 gap-2">
             {(Object.keys(SKINS) as SkinId[]).map((id) => {
