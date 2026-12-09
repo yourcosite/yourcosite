@@ -36,6 +36,7 @@ const checkIcon = (
 
 const packageFeatures = [
   msg("1 sajt"),
+  msg("1 extra språk ingår"),
   msg("30 ändringar/månad per sajt (50 första månaden)"),
   msg("Bokningsmodul"),
   msg("Egen domän"),
@@ -107,8 +108,8 @@ export default function PricingPage() {
               <div className="flex flex-col divide-y divide-line text-[14px]">
                 {[
                   [t("50 extra ändringar"), t("Gäller den månaden"), ADDON_PRICES.changes50],
-                  [t("1 extra språk"), t("Sajten översätts och hålls översatt"), ADDON_PRICES.language1],
-                  [t("2 extra språk"), t("Samma sak, till ett lägre pris"), ADDON_PRICES.language2],
+                  [t("1 språk till"), t("Sajten översätts och hålls översatt"), ADDON_PRICES.language1],
+                  [t("2 språk till"), t("Samma sak, till ett lägre pris"), ADDON_PRICES.language2],
                   [t("1 extra sajt"), t("En sajt till på samma konto, med egna 30 ändringar per månad"), ADDON_PRICES.site],
                 ].map(([name, note, price]) => {
                   const p = price as { SEK: number; EUR: number };

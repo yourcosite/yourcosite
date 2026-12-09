@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/supabase/requireRole";
 import { ADDON_PRICES, PLAN_LABELS, planPrice } from "@/lib/pricing";
 import { billingCurrencyFor } from "@/lib/i18n/country";
 import { withErrorLog } from "@/lib/errorLog";
+import { chargeableLanguages } from "@/lib/stripeAddons";
 
 // Fakturaunderlag som CSV för en månad (?month=ÅÅÅÅ-MM): en rad per
 // fakturarad, redo att öppna i Excel eller läsa in i fakturaprogram.
@@ -37,7 +38,7 @@ async function GET_handler(request: Request) {
 
   // Nya kolumner (supabase/andringar-spark.sql) hämtas för sig så exporten
   // fungerar även innan de finns.
-  const extraCols = await admin.from("profiles").select("id, billing_exempt, extra_sites, extra_languages").eq("role", "customer");
+  const extraCols = await admin.from("profiles").select("id, billing_exempt, extra_sites, extra_languages, stripe_subscription_id, billing_status").eq("role", "customer");
   const extraOf = new Map<string, any>((extraCols.data ?? []).map((r: any) => [r.id, r]));
   const addons = await admin.from("change_addons").select("owner_id, amount").eq("month", month);
   const addonAmount = new Map<string, number>();
@@ -50,7 +51,9 @@ async function GET_handler(request: Request) {
   for (const c of customers) {
     const ex = extraOf.get(c.id) || {};
     const live = (c.sites || []).find((s: any) => s.status === "live");
-    if (ex.billing_exempt || !live) { skipped++; continue; }
+    // Kortkunder faktureras av Stripe, så de tas inte med här.
+    const paysByCard = !!ex.stripe_subscription_id && ex.billing_status !== "canceled";
+    if (ex.billing_exempt || !live || paysByCard) { skipped++; continue; }
     const cur = billingCurrencyFor(c.country);
     const items: { name: string; qty: number; unit: number }[] = [];
     const pkg = planPrice(live.plan, cur);
@@ -59,8 +62,10 @@ async function GET_handler(request: Request) {
     if (ex.extra_sites > 0) items.push({ name: "Extra sajt", qty: ex.extra_sites, unit: priceOf("site") });
     const extraChanges = addonAmount.get(c.id) || 0;
     if (extraChanges > 0) items.push({ name: "50 extra ändringar", qty: Math.ceil(extraChanges / 50), unit: priceOf("changes50") });
-    if (ex.extra_languages === 1) items.push({ name: "1 extra språk", qty: 1, unit: priceOf("language1") });
-    if (ex.extra_languages === 2) items.push({ name: "2 extra språk", qty: 1, unit: priceOf("language2") });
+    // Ett extra språk ingår i paketet.
+    const paidLangs = chargeableLanguages(ex.extra_languages);
+    if (paidLangs === 1) items.push({ name: "1 språk till (utöver det som ingår)", qty: 1, unit: priceOf("language1") });
+    if (paidLangs >= 2) items.push({ name: "2 språk till (utöver det som ingår)", qty: 1, unit: priceOf("language2") });
 
     for (const it of items) {
       const net = it.qty * it.unit;

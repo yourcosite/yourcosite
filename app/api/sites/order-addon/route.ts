@@ -6,14 +6,18 @@ import { rateLimited } from "@/lib/rateLimit";
 import { sendEmail, escapeHtml } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { withErrorLog } from "@/lib/errorLog";
+import { autoActivateAddon } from "@/lib/stripeAddons";
+import { brandedEmail } from "@/lib/emailBrand";
+import { buildOrderEmail } from "@/lib/orderEmails";
 
-// Kunden beställer ett tillägg (t.ex. fler ändringar). Tills betalning är
-// kopplad aktiverar vi det för hand och fakturerar: beställningen kommer som
-// mejl till oss, och admin lägger in tillägget på kunden.
+// Kunden beställer ett tillägg (t.ex. fler ändringar). Betalar kunden med kort
+// köps och aktiveras tillägget direkt via Stripe (lib/stripeAddons.ts). Annars
+// hanterar vi det för hand: beställningen kommer som mejl till oss, och admin
+// lägger in tillägget på kunden och fakturerar.
 const ADDONS: Record<string, string> = {
   changes50: "50 extra ändringar (99 kr/mån)",
-  language1: "1 extra språk (39 kr/mån)",
-  language2: "2 extra språk (59 kr/mån)",
+  language1: "1 språk till, utöver det som ingår (39 kr/mån)",
+  language2: "2 språk till, utöver det som ingår (59 kr/mån)",
   site: "1 extra sajt (150 kr/mån)",
 };
 
@@ -31,6 +35,15 @@ async function POST_handler(request: Request) {
   if (!ADDONS[kind]) return NextResponse.json({ error: t("Okänt tillägg.") }, { status: 400 });
 
   const site = await getCurrentPublishedSite(supabase, user.id, typeof body.siteId === "string" ? body.siteId : null);
+
+  // Kort: köp och aktivera direkt. Misslyckas dragningen aktiveras inget.
+  const auto = kind === "changes50" || kind === "site"
+    ? await autoActivateAddon(createAdminClient(), user.id, user.email, kind, site?.id ?? null)
+    : ({ mode: "manual" } as const);
+  if (auto.mode === "failed") {
+    console.error("[order-addon] automatiskt köp misslyckades", kind, user.id, auto.error);
+    return NextResponse.json({ error: t("Betalningen gick inte igenom. Kontrollera ditt kort under Fakturering och försök igen.") }, { status: 402 });
+  }
   const lines = [
     `Tillägg: ${ADDONS[kind]}`,
     `Kund: ${user.email || user.id}`,
@@ -41,9 +54,28 @@ async function POST_handler(request: Request) {
   // Sparas också så att admin ser en notis i portalen (tabellen skapas av
   // supabase/andringar-spark.sql; saknas den går mejlet ändå iväg).
   try {
-    await createAdminClient().from("addon_orders").insert({ user_id: user.id, site_id: site?.id ?? null, kind, label: ADDONS[kind] });
+    await createAdminClient().from("addon_orders").insert({
+      user_id: user.id, site_id: site?.id ?? null, kind, label: ADDONS[kind],
+      ...(auto.mode === "auto" ? { handled_at: new Date().toISOString() } : {}),
+    });
   } catch (e) {
     console.error("[order-addon] kunde inte spara beställningen", e);
+  }
+  if (auto.mode === "auto") {
+    // Redan köpt och aktiverat: meddela kunden och ge oss en kvittens.
+    const { data: profile } = await createAdminClient().from("profiles").select("id, email, full_name, language").eq("id", user.id).maybeSingle();
+    if (profile?.email) {
+      const m = buildOrderEmail(kind, profile);
+      const text = [m.title, "", m.intro, "", m.note.heading, m.note.text, "", `${m.button.label}: ${m.button.url}`, "", m.footer].join("\n");
+      await sendEmail({ to: profile.email, subject: m.subject, html: brandedEmail(m), text }).catch(() => {});
+    }
+    await sendEmail({
+      to: process.env.ALERT_EMAIL || "hej@cskb.se",
+      subject: `Köpt och aktiverat: ${ADDONS[kind]}`,
+      text: ["Debiterat via Stripe och aktiverat automatiskt.", ...lines].join("\n"),
+      html: ["Debiterat via Stripe och aktiverat automatiskt.", ...lines].map((l) => `<p>${escapeHtml(l)}</p>`).join(""),
+    }).catch(() => {});
+    return NextResponse.json({ ok: true, auto: true });
   }
   const res = await sendEmail({
     to: process.env.ALERT_EMAIL || "hej@cskb.se",

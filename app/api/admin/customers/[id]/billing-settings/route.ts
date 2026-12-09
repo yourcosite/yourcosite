@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/supabase/requireRole";
 import { logActivity } from "@/lib/supabase/activityLog";
 import { withErrorLog } from "@/lib/errorLog";
+import { syncSubscriptionAddons } from "@/lib/stripeAddons";
 
 // Admin: markera ett konto som kostnadsfritt (faktureras inte) och/eller sätt
 // antal extra språk (0, 1 eller 2) som kunden betalar för. Används av
@@ -22,7 +23,7 @@ async function POST_handler(request: Request, { params }: { params: { id: string
   }
   if (body.extraLanguages !== undefined) {
     const n = Number(body.extraLanguages);
-    if (![0, 1, 2].includes(n)) return NextResponse.json({ error: t("Ange 0, 1 eller 2 extra språk.") }, { status: 400 });
+    if (![0, 1, 2, 3].includes(n)) return NextResponse.json({ error: t("Ange 0, 1, 2 eller 3 extra språk.") }, { status: 400 });
     update.extra_languages = n;
     notes.push(`satte ${n} extra språk för`);
   }
@@ -41,7 +42,9 @@ async function POST_handler(request: Request, { params }: { params: { id: string
     targetId: params.id,
     targetLabel: profile?.full_name || profile?.email || params.id,
   });
-  return NextResponse.json({ ok: true, ...update });
+  // Språk och kostnadsfritt konto påverkar vad kortkunden debiteras.
+  const stripe = await syncSubscriptionAddons(admin, params.id);
+  return NextResponse.json({ ok: true, ...update, stripe });
 }
 
 export const POST = withErrorLog("POST /api/admin/customers/[id]/billing-settings", POST_handler);

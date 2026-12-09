@@ -49,6 +49,8 @@ async function POST_handler(request: Request) {
       break;
     }
     case "invoice.payment_failed": {
+      // Ett misslyckat tilläggsköp (engångsfaktura) gör inte prenumerationen försenad.
+      if ((event.data.object as Stripe.Invoice).metadata?.addon) break;
       const id = byCustomer((event.data.object as Stripe.Invoice).customer);
       if (id) await db.from("profiles").update({ billing_status: "past_due" }).eq("stripe_customer_id", id);
       break;

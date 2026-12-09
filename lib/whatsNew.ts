@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-09-sprak-ingar",
+    date: "2026-12-09",
+    icon: "🌍",
+    title: msg("Ett extra språk ingår i paketet"),
+    text: msg("Din sajt kan finnas på ett språk till utan extra kostnad. Hör av dig till supporten så aktiverar vi det. Vill du ha fler språk går det bra att lägga till dem mot en liten avgift."),
+  },
+  {
     id: "2026-12-07-bakgrundsfarg",
     date: "2026-12-07",
     icon: "🎨",

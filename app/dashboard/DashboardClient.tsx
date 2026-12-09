@@ -40,6 +40,7 @@ export default function DashboardClient({ sites: initialSites, allowedSites }: {
   const t = useT();
   const [siteOrder, setSiteOrder] = useState<"idle" | "busy" | "done">("idle");
   const [siteOrderError, setSiteOrderError] = useState("");
+  const [siteOrderAuto, setSiteOrderAuto] = useState(false);
   const orderSite = async () => {
     setSiteOrder("busy");
     setSiteOrderError("");
@@ -55,6 +56,7 @@ export default function DashboardClient({ sites: initialSites, allowedSites }: {
         setSiteOrder("idle");
         return;
       }
+      setSiteOrderAuto(!!d.auto);
       setSiteOrder("done");
     } catch {
       setSiteOrderError(t("Det gick inte att skicka beställningen just nu. Försök igen om en stund."));
@@ -246,7 +248,7 @@ export default function DashboardClient({ sites: initialSites, allowedSites }: {
           <div className="flex flex-col items-center justify-center gap-2.5 bg-surface border-[1.5px] border-dashed border-line rounded-2xl min-h-[248px] text-ink-dim p-6 text-center">
             <span className="text-[14.5px] font-semibold text-ink">{t("Vill du ha en sajt till?")}</span>
             {siteOrder === "done" ? (
-              <p className="text-[13px] text-ink">{t("Tack! Vi lägger till plats för en extra sajt och fakturerar tillägget. Du hör av oss inom ett dygn.")}</p>
+              <p className="text-[13px] text-ink">{siteOrderAuto ? t("Klart! Du har fått plats för en extra sajt. Tillägget läggs på din prenumeration och dras med nästa betalning.") : t("Tack! Vi lägger till plats för en extra sajt och fakturerar tillägget. Du hör av oss inom ett dygn.")}</p>
             ) : (
               <>
                 <p className="text-[13px]">{t("Paketet innehåller en sajt. En extra sajt kostar 150 kr/mån exkl. moms och får egna 30 ändringar per månad.")}</p>

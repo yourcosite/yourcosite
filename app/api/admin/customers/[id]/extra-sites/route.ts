@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/supabase/requireRole";
 import { logActivity } from "@/lib/supabase/activityLog";
 import { withErrorLog } from "@/lib/errorLog";
+import { syncSubscriptionAddons } from "@/lib/stripeAddons";
 
 // Admin: sätt hur många EXTRA sajter (utöver den första som ingår i paketet)
 // kunden får ha, när tillägget "1 extra sajt" beställts och fakturerats.
@@ -32,7 +33,9 @@ async function POST_handler(request: Request, { params }: { params: { id: string
     targetLabel: profile?.full_name || profile?.email || params.id,
   });
 
-  return NextResponse.json({ ok: true, extraSites });
+  // Kunder som betalar med kort: spegla antalet på prenumerationen.
+  const stripe = await syncSubscriptionAddons(admin, params.id);
+  return NextResponse.json({ ok: true, extraSites, stripe });
 }
 
 export const POST = withErrorLog("POST /api/admin/customers/[id]/extra-sites", POST_handler);

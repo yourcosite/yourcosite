@@ -571,6 +571,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [addonBusy, setAddonBusy] = useState(false);
   const [addonDone, setAddonDone] = useState(false);
   const [addonError, setAddonError] = useState("");
+  const [addonAuto, setAddonAuto] = useState(false);
   const lowWarnedRef = useRef(false);
   useEffect(() => {
     if (demo) return;
@@ -591,6 +592,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || t("Det gick inte att skicka beställningen just nu. Försök igen om en stund."));
+      setAddonAuto(!!d.auto);
       setAddonDone(true);
     } catch (e: any) {
       setAddonError(e.message);
@@ -2533,9 +2535,9 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   </div>
                 </div>
                 {addonDone ? (
-                  <p className="text-[13.5px] text-ink mb-4">{t("Tack! Vi lägger till ändringarna och fakturerar tillägget. Du hör av oss inom ett dygn.")}</p>
+                  <p className="text-[13.5px] text-ink mb-4">{addonAuto ? t("Klart! Du har fått 50 extra ändringar. Tillägget har dragits från ditt kort.") : t("Tack! Vi lägger till ändringarna och fakturerar tillägget. Du hör av oss inom ett dygn.")}</p>
                 ) : (
-                  <p className="text-[12.5px] text-ink-dim mb-4">{t("Tillägget faktureras tillsammans med din ordinarie faktura. Alla priser exkl. moms.")}</p>
+                  <p className="text-[12.5px] text-ink-dim mb-4">{t("Betalar du med kort dras tillägget direkt, annars faktureras det tillsammans med din ordinarie faktura. Alla priser exkl. moms.")}</p>
                 )}
                 {addonError && <p className="text-[13px] text-red-700 mb-3">{addonError}</p>}
                 <div className="flex gap-2.5 justify-end">

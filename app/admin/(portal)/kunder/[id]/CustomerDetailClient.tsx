@@ -534,8 +534,9 @@ export default function CustomerDetailClient({
                           className="border border-line rounded-lg px-2.5 py-1.5 text-[13px] bg-surface"
                         >
                           <option value={0}>Inga</option>
-                          <option value={1}>1 språk (39 kr/mån)</option>
-                          <option value={2}>2 språk (59 kr/mån)</option>
+                          <option value={1}>1 språk (ingår i paketet)</option>
+                          <option value={2}>2 språk (39 kr/mån)</option>
+                          <option value={3}>3 språk (59 kr/mån)</option>
                         </select>
                       </label>
                     </div>
