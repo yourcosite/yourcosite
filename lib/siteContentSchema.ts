@@ -707,6 +707,12 @@ export const EDIT_PATCH_PROPERTIES = {
         description:
           "Headerns uppbyggnad: left = logga vänster och meny höger (klassisk), centered-stacked = logga centrerad med menyn på en egen rad under, split = logga vänster och menyn centrerad. Menyer MED en tydlig knapp (t.ex. Bokning): left-button = klassisk meny med knapp ytterst till höger, split-button = logga vänster, meny i mitten, knapp höger, centered-button = loggan centrerad, knapp uppe till höger och menyn under, pill-bar = menyn i en rundad flytande ruta med knapp höger, minimal = bara logga, knapp och hamburgarmeny även på bred skärm. Sätt bara när kunden ber om en annan header/meny-placering eller en knapp i menyn.",
       },
+      languageStyle: {
+        type: "string",
+        enum: ["globe", "flag", "name", "codes", "hidden"],
+        description:
+          "Språkväljarens utseende i menyn när sajten har extra språk: globe = jordglob och språkkod (standard), flag = flagga, name = språkets namn, codes = alla språkkoder direkt i menyn (SV · EN), hidden = ingen språkväljare. Sätt bara när kunden ber om en annan språkväljare eller vill dölja den.",
+      },
       footerLayout: {
         type: "string",
         enum: ["centered", "columns", "split", "minimal", "band", "dark"],

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import { msg } from "@/lib/i18n/config";
 import { SKINS } from "@/lib/skins";
-import type { SiteContent, SkinId, HeaderLayout, FooterLayout, ButtonStyle } from "@/lib/contentModel";
+import type { SiteContent, SkinId, HeaderLayout, FooterLayout, LanguageStyle, ButtonStyle } from "@/lib/contentModel";
 
 // Designpanelen i redigeraren: allt som gäller hela sajtens utseende på ett
 // ställe. Varje val sparas direkt via /api/sites/edit-theme (se onChange i
@@ -89,6 +89,32 @@ function HeaderThumb({ id, accent }: { id: HeaderLayout; accent: string }) {
   );
 }
 
+const LANGUAGE_OPTIONS: { id: LanguageStyle; label: string }[] = [
+  { id: "globe", label: msg("Jordglob") },
+  { id: "flag", label: msg("Flagga") },
+  { id: "name", label: msg("Språknamn") },
+  { id: "codes", label: msg("Koder") },
+  { id: "hidden", label: msg("Dölj") },
+];
+
+// Miniatyr av språkväljaren: ett streck för menyn och själva väljaren i accentfärg.
+function LanguageThumb({ id }: { id: LanguageStyle }) {
+  const bar = (w: string) => <span className="block h-[3px] rounded-full flex-shrink-0" style={{ width: w, background: "currentColor", opacity: 0.35 }} />;
+  const txt = (s: string, strong = false) => <span className="text-[8px] leading-none font-bold" style={{ opacity: strong ? 1 : 0.5 }}>{s}</span>;
+  return (
+    <div className="h-10 rounded-md border border-line px-2 flex items-center justify-between" style={{ background: "#F7F6F3", color: "#17171A" }} aria-hidden="true">
+      {bar("14px")}
+      <div className="flex items-center gap-1">
+        {bar("8px")}{bar("8px")}
+        {id === "globe" && <><span className="w-2.5 h-2.5 rounded-full border border-current" />{txt("EN", true)}</>}
+        {id === "flag" && <><span className="w-3 h-3 rounded-full" style={{ background: "linear-gradient(90deg,#006AA7 0 33%,#FECC00 33% 50%,#006AA7 50%)" }} />{txt("⌄")}</>}
+        {id === "name" && <>{txt("English", true)}{txt("⌄")}</>}
+        {id === "codes" && <>{txt("SV")}{txt("·")}{txt("EN", true)}</>}
+      </div>
+    </div>
+  );
+}
+
 const FOOTERS: { id: FooterLayout; label: string }[] = [
   { id: "centered", label: msg("Centrerad") },
   { id: "columns", label: msg("Kolumner") },
@@ -166,7 +192,10 @@ export default function DesignPanel({
   busy,
   onChange,
   onClose,
+  hasLanguages = false,
 }: {
+  // Språkväljaren finns bara att välja när sajten har minst ett extra språk.
+  hasLanguages?: boolean;
   content: SiteContent;
   busy: boolean;
   onChange: (patch: Record<string, unknown>) => void;
@@ -315,6 +344,19 @@ export default function DesignPanel({
             <div className="text-[11.5px] text-ink-dim">{t("Bilden syns svagt genom menyn när sidan börjar med en stor bild.")}</div>
           </button>
         </Section>
+
+        {hasLanguages && (
+          <Section title={t("Språkväljare")}>
+            <div className="grid grid-cols-2 gap-2">
+              {LANGUAGE_OPTIONS.map((o) => (
+                <button key={o.id} type="button" disabled={busy} onClick={() => onChange({ languageStyle: o.id })} className={`${opt((th.languageStyle || "globe") === o.id)} p-2`}>
+                  <LanguageThumb id={o.id} />
+                  <div className="text-[12px] font-semibold mt-1">{t(o.label)}</div>
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section title={t("Sidfot")}>
           <div className="grid grid-cols-2 gap-2">

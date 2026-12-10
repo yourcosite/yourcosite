@@ -10,7 +10,7 @@ import { SiteLangProvider, useSiteT, useSiteLocale } from "@/components/SiteI18n
 import { useState, useEffect, useRef, useCallback, createContext, useContext, createElement, Fragment } from "react";
 import Script from "next/script";
 import { HEADER_BUTTON_LAYOUTS } from "@/lib/contentModel";
-import type { FixtureItem, FixturesSection, MenuCategory, MenuItem, MenuSection, SiteContent, Section, SocialLink, BackgroundMode, ThemeFont, ButtonStyle, HeaderLayout, FooterLayout, HeroLayout, AboutLayout, GridLayout, GridItem, TeamItem, CtaLayout, ContactFormSection, BookingSection, PhotoCredit, SkinId } from "@/lib/contentModel";
+import type { FixtureItem, FixturesSection, MenuCategory, MenuItem, MenuSection, SiteContent, Section, SocialLink, BackgroundMode, ThemeFont, ButtonStyle, HeaderLayout, FooterLayout, LanguageStyle, HeroLayout, AboutLayout, GridLayout, GridItem, TeamItem, CtaLayout, ContactFormSection, BookingSection, PhotoCredit, SkinId } from "@/lib/contentModel";
 import { SKINS } from "@/lib/skins";
 import { topLevelPages, childPagesOf } from "@/lib/pageTree";
 import { formatWhen } from "@/lib/booking";
@@ -628,7 +628,8 @@ function SitePreviewInner({
           activePath={page.path}
           basePath={basePath}
           onNavigate={onNavigate}
-          languageLinks={languageLinks}
+          languageLinks={content.theme.languageStyle === "hidden" ? undefined : languageLinks}
+          languageStyle={content.theme.languageStyle === "hidden" ? undefined : content.theme.languageStyle}
           overlay={overlayHeader}
           glass={headerGlass && overlayHeader}
           ctaEditable={editable}
@@ -1108,8 +1109,10 @@ function Header({
   accent = "#C6FF5E",
   buttonShape = "pill",
   languageLinks,
+  languageStyle = "globe",
 }: {
   languageLinks?: SiteLanguageLink[];
+  languageStyle?: Exclude<LanguageStyle, "hidden">;
   cta?: { path: string; label: string; keepInMenu?: boolean; style?: ButtonStyle; color?: string; newTab?: boolean } | null;
   // Redigeraren: menyknappen går att markera (fältet "headerCta").
   ctaEditable?: boolean;
@@ -1289,7 +1292,7 @@ function Header({
   const hamburgerBtn =
     languageLinks && languageLinks.length > 1 ? (
       <span className="flex items-center gap-0.5 flex-shrink-0">
-        <SiteLanguageMenu links={languageLinks} color={hamburgerColor} menuBg={palette.cardBg} menuBorder={palette.cardBorder} menuText={palette.text} />
+        <SiteLanguageMenu variant={languageStyle} links={languageLinks} color={hamburgerColor} menuBg={palette.cardBg} menuBorder={palette.cardBorder} menuText={palette.text} />
         {burgerButton}
       </span>
     ) : (

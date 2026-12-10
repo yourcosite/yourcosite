@@ -3368,5 +3368,13 @@
   "Byt sidfoten till tre kolumner": "Wechsle die Fußzeile zu drei Spalten",
   "Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.": "Übersetze die ganze Website mit einem Klick in bis zu drei weitere Sprachen. Besucher wechseln die Sprache über eine Sprachauswahl im Menü.",
   "Språken syns nu på din sajt": "Deine Sprachen erscheinen jetzt auf deiner Website",
-  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "Hast du eine zusätzliche Sprache hinzugefügt, ist sie jetzt für deine Besucher live, unter Adressen wie /en. Im Menü erscheint eine Sprachauswahl, und Buchungsbestätigungen werden in der Sprache des Gasts versendet."
+  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "Hast du eine zusätzliche Sprache hinzugefügt, ist sie jetzt für deine Besucher live, unter Adressen wie /en. Im Menü erscheint eine Sprachauswahl, und Buchungsbestätigungen werden in der Sprache des Gasts versendet.",
+  "Språkväljare": "Sprachauswahl",
+  "Jordglob": "Globus",
+  "Flagga": "Flagge",
+  "Språknamn": "Sprachname",
+  "Koder": "Kürzel",
+  "Välj hur språkväljaren ser ut": "Wähle, wie die Sprachauswahl aussieht",
+  "Under Design kan du välja jordglob, flagga, språknamn eller bara språkkoder i menyn, eller dölja språkväljaren helt. Du kan också be Millie byta.": "Unter Design kannst du Globus, Flagge, Sprachname oder nur Sprachkürzel im Menü wählen oder die Sprachauswahl ganz ausblenden. Du kannst auch Millie bitten, zu wechseln.",
+  "Visa språkväljaren med flaggor": "Zeige die Sprachauswahl mit Flaggen"
 }

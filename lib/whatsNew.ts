@@ -15,6 +15,14 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-10-sprakvaljare-stil",
+    date: "2026-12-10",
+    icon: "🌐",
+    title: msg("Välj hur språkväljaren ser ut"),
+    text: msg("Under Design kan du välja jordglob, flagga, språknamn eller bara språkkoder i menyn, eller dölja språkväljaren helt. Du kan också be Millie byta."),
+    try: msg("Visa språkväljaren med flaggor"),
+  },
+  {
     id: "2026-12-10-sprak-publika",
     date: "2026-12-10",
     icon: "🌍",

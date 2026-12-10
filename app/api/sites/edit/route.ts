@@ -9,7 +9,7 @@ import { getChangeUsage, recordChange } from "@/lib/changeLimit";
 import type Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { getAnthropicClient, CLAUDE_MODEL } from "@/lib/anthropic";
-import { ABOUT_IMAGE_LAYOUTS, FOOTER_LAYOUTS, HEADER_BUTTON_LAYOUTS, HEADER_LAYOUTS, isValidSiteContent, isValidSitePage, type SiteContent, type SitePageContent } from "@/lib/contentModel";
+import { ABOUT_IMAGE_LAYOUTS, FOOTER_LAYOUTS, HEADER_BUTTON_LAYOUTS, LANGUAGE_STYLES, HEADER_LAYOUTS, isValidSiteContent, isValidSitePage, type SiteContent, type SitePageContent } from "@/lib/contentModel";
 import { getCurrentPublishedSite } from "@/lib/supabase/currentSite";
 import { EDIT_PATCH_PROPERTIES, EDIT_PATCH_REQUIRED } from "@/lib/siteContentSchema";
 import { reparentPage } from "@/lib/pageTree";
@@ -644,7 +644,14 @@ function applyPatch(content: SiteContent, patch: EditPatch, moveErrors: string[]
     }
   }
   if (patch.theme) {
-    const t = patch.theme as { buttonStyle?: string; headerLayout?: string; footerLayout?: string; sectionSpacing?: string };
+    const t = patch.theme as { buttonStyle?: string; headerLayout?: string; footerLayout?: string; languageStyle?: string; sectionSpacing?: string };
+    if (t.languageStyle !== undefined) {
+      if (t.languageStyle === "globe") delete merged.theme.languageStyle;
+      else if (!(LANGUAGE_STYLES as readonly string[]).includes(t.languageStyle)) {
+        if (content.theme.languageStyle) merged.theme.languageStyle = content.theme.languageStyle;
+        else delete merged.theme.languageStyle;
+      }
+    }
     if (t.footerLayout !== undefined) {
       if (t.footerLayout === "centered") delete merged.theme.footerLayout;
       else if (!(FOOTER_LAYOUTS as readonly string[]).includes(t.footerLayout)) {

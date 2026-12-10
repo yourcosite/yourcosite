@@ -3368,5 +3368,13 @@
   "Byt sidfoten till tre kolumner": "Switch the footer to three columns",
   "Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.": "Translate the whole site into up to three more languages with one click. Visitors switch language with a language menu in the header.",
   "Språken syns nu på din sajt": "Your languages now show on your site",
-  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "If you have added an extra language, it is now live for your visitors, at addresses like /en. A language menu appears in the header, and booking confirmations are sent in the guest's language."
+  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "If you have added an extra language, it is now live for your visitors, at addresses like /en. A language menu appears in the header, and booking confirmations are sent in the guest's language.",
+  "Språkväljare": "Language menu",
+  "Jordglob": "Globe",
+  "Flagga": "Flag",
+  "Språknamn": "Language name",
+  "Koder": "Codes",
+  "Välj hur språkväljaren ser ut": "Choose how the language menu looks",
+  "Under Design kan du välja jordglob, flagga, språknamn eller bara språkkoder i menyn, eller dölja språkväljaren helt. Du kan också be Millie byta.": "Under Design you can choose a globe, flag, language name or just language codes in the menu, or hide the language menu completely. You can also ask Millie to switch.",
+  "Visa språkväljaren med flaggor": "Show the language menu with flags"
 }

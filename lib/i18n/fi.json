@@ -3368,5 +3368,13 @@
   "Byt sidfoten till tre kolumner": "Vaihda alatunniste kolmeen sarakkeeseen",
   "Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.": "Käännä koko sivusto jopa kolmelle lisäkielelle yhdellä napsautuksella. Kävijät vaihtavat kieltä valikon kielivalitsimella.",
   "Språken syns nu på din sajt": "Kielesi näkyvät nyt sivustollasi",
-  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "Jos olet lisännyt lisäkielen, se on nyt käytössä kävijöillesi osoitteissa kuten /en. Valikkoon ilmestyy kielivalitsin, ja varausvahvistukset lähetetään vieraan kielellä."
+  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "Jos olet lisännyt lisäkielen, se on nyt käytössä kävijöillesi osoitteissa kuten /en. Valikkoon ilmestyy kielivalitsin, ja varausvahvistukset lähetetään vieraan kielellä.",
+  "Språkväljare": "Kielivalitsin",
+  "Jordglob": "Maapallo",
+  "Flagga": "Lippu",
+  "Språknamn": "Kielen nimi",
+  "Koder": "Koodit",
+  "Välj hur språkväljaren ser ut": "Valitse, miltä kielivalitsin näyttää",
+  "Under Design kan du välja jordglob, flagga, språknamn eller bara språkkoder i menyn, eller dölja språkväljaren helt. Du kan också be Millie byta.": "Ulkoasu-kohdassa voit valita valikkoon maapallon, lipun, kielen nimen tai pelkät kielikoodit, tai piilottaa kielivalitsimen kokonaan. Voit myös pyytää Millietä vaihtamaan.",
+  "Visa språkväljaren med flaggor": "Näytä kielivalitsin lipuilla"
 }

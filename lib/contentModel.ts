@@ -55,6 +55,13 @@ export const HEADER_BUTTON_LAYOUTS: readonly HeaderLayout[] = ["left-button", "s
 export const FOOTER_LAYOUTS = ["centered", "columns", "split", "minimal", "band", "dark"] as const;
 export type FooterLayout = (typeof FOOTER_LAYOUTS)[number];
 
+// Hur språkväljaren ser ut i menyn på en sajt med extra språk. globe = jordglob
+// och språkkod, flag = flagga, name = språkets namn, codes = alla språkkoder
+// direkt i menyn (SV · EN), hidden = ingen väljare (språken nås bara via
+// adresserna).
+export const LANGUAGE_STYLES = ["globe", "flag", "name", "codes", "hidden"] as const;
+export type LanguageStyle = (typeof LANGUAGE_STYLES)[number];
+
 export interface SiteTheme {
   skin?: SkinId;
   /** Kundens egen justering av rubrikernas storlek (1 = som mallen). Multipliceras med skinnets skala. */
@@ -77,6 +84,8 @@ export interface SiteTheme {
   headerLayout?: HeaderLayout;
   // Sidfotens uppbyggnad. Saknas = "centered". Satt i designpanelen eller av Millie.
   footerLayout?: FooterLayout;
+  // Språkväljarens utseende. Saknas = "globe".
+  languageStyle?: LanguageStyle;
   // Knappen i menyn (bara i header-stilarna med knapp, se HEADER_BUTTON_LAYOUTS).
   // Saknas den väljs automatiskt: sidan med bokning ("Bokning"), annars
   // sidan med kontakt. path = vilken sida knappen går till, label = texten

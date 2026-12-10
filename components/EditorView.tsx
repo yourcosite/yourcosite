@@ -2491,7 +2491,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   <BookingClient key={site.id} siteId={site.id} />
                 </PanelFrame>
               )}
-              {panel === "design" && <DesignPanel content={content} busy={savingTheme} onChange={saveTheme} onClose={() => setPanel(null)} />}
+              {panel === "design" && <DesignPanel hasLanguages={extraLangs.length > 0} content={content} busy={savingTheme} onChange={saveTheme} onClose={() => setPanel(null)} />}
               {panel === "settings" && (
                 <SettingsPanel
                   siteId={site?.id}

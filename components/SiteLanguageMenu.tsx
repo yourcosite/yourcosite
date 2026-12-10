@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Flag from "@/components/editor/Flag";
+import type { LanguageStyle } from "@/lib/contentModel";
 
 // Språkväljaren på kundens publicerade sajt. Visas bara när sajten har minst
 // ett extra språk (se renderPublicSite). Varje språk är en vanlig länk till
@@ -17,12 +19,14 @@ export default function SiteLanguageMenu({
   menuBg,
   menuBorder,
   menuText,
+  variant = "globe",
 }: {
   links: SiteLanguageLink[];
   color: string;
   menuBg: string;
   menuBorder: string;
   menuText: string;
+  variant?: Exclude<LanguageStyle, "hidden">;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -46,6 +50,27 @@ export default function SiteLanguageMenu({
   const current = links.find((l) => l.current) ?? links[0];
   if (!current || links.length < 2) return null;
 
+  // "codes": alla språk som korta länkar direkt i menyn, ingen dropdown.
+  if (variant === "codes") {
+    return (
+      <nav className="flex items-center gap-0.5 flex-shrink-0 text-[12.5px] font-semibold uppercase tracking-wide" aria-label={current.label}>
+        {links.map((l, i) => {
+          const common = { lang: l.code, style: { color, opacity: l.current ? 1 : 0.6 }, className: `px-1.5 py-1 ${l.current ? "underline underline-offset-4" : ""}` };
+          return (
+            <span key={l.code} className="flex items-center">
+              {i > 0 && <span aria-hidden="true" style={{ color, opacity: 0.35 }}>·</span>}
+              {l.onSelect ? (
+                <button type="button" onClick={l.onSelect} aria-current={l.current ? "true" : undefined} {...common}>{l.code}</button>
+              ) : (
+                <a href={l.href} hrefLang={l.code} aria-current={l.current ? "true" : undefined} {...common}>{l.code}</a>
+              )}
+            </span>
+          );
+        })}
+      </nav>
+    );
+  }
+
   return (
     <div ref={root} className="relative flex-shrink-0">
       <button
@@ -57,12 +82,21 @@ export default function SiteLanguageMenu({
         className="flex items-center gap-1 h-9 px-1.5 text-[12.5px] font-semibold uppercase tracking-wide"
         style={{ color }}
       >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18" />
-          <path d="M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z" />
-        </svg>
-        {current.code}
+        {variant === "flag" ? (
+          <Flag lang={current.code} size={20} />
+        ) : variant === "globe" ? (
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18" />
+            <path d="M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z" />
+          </svg>
+        ) : null}
+        {variant === "name" ? <span className="normal-case tracking-normal">{current.label}</span> : variant === "globe" ? current.code : null}
+        {variant !== "globe" && (
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        )}
       </button>
       {open && (
         <ul
@@ -83,7 +117,7 @@ export default function SiteLanguageMenu({
                   style={{ color: menuText, opacity: l.current ? 1 : 0.75 }}
                   aria-current={l.current ? "true" : undefined}
                 >
-                  {l.label}
+                  <span className="flex items-center gap-2">{variant === "flag" && <Flag lang={l.code} size={18} />}{l.label}</span>
                   {l.current && <span aria-hidden="true">✓</span>}
                 </button>
               ) : (
@@ -95,7 +129,7 @@ export default function SiteLanguageMenu({
                   style={{ color: menuText, opacity: l.current ? 1 : 0.75 }}
                   aria-current={l.current ? "true" : undefined}
                 >
-                  {l.label}
+                  <span className="flex items-center gap-2">{variant === "flag" && <Flag lang={l.code} size={18} />}{l.label}</span>
                   {l.current && <span aria-hidden="true">✓</span>}
                 </a>
               )}
