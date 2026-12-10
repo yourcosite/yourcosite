@@ -11,8 +11,12 @@
 //   test) är kundens/vår egen trafik och räknas bort helt.
 
 export type StatRow = { path: string; referrer: string | null; visited_at: string; device?: string | null; campaign?: string | null };
-export type StatView = "7" | "30" | "90" | "months";
+export type StatView = "7" | "30" | "90" | "months" | "custom";
 export const STAT_VIEWS: StatView[] = ["7", "30", "90", "months"];
+// Eget intervall: högst ett år åt gången, och inte längre bakåt än statistiken sparas.
+export const MAX_CUSTOM_DAYS = 366;
+export const MAX_LOOKBACK_DAYS = 731;
+const DAILY_UP_TO = 120; // längre intervall visas per månad
 
 const TZ = "Europe/Stockholm";
 const dayFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
@@ -25,6 +29,9 @@ export const addMonths = (mkey: string, n: number) => {
   const [y, m] = mkey.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
 };
+
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 864e5) + 1;
 
 export const hostOf = (u: string | null | undefined) => {
   if (!u) return "";
@@ -49,6 +56,7 @@ export function channelOf(host: string): Channel {
 export type Bucket = { key: string; views: number; visits: number };
 export type StatsResult = {
   view: StatView;
+  range: { from: string; to: string }; // dagar som visas
   granularity: "day" | "month";
   buckets: Bucket[];
   totals: { views: number; visits: number; today: number };
@@ -67,8 +75,12 @@ export type StatsResult = {
 };
 
 /** Äldsta dag (UTC-datum) som behöver hämtas för en vy. */
-export function sinceFor(view: StatView, now = new Date()): string {
+export function sinceFor(view: StatView, now = new Date(), range?: { from: string; to: string }): string {
   const today = dayKeyOf(now);
+  if (view === "custom" && range) {
+    const n = daysBetween(range.from, range.to);
+    return addDays(range.from, -n - 1);
+  }
   if (view === "months") return addMonths(today.slice(0, 7), -24) + "-01";
   const n = Number(view);
   return addDays(today, -(2 * n - 1) - 1);
@@ -80,6 +92,7 @@ export function computeStats(opts: {
   siteHosts: string[]; // sajtens egna adresser
   languages?: string[]; // sajtens extra språk (prefix i sökvägen)
   mainLanguage?: string;
+  range?: { from: string; to: string }; // för view "custom"
   now?: Date;
 }): StatsResult {
   const { rows, view } = opts;
@@ -87,7 +100,9 @@ export function computeStats(opts: {
   const own = new Set(opts.siteHosts.map((h) => hostOf(h)).filter(Boolean));
   const today = dayKeyOf(now);
   const thisMonth = today.slice(0, 7);
-  const granularity = view === "months" ? "month" : "day";
+  const custom = view === "custom" && opts.range ? opts.range : null;
+  const customDays = custom ? daysBetween(custom.from, custom.to) : 0;
+  const granularity = view === "months" || (custom && customDays > DAILY_UP_TO) ? "month" : "day";
 
   // Fönster för nuvarande och föregående period.
   let curFrom: string, curTo: string, prevFrom: string, prevTo: string;
@@ -96,6 +111,11 @@ export function computeStats(opts: {
     curTo = addDays(addMonths(thisMonth, 1) + "-01", -1);
     prevFrom = addMonths(thisMonth, -23) + "-01";
     prevTo = addDays(curFrom, -1);
+  } else if (custom) {
+    curFrom = custom.from;
+    curTo = custom.to;
+    prevFrom = addDays(custom.from, -customDays);
+    prevTo = addDays(custom.from, -1);
   } else {
     const n = Number(view);
     curFrom = addDays(today, -(n - 1));
@@ -110,6 +130,10 @@ export function computeStats(opts: {
       const k = addMonths(thisMonth, -i);
       byBucket.set(k, { key: k, views: 0, visits: 0 });
     }
+  } else if (custom && granularity === "month") {
+    for (let k = curFrom.slice(0, 7); k <= curTo.slice(0, 7); k = addMonths(k, 1)) byBucket.set(k, { key: k, views: 0, visits: 0 });
+  } else if (custom) {
+    for (let k = curFrom; k <= curTo; k = addDays(k, 1)) byBucket.set(k, { key: k, views: 0, visits: 0 });
   } else {
     const n = Number(view);
     for (let i = n - 1; i >= 0; i--) {
@@ -194,6 +218,7 @@ export function computeStats(opts: {
 
   return {
     view,
+    range: { from: curFrom, to: view === "months" || curTo > today ? (curTo > today ? today : curTo) : curTo },
     granularity,
     buckets: Array.from(byBucket.values()),
     totals,
@@ -208,6 +233,6 @@ export function computeStats(opts: {
     weekdays,
     languages: langSet.size > 0 ? top(langs, 7, "lang") : null,
     months: Array.from(monthly.values()),
-    sinceKey: sinceFor(view, now),
+    sinceKey: sinceFor(view, now, opts.range),
   };
 }

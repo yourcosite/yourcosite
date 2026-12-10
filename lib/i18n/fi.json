@@ -3404,5 +3404,8 @@
   "Ett besök räknas när någon kommer till sajten utifrån: från sök, sociala medier, en annan webbplats eller direkt. Klick mellan sajtens egna sidor är sidvisningar men inga nya besök. Robotar och besök som startar i YourCoSite, som dina egna test, räknas bort. Dagarna räknas i svensk tid.": "Käynti lasketaan, kun joku tulee sivustolle ulkopuolelta: hausta, sosiaalisesta mediasta, toiselta verkkosivustolta tai suoraan. Sivuston omien sivujen väliset klikkaukset ovat sivunäyttöjä mutta eivät uusia käyntejä. Robotit ja YourCoSitessa alkavat käynnit, kuten omat testisi, jätetään pois. Päivät lasketaan Ruotsin ajassa.",
   "Mycket mer statistik": "Paljon enemmän tilastoja",
   "Statistiken visar nu besök (inte bara sidvisningar), jämförelse med föregående period, månad för månad, enheter (mobil och dator), kanaler, ingångssidor, veckodagar och kampanjlänkar. Dina egna test och robotar räknas bort.": "Tilastoissa näkyvät nyt käynnit (ei vain sivunäytöt), vertailu edelliseen jaksoon, kuukausi kuukaudelta, laitteet (mobiili ja tietokone), kanavat, aloitussivut, viikonpäivät ja kampanjalinkit. Omat testisi ja robotit jätetään pois.",
-  "Snitt per månad": "Keskiarvo kuukaudessa"
+  "Snitt per månad": "Keskiarvo kuukaudessa",
+  "Eget intervall": "Oma ajanjakso",
+  "Denna månad": "Tämä kuukausi",
+  "Förra månaden": "Viime kuukausi"
 }

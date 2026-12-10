@@ -3404,5 +3404,8 @@
   "Ett besök räknas när någon kommer till sajten utifrån: från sök, sociala medier, en annan webbplats eller direkt. Klick mellan sajtens egna sidor är sidvisningar men inga nya besök. Robotar och besök som startar i YourCoSite, som dina egna test, räknas bort. Dagarna räknas i svensk tid.": "Una visita se cuenta cuando alguien llega al sitio desde fuera: desde un buscador, redes sociales, otro sitio web o directamente. Los clics entre las páginas del propio sitio son páginas vistas, pero no nuevas visitas. Los bots y las visitas que empiezan en YourCoSite, como tus propias pruebas, no se cuentan. Los días se cuentan en hora sueca.",
   "Mycket mer statistik": "Muchas más estadísticas",
   "Statistiken visar nu besök (inte bara sidvisningar), jämförelse med föregående period, månad för månad, enheter (mobil och dator), kanaler, ingångssidor, veckodagar och kampanjlänkar. Dina egna test och robotar räknas bort.": "Las estadísticas ahora muestran visitas (no solo páginas vistas), comparación con el periodo anterior, mes a mes, dispositivos (móvil y ordenador), canales, páginas de entrada, días de la semana y enlaces de campaña. Tus propias pruebas y los bots no se cuentan.",
-  "Snitt per månad": "Promedio por mes"
+  "Snitt per månad": "Promedio por mes",
+  "Eget intervall": "Intervalo personalizado",
+  "Denna månad": "Este mes",
+  "Förra månaden": "El mes pasado"
 }

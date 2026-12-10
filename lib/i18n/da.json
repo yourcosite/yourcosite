@@ -3404,5 +3404,8 @@
   "Ett besök räknas när någon kommer till sajten utifrån: från sök, sociala medier, en annan webbplats eller direkt. Klick mellan sajtens egna sidor är sidvisningar men inga nya besök. Robotar och besök som startar i YourCoSite, som dina egna test, räknas bort. Dagarna räknas i svensk tid.": "Et besøg tælles, når nogen kommer til sitet udefra: fra søgning, sociale medier, et andet website eller direkte. Klik mellem sitets egne sider er sidevisninger, men ikke nye besøg. Robotter og besøg, der starter i YourCoSite, som dine egne tests, tælles ikke med. Dage regnes i svensk tid.",
   "Mycket mer statistik": "Meget mere statistik",
   "Statistiken visar nu besök (inte bara sidvisningar), jämförelse med föregående period, månad för månad, enheter (mobil och dator), kanaler, ingångssidor, veckodagar och kampanjlänkar. Dina egna test och robotar räknas bort.": "Statistikken viser nu besøg (ikke kun sidevisninger), sammenligning med forrige periode, måned for måned, enheder (mobil og computer), kanaler, landingssider, ugedage og kampagnelinks. Dine egne tests og robotter tælles ikke med.",
-  "Snitt per månad": "Gennemsnit pr. måned"
+  "Snitt per månad": "Gennemsnit pr. måned",
+  "Eget intervall": "Eget interval",
+  "Denna månad": "Denne måned",
+  "Förra månaden": "Sidste måned"
 }

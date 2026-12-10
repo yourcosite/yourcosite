@@ -5,7 +5,7 @@ import { useT, useLocale } from "@/components/I18nProvider";
 import { BCP47 } from "@/lib/i18n/country";
 import Link from "next/link";
 import { useState } from "react";
-import { addMonths, STAT_VIEWS, type Bucket, type StatsResult, type StatView } from "@/lib/siteStats";
+import { addDays, addMonths, dayKeyOf, STAT_VIEWS, type Bucket, type StatsResult, type StatView } from "@/lib/siteStats";
 
 type FormSubmission = {
   id: string;
@@ -16,13 +16,14 @@ type FormSubmission = {
   createdAt: string;
 };
 
-const VIEW_LABELS: Record<StatView, string> = { "7": "7 dagar", "30": "30 dagar", "90": "90 dagar", months: "Månader" };
+const VIEW_LABELS: Record<StatView, string> = { "7": "7 dagar", "30": "30 dagar", "90": "90 dagar", months: "Månader", custom: "Eget intervall" };
 
 export default function StatistikClient({ stats, formSubmissions }: { stats: StatsResult; formSubmissions: FormSubmission[] }) {
   const t = useT();
   const locale = useLocale();
   const bcp = BCP47[locale] ?? "sv-SE";
   const [hover, setHover] = useState<number | null>(null);
+  const [showRange, setShowRange] = useState(stats.view === "custom");
   const { buckets, totals, previous, devices, channels, granularity } = stats;
 
   const label = (key: string, style: "short" | "long" = "short") =>
@@ -35,6 +36,10 @@ export default function StatistikClient({ stats, formSubmissions }: { stats: Sta
   // Snitt sidvisningar per dag (eller månad), så rutan följer vald period.
   const avgPerBucket = buckets.length ? Math.round((totals.views / buckets.length) * 10) / 10 : 0;
   const pagesPerVisit = totals.visits > 0 ? Math.round((totals.views / totals.visits) * 10) / 10 : 0;
+  const todayKey = dayKeyOf(new Date());
+  const monthStart = todayKey.slice(0, 7) + "-01";
+  const lastMonthStart = addMonths(todayKey.slice(0, 7), -1) + "-01";
+  const lastMonthEnd = addDays(monthStart, -1);
   const n = (v: number) => v.toLocaleString(bcp);
 
   // Förändring mot föregående period. "ny" när det inte fanns något att jämföra med.
@@ -125,19 +130,50 @@ export default function StatistikClient({ stats, formSubmissions }: { stats: Sta
   return (
     <div className="flex flex-col gap-6">
       {/* Period */}
-      <div className="flex gap-1.5 flex-wrap" role="tablist" aria-label={t("Period")}>
-        {STAT_VIEWS.map((v) => (
-          <Link
-            key={v}
-            href={`/statistik?period=${v}`}
-            scroll={false}
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-1.5 flex-wrap" role="tablist" aria-label={t("Period")}>
+          {STAT_VIEWS.map((v) => (
+            <Link
+              key={v}
+              href={`/statistik?period=${v}`}
+              scroll={false}
+              role="tab"
+              aria-selected={stats.view === v}
+              className={`rounded-full px-4 py-1.5 text-[13px] font-semibold border ${stats.view === v ? "bg-ink text-white border-ink" : "bg-surface text-ink border-line hover:border-ink-dim"}`}
+            >
+              {t(VIEW_LABELS[v])}
+            </Link>
+          ))}
+          <button
+            type="button"
             role="tab"
-            aria-selected={stats.view === v}
-            className={`rounded-full px-4 py-1.5 text-[13px] font-semibold border ${stats.view === v ? "bg-ink text-white border-ink" : "bg-surface text-ink border-line hover:border-ink-dim"}`}
+            aria-selected={stats.view === "custom"}
+            onClick={() => setShowRange((v) => !v)}
+            className={`rounded-full px-4 py-1.5 text-[13px] font-semibold border ${stats.view === "custom" ? "bg-ink text-white border-ink" : "bg-surface text-ink border-line hover:border-ink-dim"}`}
           >
-            {t(VIEW_LABELS[v])}
-          </Link>
-        ))}
+            {t(VIEW_LABELS.custom)}
+          </button>
+        </div>
+        {showRange && (
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-3 bg-surface border border-line rounded-2xl p-4">
+            <form action="/statistik" method="get" className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="period" value="custom" />
+              <label className="flex flex-col gap-1 text-[12px] font-semibold text-ink-dim">
+                {t("Från")}
+                <input type="date" name="from" required defaultValue={stats.range.from} max={todayKey} className="border border-line rounded-lg px-3 py-1.5 text-[13px] text-ink bg-bg" />
+              </label>
+              <label className="flex flex-col gap-1 text-[12px] font-semibold text-ink-dim">
+                {t("Till")}
+                <input type="date" name="to" required defaultValue={stats.range.to} max={todayKey} className="border border-line rounded-lg px-3 py-1.5 text-[13px] text-ink bg-bg" />
+              </label>
+              <button type="submit" className="rounded-full bg-ink text-white px-5 py-2 text-[13px] font-semibold">{t("Visa")}</button>
+            </form>
+            <div className="flex gap-1.5 flex-wrap">
+              <Link href={`/statistik?period=custom&from=${monthStart}&to=${todayKey}`} className="rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold border border-line hover:border-ink-dim">{t("Denna månad")}</Link>
+              <Link href={`/statistik?period=custom&from=${lastMonthStart}&to=${lastMonthEnd}`} className="rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold border border-line hover:border-ink-dim">{t("Förra månaden")}</Link>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Stat-brickor */}

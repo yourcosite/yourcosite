@@ -5,7 +5,7 @@ import Link from "next/link";
 import AccountHeader from "@/components/AccountHeader";
 import Footer from "@/components/Footer";
 import StatistikClient from "./StatistikClient";
-import { computeStats, sinceFor, STAT_VIEWS, type StatRow, type StatView } from "@/lib/siteStats";
+import { addDays, computeStats, dayKeyOf, daysBetween, MAX_CUSTOM_DAYS, MAX_LOOKBACK_DAYS, sinceFor, STAT_VIEWS, type StatRow, type StatView } from "@/lib/siteStats";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentPublishedSite } from "@/lib/supabase/currentSite";
 
@@ -16,11 +16,25 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 1000;
 const MAX_ROWS = 400000;
 
-export default async function StatistikPage({ searchParams }: { searchParams?: { period?: string } }) {
+export default async function StatistikPage({ searchParams }: { searchParams?: { period?: string; from?: string; to?: string } }) {
   const t = getT();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const view: StatView = STAT_VIEWS.includes(searchParams?.period as StatView) ? (searchParams!.period as StatView) : "30";
+  // Eget intervall (?period=custom&from=2026-11-01&to=2026-11-30): ogiltiga eller
+  // för långa intervall begränsas i stället för att ge ett fel.
+  const today = dayKeyOf(new Date());
+  const isDay = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z"));
+  let range: { from: string; to: string } | undefined;
+  if (searchParams?.period === "custom" && isDay(searchParams.from) && isDay(searchParams.to)) {
+    let to = searchParams.to! > today ? today : searchParams.to!;
+    let from = searchParams.from!;
+    if (from > to) [from, to] = [to, from];
+    const oldest = addDays(today, -MAX_LOOKBACK_DAYS);
+    if (from < oldest) from = oldest;
+    if (daysBetween(from, to) > MAX_CUSTOM_DAYS) from = addDays(to, -(MAX_CUSTOM_DAYS - 1));
+    range = { from, to };
+  }
+  const view: StatView = range ? "custom" : STAT_VIEWS.includes(searchParams?.period as StatView) ? (searchParams!.period as StatView) : "30";
 
   let userName = t("Ditt konto");
   let userEmail = "";
@@ -35,7 +49,7 @@ export default async function StatistikPage({ searchParams }: { searchParams?: {
   let formSubmissions: { id: string; pagePath: string; name: string | null; email: string | null; message: string; createdAt: string }[] = [];
 
   if (site) {
-    const sinceIso = sinceFor(view) + "T00:00:00Z";
+    const sinceIso = sinceFor(view, new Date(), range) + "T00:00:00Z";
     const rows: StatRow[] = [];
     // Nya fälten (device, campaign) finns först när supabase/statistik-utokad.sql
     // körts. Saknas de faller vi tillbaka på de gamla så sidan alltid fungerar.
@@ -69,6 +83,7 @@ export default async function StatistikPage({ searchParams }: { searchParams?: {
     stats = computeStats({
       rows,
       view,
+      range,
       siteHosts: [site.custom_domain || "", site.slug ? `${String(site.slug).toLowerCase()}.yourcosite.com` : ""],
       languages: Object.keys(translations).filter((l) => l !== (site.language || "sv")),
       mainLanguage: site.language || "sv",
