@@ -3365,5 +3365,8 @@
   "Färgad yta": "Colour band",
   "Fler sidfötter": "More footer styles",
   "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Choose between six footers under Design: centred, columns, logo and menu, minimal, colour band or dark. You can also ask Millie to switch.",
-  "Byt sidfoten till tre kolumner": "Switch the footer to three columns"
+  "Byt sidfoten till tre kolumner": "Switch the footer to three columns",
+  "Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.": "Translate the whole site into up to three more languages with one click. Visitors switch language with a language menu in the header.",
+  "Språken syns nu på din sajt": "Your languages now show on your site",
+  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "If you have added an extra language, it is now live for your visitors, at addresses like /en. A language menu appears in the header, and booking confirmations are sent in the guest's language."
 }

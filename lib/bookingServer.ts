@@ -17,7 +17,8 @@ import {
   type BookingSlot,
 } from "@/lib/booking";
 import { emailLayout, sendEmail } from "@/lib/email";
-import { siteLocale } from "@/lib/i18n/site-server";
+import { siteLocale, tFor } from "@/lib/i18n/site-server";
+import { isLocale } from "@/lib/i18n/config";
 import { BCP47 } from "@/lib/i18n/country";
 
 // Serverhjälp för bokning. Tar emot en klient (admin-klienten i de publika
@@ -121,10 +122,15 @@ export async function sendBookingEmails(opts: {
   settings: BookingSettings & { notify_email: string | null } & MailTexts;
   origin: string;
   notifyOwner?: boolean;
+  // Språket gästen bokade på (en sajt med extra språk, /en/…). Gästens mejl
+  // skrivs på det, annars på sajtens huvudspråk.
+  guestLang?: string | null;
 }) {
   const { db, siteId, siteName, booking: b, settings, origin } = opts;
-  // Kundens mejl skrivs på sajtens språk, ägarens på ägarens eget.
-  const L = await siteLocale(db, siteId);
+  // Kundens mejl skrivs på gästens språk (annars sajtens), ägarens på ägarens eget.
+  const baseL = await siteLocale(db, siteId);
+  const gl = isLocale(opts.guestLang) ? opts.guestLang : null;
+  const L = gl ? { ...baseL, lang: gl, bcp47: BCP47[gl] ?? baseL.bcp47, t: tFor(gl) } : baseL;
   const { t, ownerT } = L;
   const when = formatWhen(new Date(b.starts_at), settings.timezone, L.bcp47);
   const ownerWhen = formatWhen(new Date(b.starts_at), settings.timezone, BCP47[L.ownerLang]);

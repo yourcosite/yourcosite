@@ -147,6 +147,7 @@ async function POST_handler(request: Request) {
     booking: { ...(row as any), terms_snapshot: terms },
     settings: data.settings,
     origin: new URL(request.url).origin,
+    guestLang: typeof body.language === "string" ? body.language : null,
   }).catch(() => ({ customerSent: false, ownerSent: false }));
 
   return NextResponse.json({

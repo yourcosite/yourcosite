@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-10-sprak-publika",
+    date: "2026-12-10",
+    icon: "🌍",
+    title: msg("Språken syns nu på din sajt"),
+    text: msg("Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk."),
+  },
+  {
     id: "2026-12-09-sidfot-mallar",
     date: "2026-12-09",
     icon: "🧱",

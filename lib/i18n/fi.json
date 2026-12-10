@@ -3365,5 +3365,8 @@
   "Färgad yta": "Värillinen alue",
   "Fler sidfötter": "Lisää alatunnisteita",
   "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Valitse Ulkoasu-kohdasta kuudesta alatunnisteesta: keskitetty, sarakkeet, logo ja valikko, minimaalinen, värillinen alue tai tumma. Voit myös pyytää Millietä vaihtamaan.",
-  "Byt sidfoten till tre kolumner": "Vaihda alatunniste kolmeen sarakkeeseen"
+  "Byt sidfoten till tre kolumner": "Vaihda alatunniste kolmeen sarakkeeseen",
+  "Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.": "Käännä koko sivusto jopa kolmelle lisäkielelle yhdellä napsautuksella. Kävijät vaihtavat kieltä valikon kielivalitsimella.",
+  "Språken syns nu på din sajt": "Kielesi näkyvät nyt sivustollasi",
+  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "Jos olet lisännyt lisäkielen, se on nyt käytössä kävijöillesi osoitteissa kuten /en. Valikkoon ilmestyy kielivalitsin, ja varausvahvistukset lähetetään vieraan kielellä."
 }

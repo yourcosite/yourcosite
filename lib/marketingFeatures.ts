@@ -5,7 +5,7 @@ import { msg } from "@/lib/i18n/config";
 // LÖPANDE: varje ny kundvänd funktion ska in här (och i homeFeatureIcons om den
 // är bland de viktigaste), och demon (/demo) ska klara den. Se CLAUDE.md.
 export const features = [
-  { icon: "globe", title: msg("Sajten på flera språk"), body: msg("Översätt hela sajten till upp till tre språk till med ett klick, och växla mellan dem med flaggorna.") },
+  { icon: "globe", title: msg("Sajten på flera språk"), body: msg("Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.") },
   { icon: "pointer", title: msg("Markera och be"), body: msg("Klicka på en text, bild eller knapp så får du förslag som passar just den. Skriv sen vad du vill ändra.") },
   { icon: "undo", title: msg("Ångra och Historik"), body: msg("Ångra senaste ändringen med ett klick, och bläddra i hela samtalet med Millie i Historik.") },
   { icon: "history", title: msg("Tidigare versioner"), body: msg("Innan varje ändring sparas en kopia av sajten. Gå tillbaka till hur den såg ut för en stund sedan.") },

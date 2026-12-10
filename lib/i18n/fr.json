@@ -3365,5 +3365,8 @@
   "Färgad yta": "Bandeau de couleur",
   "Fler sidfötter": "Plus de styles de pied de page",
   "Välj mellan sex sidfötter under Design: centrerad, kolumner, logga och meny, minimal, färgad yta eller mörk. Du kan också be Millie byta.": "Choisissez parmi six pieds de page sous Design : centré, colonnes, logo et menu, minimal, bandeau de couleur ou sombre. Vous pouvez aussi demander à Millie de changer.",
-  "Byt sidfoten till tre kolumner": "Passe le pied de page en trois colonnes"
+  "Byt sidfoten till tre kolumner": "Passe le pied de page en trois colonnes",
+  "Översätt hela sajten till upp till tre språk till med ett klick. Besökarna byter språk med en språkväljare i menyn.": "Traduisez tout le site dans jusqu'à trois autres langues en un clic. Les visiteurs changent de langue avec un sélecteur de langue dans le menu.",
+  "Språken syns nu på din sajt": "Vos langues apparaissent désormais sur votre site",
+  "Har du lagt till ett extra språk finns det nu på riktigt för dina besökare, på adresser som /en. Då visas en språkväljare i menyn, och bokningsbekräftelser skickas på gästens språk.": "Si vous avez ajouté une langue supplémentaire, elle est désormais en ligne pour vos visiteurs, à des adresses comme /en. Un sélecteur de langue apparaît dans le menu et les confirmations de réservation sont envoyées dans la langue du client."
 }

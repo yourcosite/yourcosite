@@ -5,6 +5,7 @@ import CampaignSlot, { type CampaignRenderButton, type CampaignRenderLink } from
 import { imgProps } from "@/lib/imgSrc";
 import { useT } from "@/components/I18nProvider";
 import { msg } from "@/lib/i18n/config";
+import SiteLanguageMenu, { type SiteLanguageLink } from "@/components/SiteLanguageMenu";
 import { SiteLangProvider, useSiteT, useSiteLocale } from "@/components/SiteI18n";
 import { useState, useEffect, useRef, useCallback, createContext, useContext, createElement, Fragment } from "react";
 import Script from "next/script";
@@ -221,6 +222,7 @@ function SitePreviewInner({
   activePath,
   cancelToken,
   basePath,
+  languageLinks,
   onNavigate,
   privacyPolicyMode,
   privacyPolicyFileUrl,
@@ -285,6 +287,9 @@ function SitePreviewInner({
   // (t.ex. i /forslag-miniatyrerna) är menyn bara text, inte länkar, och
   // cookiebannern visas inte (se nedan).
   basePath?: string;
+  // Språkvalen på en publicerad sajt med extra språk (huvudspråket först).
+  // Saknas eller bara ett språk = ingen språkväljare i menyn.
+  languageLinks?: SiteLanguageLink[];
   // Satt av chattredigeraren (/redigera) för sidbyte UTAN full
   // sidladdning (annars tappas chatt-historiken vid varje klick i menyn)
   // — se Header nedan.
@@ -623,6 +628,7 @@ function SitePreviewInner({
           activePath={page.path}
           basePath={basePath}
           onNavigate={onNavigate}
+          languageLinks={languageLinks}
           overlay={overlayHeader}
           glass={headerGlass && overlayHeader}
           ctaEditable={editable}
@@ -1101,7 +1107,9 @@ function Header({
   cta = null,
   accent = "#C6FF5E",
   buttonShape = "pill",
+  languageLinks,
 }: {
+  languageLinks?: SiteLanguageLink[];
   cta?: { path: string; label: string; keepInMenu?: boolean; style?: ButtonStyle; color?: string; newTab?: boolean } | null;
   // Redigeraren: menyknappen går att markera (fältet "headerCta").
   ctaEditable?: boolean;
@@ -1258,7 +1266,7 @@ function Header({
   // för md: — menyn ska reagera på RUTANS egen bredd, inte hela fönstrets,
   // annars blir den felaktigt "desktop" i t.ex. den smalare
   // webbläsarrutan i /redigera trots gott om utrymme i fönstret.
-  const hamburgerBtn = (
+  const burgerButton = (
     <button
       type="button"
       onClick={() => setMenuOpen((v) => !v)}
@@ -1276,6 +1284,17 @@ function Header({
       />
     </button>
   );
+  // Språkväljaren sitter ihop med hamburgaren (som finns i alla menystilar) och
+  // syns alltid, även när hela menyn ryms i bredd.
+  const hamburgerBtn =
+    languageLinks && languageLinks.length > 1 ? (
+      <span className="flex items-center gap-0.5 flex-shrink-0">
+        <SiteLanguageMenu links={languageLinks} color={hamburgerColor} menuBg={palette.cardBg} menuBorder={palette.cardBorder} menuText={palette.text} />
+        {burgerButton}
+      </span>
+    ) : (
+      burgerButton
+    );
 
   // Utfällbar mobilpanel — positioneras "absolute" mot HELA headern (den
   // yttersta div:en i varje layout-gren nedan är alltid en positionerad
@@ -2854,7 +2873,7 @@ function BookingBlock({
 }) {
   const t = useSiteT();
   const formBtn = ctaShapeProps(shape, accent, { textColor: palette.text });
-  const { bcp47, currency } = useSiteLocale();
+  const { bcp47, currency, lang: siteLang } = useSiteLocale();
   const demo = !siteId; // saknar datakälla: visa exempel
   const preview = !!siteId && !active; // riktiga paket/tider, men ingen bokning sparas
   const [packages, setPackages] = useState<BookingPkg[] | null>(demo ? demoBookingData(t).packages : null);
@@ -2930,7 +2949,7 @@ function BookingBlock({
       const res = await fetch("/api/public/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ siteId, packageId: pkg.id, startsAt: time, name, email, phone, message, website: hp, acceptTerms }),
+        body: JSON.stringify({ siteId, packageId: pkg.id, startsAt: time, name, email, phone, message, website: hp, acceptTerms, language: siteLang }),
       });
       const d = await res.json();
       if (!res.ok) {
