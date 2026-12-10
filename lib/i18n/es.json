@@ -3407,5 +3407,7 @@
   "Snitt per månad": "Promedio por mes",
   "Eget intervall": "Intervalo personalizado",
   "Denna månad": "Este mes",
-  "Förra månaden": "El mes pasado"
+  "Förra månaden": "El mes pasado",
+  "Inget att jämföra med": "Nada con qué comparar",
+  "Föregående: {v1}": "Anterior: {v1}"
 }

@@ -3407,5 +3407,7 @@
   "Snitt per månad": "Gennemsnit pr. måned",
   "Eget intervall": "Eget interval",
   "Denna månad": "Denne måned",
-  "Förra månaden": "Sidste måned"
+  "Förra månaden": "Sidste måned",
+  "Inget att jämföra med": "Intet at sammenligne med",
+  "Föregående: {v1}": "Forrige: {v1}"
 }

@@ -3407,5 +3407,7 @@
   "Snitt per månad": "Durchschnitt pro Monat",
   "Eget intervall": "Eigener Zeitraum",
   "Denna månad": "Dieser Monat",
-  "Förra månaden": "Letzter Monat"
+  "Förra månaden": "Letzter Monat",
+  "Inget att jämföra med": "Kein Vergleich möglich",
+  "Föregående: {v1}": "Vorher: {v1}"
 }

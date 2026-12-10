@@ -3407,5 +3407,7 @@
   "Snitt per månad": "Keskiarvo kuukaudessa",
   "Eget intervall": "Oma ajanjakso",
   "Denna månad": "Tämä kuukausi",
-  "Förra månaden": "Viime kuukausi"
+  "Förra månaden": "Viime kuukausi",
+  "Inget att jämföra med": "Ei vertailukohtaa",
+  "Föregående: {v1}": "Edellinen: {v1}"
 }

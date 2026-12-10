@@ -176,24 +176,41 @@ export default function StatistikClient({ stats, formSubmissions }: { stats: Sta
         )}
       </div>
 
-      {/* Stat-brickor */}
+      {/* Stat-brickor, med jämförelse mot föregående period på en egen rad */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="bg-surface border border-line rounded-2xl p-5">
-          <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{t("Besök")}</div>
-          <div className="text-[26px] font-medium">{n(totals.visits)}<Delta d={delta(totals.visits, previous?.visits)} /></div>
-        </div>
-        <div className="bg-surface border border-line rounded-2xl p-5">
-          <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{t("Sidvisningar")}</div>
-          <div className="text-[26px] font-medium">{n(totals.views)}<Delta d={delta(totals.views, previous?.views)} /></div>
-        </div>
-        <div className="bg-surface border border-line rounded-2xl p-5">
-          <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{t("Sidor per besök")}</div>
-          <div className="text-[26px] font-medium">{pagesPerVisit.toLocaleString(bcp)}</div>
-        </div>
-        <div className="bg-surface border border-line rounded-2xl p-5">
-          <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{granularity === "month" ? t("Snitt per månad") : t("Snitt per dag")}</div>
-          <div className="text-[26px] font-medium">{avgPerBucket.toLocaleString(bcp, { maximumFractionDigits: 1 })}</div>
-        </div>
+        {[
+          { label: t("Besök"), value: n(totals.visits), cur: totals.visits, prev: previous?.visits, fmt: n },
+          { label: t("Sidvisningar"), value: n(totals.views), cur: totals.views, prev: previous?.views, fmt: n },
+          {
+            label: t("Sidor per besök"),
+            value: pagesPerVisit.toLocaleString(bcp),
+            cur: pagesPerVisit,
+            prev: previous && previous.visits > 0 ? Math.round((previous.views / previous.visits) * 10) / 10 : undefined,
+            fmt: (v: number) => v.toLocaleString(bcp),
+          },
+          {
+            label: granularity === "month" ? t("Snitt per månad") : t("Snitt per dag"),
+            value: avgPerBucket.toLocaleString(bcp, { maximumFractionDigits: 1 }),
+            cur: avgPerBucket,
+            prev: previous ? Math.round((previous.views / Math.max(1, buckets.length)) * 10) / 10 : undefined,
+            fmt: (v: number) => v.toLocaleString(bcp, { maximumFractionDigits: 1 }),
+          },
+        ].map((c) => (
+          <div key={c.label} className="bg-surface border border-line rounded-2xl p-5">
+            <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{c.label}</div>
+            <div className="text-[26px] font-medium">{c.value}</div>
+            <div className="text-[11.5px] text-ink-dim mt-1.5 min-h-[16px]">
+              {c.prev === undefined ? (
+                t("Inget att jämföra med")
+              ) : (
+                <>
+                  {rich(t, "Föregående: {v1}", {}, { v1: c.fmt(c.prev) })}
+                  <Delta d={delta(c.cur, c.prev)} />
+                </>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Stapeldiagram: sidvisningar (ljus) med besök (mörk) ovanpå */}

@@ -3407,5 +3407,7 @@
   "Snitt per månad": "Average per month",
   "Eget intervall": "Custom range",
   "Denna månad": "This month",
-  "Förra månaden": "Last month"
+  "Förra månaden": "Last month",
+  "Inget att jämföra med": "Nothing to compare with",
+  "Föregående: {v1}": "Previous: {v1}"
 }
