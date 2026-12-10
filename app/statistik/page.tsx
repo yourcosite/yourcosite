@@ -49,6 +49,16 @@ export default async function StatistikPage() {
     const byPath = new Map<string, number>();
     const byReferrer = new Map<string, number>();
     const todayKey = new Date().toISOString().slice(0, 10);
+    const hostOf = (u: string) => {
+      try {
+        return new URL(u).hostname.replace(/^www\./, "").toLowerCase();
+      } catch {
+        return "";
+      }
+    };
+    const ownHosts = new Set(
+      [hostOf(`https://${site.custom_domain || ""}`), site.slug ? `${String(site.slug).toLowerCase()}.yourcosite.com` : "", "yourcosite.com", "yourcosite.vercel.app"].filter(Boolean)
+    );
 
     for (let i = 0; i < DAYS; i++) {
       const d = new Date(since);
@@ -60,8 +70,14 @@ export default async function StatistikPage() {
       const dayKey = row.visited_at.slice(0, 10);
       byDay.set(dayKey, (byDay.get(dayKey) ?? 0) + 1);
       byPath.set(row.path, (byPath.get(row.path) ?? 0) + 1);
-      const ref = row.referrer || t("Direkt eller okänd källa");
-      byReferrer.set(ref, (byReferrer.get(ref) ?? 0) + 1);
+      // "Källor" = varifrån besökare kommer HIT. Klick mellan sajtens egna sidor
+      // och besök från redigeraren/vår egen plattform är ingen hänvisning och
+      // räknas bort (annars blir kundens egen adress största "källan").
+      const refHost = row.referrer ? hostOf(row.referrer) : "";
+      if (!refHost || !ownHosts.has(refHost)) {
+        const ref = refHost || t("Direkt eller okänd källa");
+        byReferrer.set(ref, (byReferrer.get(ref) ?? 0) + 1);
+      }
       total += 1;
       if (dayKey === todayKey) today += 1;
     }
