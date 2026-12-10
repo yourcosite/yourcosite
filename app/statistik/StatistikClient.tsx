@@ -32,6 +32,8 @@ export default function StatistikClient({ stats, formSubmissions }: { stats: Sta
   const monthLabel = (key: string) => new Date(key + "-01T12:00:00Z").toLocaleDateString(bcp, { month: "long", year: "numeric", timeZone: "UTC" });
 
   const max = Math.max(1, ...buckets.map((b) => b.views));
+  // Snitt sidvisningar per dag (eller månad), så rutan följer vald period.
+  const avgPerBucket = buckets.length ? Math.round((totals.views / buckets.length) * 10) / 10 : 0;
   const pagesPerVisit = totals.visits > 0 ? Math.round((totals.views / totals.visits) * 10) / 10 : 0;
   const n = (v: number) => v.toLocaleString(bcp);
 
@@ -153,8 +155,8 @@ export default function StatistikClient({ stats, formSubmissions }: { stats: Sta
           <div className="text-[26px] font-medium">{pagesPerVisit.toLocaleString(bcp)}</div>
         </div>
         <div className="bg-surface border border-line rounded-2xl p-5">
-          <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{t("Idag")}</div>
-          <div className="text-[26px] font-medium">{n(totals.today)}</div>
+          <div className="text-[12px] text-ink-dim font-semibold mb-1.5">{granularity === "month" ? t("Snitt per månad") : t("Snitt per dag")}</div>
+          <div className="text-[26px] font-medium">{avgPerBucket.toLocaleString(bcp, { maximumFractionDigits: 1 })}</div>
         </div>
       </div>
 
