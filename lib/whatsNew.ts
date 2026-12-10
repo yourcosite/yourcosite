@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-10-statistik-utokad",
+    date: "2026-12-10",
+    icon: "📊",
+    title: msg("Mycket mer statistik"),
+    text: msg("Statistiken visar nu besök (inte bara sidvisningar), jämförelse med föregående period, månad för månad, enheter (mobil och dator), kanaler, ingångssidor, veckodagar och kampanjlänkar. Dina egna test och robotar räknas bort."),
+  },
+  {
     id: "2026-12-10-sprakvaljare-stil",
     date: "2026-12-10",
     icon: "🌐",

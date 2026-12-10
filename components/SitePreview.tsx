@@ -1083,7 +1083,22 @@ function PageviewBeacon({ siteId, path }: { siteId: string; path: string }) {
     fetch("/api/analytics/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ siteId, path, referrer: document.referrer || undefined }),
+      body: JSON.stringify({
+        siteId,
+        path,
+        referrer: document.referrer || undefined,
+        // Kampanjlänkar (?utm_source=facebook&utm_campaign=jul) visas under Kampanjer.
+        utm: (() => {
+          try {
+            const q = new URLSearchParams(location.search);
+            const src = q.get("utm_source");
+            const camp = q.get("utm_campaign");
+            return src ? (camp ? `${src} / ${camp}` : src) : undefined;
+          } catch {
+            return undefined;
+          }
+        })(),
+      }),
       keepalive: true,
     }).catch(() => {});
   }, [siteId, path]);

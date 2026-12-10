@@ -11,6 +11,7 @@ import { withErrorLog } from "@/lib/errorLog";
 // påhittat id. Ingen ägarkoll i övrigt behövs: det här ÄR publik
 // besökstrafik, till skillnad från t.ex. support-meddelanden.
 const MAX_FIELD_LENGTH = 300;
+const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|node-fetch|axios|go-http|java\/|okhttp|scrapy|httpclient/i;
 
 async function POST_handler(request: Request) {
   const t = getT();
@@ -37,7 +38,17 @@ async function POST_handler(request: Request) {
   const { data: site } = await admin.from("sites").select("id").eq("id", siteId).maybeSingle();
   if (!site) return NextResponse.json({ error: t("Okänd sajt.") }, { status: 404 });
 
-  await admin.from("site_pageviews").insert({ site_id: siteId, path, referrer });
+  // Robotar (sökmotorer, förhandsgranskare, övervakning) är inga besökare. De
+  // kör ibland JavaScript och skulle annars blåsa upp siffrorna.
+  const ua = request.headers.get("user-agent") || "";
+  if (!ua || BOT_RE.test(ua)) return NextResponse.json({ ok: true });
+  const device = /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua) ? "tablet" : /Mobi|iPhone|iPod|Android/i.test(ua) ? "mobile" : "desktop";
+  const campaign = typeof body.utm === "string" && body.utm.trim() ? body.utm.trim().slice(0, 100) : null;
+
+  // Nya fälten finns först när supabase/statistik-utokad.sql har körts. Innan
+  // dess sparas visningen som förut, så mätningen aldrig stannar.
+  const { error } = await admin.from("site_pageviews").insert({ site_id: siteId, path, referrer, device, campaign });
+  if (error) await admin.from("site_pageviews").insert({ site_id: siteId, path, referrer });
   return NextResponse.json({ ok: true });
 }
 
