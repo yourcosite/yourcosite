@@ -7,7 +7,9 @@ import { useEffect, useRef, useState } from "react";
 // samma sida på det språket (/en/priser), så sökmotorer och besökare kan följa
 // dem utan JavaScript. Menyn öppnas med ett klick och stängs med ett klick
 // utanför eller Escape.
-export type SiteLanguageLink = { code: string; label: string; href: string; current: boolean };
+// onSelect används i redigeraren: ett klick byter förhandsvisningens språk i
+// stället för att navigera till en adress.
+export type SiteLanguageLink = { code: string; label: string; href: string; current: boolean; onSelect?: () => void };
 
 export default function SiteLanguageMenu({
   links,
@@ -69,17 +71,34 @@ export default function SiteLanguageMenu({
         >
           {links.map((l) => (
             <li key={l.code}>
-              <a
-                href={l.href}
-                hrefLang={l.code}
-                lang={l.code}
-                className="flex items-center justify-between gap-3 px-4 py-2 text-[13px] font-semibold whitespace-nowrap"
-                style={{ color: menuText, opacity: l.current ? 1 : 0.75 }}
-                aria-current={l.current ? "true" : undefined}
-              >
-                {l.label}
-                {l.current && <span aria-hidden="true">✓</span>}
-              </a>
+              {l.onSelect ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    l.onSelect!();
+                    setOpen(false);
+                  }}
+                  lang={l.code}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-[13px] font-semibold whitespace-nowrap text-left"
+                  style={{ color: menuText, opacity: l.current ? 1 : 0.75 }}
+                  aria-current={l.current ? "true" : undefined}
+                >
+                  {l.label}
+                  {l.current && <span aria-hidden="true">✓</span>}
+                </button>
+              ) : (
+                <a
+                  href={l.href}
+                  hrefLang={l.code}
+                  lang={l.code}
+                  className="flex items-center justify-between gap-3 px-4 py-2 text-[13px] font-semibold whitespace-nowrap"
+                  style={{ color: menuText, opacity: l.current ? 1 : 0.75 }}
+                  aria-current={l.current ? "true" : undefined}
+                >
+                  {l.label}
+                  {l.current && <span aria-hidden="true">✓</span>}
+                </a>
+              )}
             </li>
           ))}
         </ul>

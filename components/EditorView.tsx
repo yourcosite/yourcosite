@@ -2109,6 +2109,22 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const translations: SiteTranslations = site?.translations || {};
   const extraLangs = Object.keys(translations);
   const activeView = viewLang && translations[viewLang] ? viewLang : null;
+  // Språkväljaren som besökarna får i menyn, så den syns och går att prova i
+  // redigeraren också. Ett klick byter förhandsvisningens språk.
+  const previewLanguageLinks = useMemo(
+    () =>
+      extraLangs.length === 0
+        ? undefined
+        : [baseLang, ...extraLangs].map((code) => ({
+            code,
+            label: (LOCALE_NAMES as Record<string, string>)[code] || code,
+            href: "#",
+            current: (activeView ?? baseLang) === code,
+            onSelect: () => setViewLang(code === baseLang ? null : code),
+          })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [baseLang, extraLangs.join(","), activeView, setViewLang]
+  );
   const viewContent = useMemo(() => {
     let c = content && activeView ? applyTranslations(content, translations[activeView].memo) : content;
     // Förhandsvisa en osparad fokuspunkt direkt i sektionen.
@@ -2398,6 +2414,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                       content={viewContent!}
                       siteName={site?.name}
                       lang={activeView ?? site?.language}
+                      languageLinks={previewLanguageLinks}
                       currency={site?.currency}
                       activePath={activePath}
                       onNavigate={onPreviewNavigate}
