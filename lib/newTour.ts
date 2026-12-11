@@ -15,6 +15,17 @@ export type NewTour = { id: string; date: string; steps: TourStep[] };
 
 export const NEW_TOURS: NewTour[] = [
   {
+    id: "mosaik-flikar-2026-12",
+    date: "2026-12-11",
+    steps: [
+      {
+        selectors: ['[data-tour="chat-mallar"]'],
+        title: msg("Tre nya mallar"),
+        text: msg("Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster."),
+      },
+    ],
+  },
+  {
     id: "field-tools-2026-12",
     date: "2026-12-04",
     steps: [

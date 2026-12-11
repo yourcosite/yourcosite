@@ -328,6 +328,7 @@ function SitePreviewInner({
   onSelectField?: (sel: { key: string; pagePath: string; sectionId: string; field: string; label: string }) => void;
 }) {
   const t = useT();
+  const siteImages = siteImagePool(content);
   const isPrivacyPolicyPage =
     activePath === PRIVACY_POLICY_PATH && privacyPolicyMode === "generated" && !!privacyPolicyText;
 
@@ -654,6 +655,7 @@ function SitePreviewInner({
             buttonShape={buttonShape}
             heroEmphasis
             nextBg={nextBgForHero}
+            siteImages={siteImages}
             basePath={basePath}
             siteId={siteId}
             bookingSiteId={bookingSiteId}
@@ -729,6 +731,7 @@ function SitePreviewInner({
             // ska kännas som en "wow"-ingång. Gäller bara hero överst på "/".
             heroEmphasis={!overlayHeader && page.path === "/" && i === 0}
             nextBg={i === 0 && !overlayHeader ? nextBgForHero : undefined}
+            siteImages={siteImages}
             basePath={basePath}
             siteId={siteId}
             bookingSiteId={bookingSiteId}
@@ -2272,6 +2275,78 @@ function MenuView({
   );
 }
 
+// Rörlig fotomosaik (hero "mosaic" och uppmaning "mosaic-glass"): kolumner av
+// foton som glider långsamt åt olika håll. Bilderna dubbleras så rörelsen
+// loopar sömlöst. Rörelsen stängs av för den som valt minskad rörelse.
+const MOSAIC_RATIOS = ["4 / 5", "1 / 1", "3 / 4", "5 / 4", "4 / 5", "1 / 1"];
+function PhotoMosaic({ urls, cols = 3, art, className, tileRadius = 10, gap = 12, speed = 70, fade }: { urls: string[]; cols?: number; art: string; className?: string; tileRadius?: number; gap?: number; speed?: number; fade?: boolean }) {
+  const mask = "linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%)";
+  const per = 5;
+  const pool = urls.length ? urls : [];
+  const columns = Array.from({ length: cols }, (_, c) =>
+    Array.from({ length: per }, (_, r) => (pool.length ? pool[(c + r * cols) % pool.length] : "")),
+  );
+  return (
+    <div className={`${className?.includes("absolute") ? "" : "relative"} overflow-hidden ${className || ""}`} aria-hidden="true" style={fade ? { WebkitMaskImage: mask, maskImage: mask } : undefined}>
+      <style>{`
+        @keyframes ycs-mos-up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+        @keyframes ycs-mos-down{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+        .ycs-mos-col{will-change:transform}
+        @media (prefers-reduced-motion: reduce){.ycs-mos-col{animation:none!important}}
+      `}</style>
+      <div className="absolute inset-0 flex" style={{ gap }}>
+        {columns.map((tiles, c) => (
+          <div key={c} className="flex-1 min-w-0 overflow-hidden" style={{ paddingTop: c % 2 === 1 ? 0 : 0 }}>
+            <div
+              className="ycs-mos-col"
+              style={{ animation: `${c % 2 === 0 ? "ycs-mos-up" : "ycs-mos-down"} ${speed + c * 14}s linear infinite` }}
+            >
+              {[0, 1].map((copy) =>
+                tiles.map((u, r) => (
+                  <div
+                    key={`${copy}-${r}`}
+                    className="w-full overflow-hidden"
+                    style={{
+                      aspectRatio: MOSAIC_RATIOS[(r + c * 2) % MOSAIC_RATIOS.length],
+                      marginBottom: gap,
+                      borderRadius: tileRadius,
+                      background: art,
+                    }}
+                  >
+                    {u && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={u} alt="" loading="lazy" className="w-full h-full object-cover block" {...imgProps(u)} />
+                    )}
+                  </div>
+                )),
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Alla bilder som sajten redan använder, utan dubbletter, för mosaiklayouterna.
+export function siteImagePool(content: SiteContent): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (u: unknown) => {
+    if (typeof u === "string" && u && !seen.has(u)) { seen.add(u); out.push(u); }
+  };
+  for (const page of content.pages) {
+    for (const s of page.sections as any[]) {
+      add(s.imageUrl);
+      (s.collageImageUrls || []).forEach(add);
+      for (const key of ["items", "testimonials", "quotes"]) {
+        if (Array.isArray(s[key])) s[key].forEach((it: any) => add(it?.imageUrl));
+      }
+    }
+  }
+  return out;
+}
+
 function ImageOrArt({
   imageUrl,
   art,
@@ -3535,8 +3610,11 @@ function SectionBlockInner({
   selectedFieldKey,
   onSelectField,
   newsArticles,
+  siteImages,
 }: {
   section: Section;
+  // Sajtens egna foton, till mosaiklayouterna (hero "mosaic", uppmaning "mosaic-glass").
+  siteImages?: string[];
   accent: string;
   secondary: string[];
   mode: BackgroundMode;
@@ -3671,6 +3749,9 @@ function SectionBlockInner({
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(0);
   // Bara använd av "toggle" nedan — vilka rutor som är utfällda (flera samtidigt).
   const [toggleOpen, setToggleOpen] = useState<Record<number, boolean>>({});
+  // Bara använd av toggle-layouten "tabs": vald flik och vilka flikar som har "Läs mer" öppet.
+  const [tabIdx, setTabIdx] = useState(0);
+  const [tabMore, setTabMore] = useState<Record<number, boolean>>({});
   // Bara använd av "newsList" nedan — vilken kategori besökaren filtrerat
   // till (null = alla). Samma skäl som ovan till att den ligger ovillkorat.
   const [newsCategoryFilter, setNewsCategoryFilter] = useState<string | null>(null);
@@ -4171,6 +4252,67 @@ function SectionBlockInner({
                 {imageCol}
               </>
             )}
+          </div>
+        );
+      }
+
+      if (layout === "mosaic") {
+        // Text till vänster, en rörlig fotomosaik till höger (tre kolumner som
+        // glider åt olika håll) som tonar ut mot över- och underkant.
+        const mosaicUrls = Array.from(new Set([section.imageUrl, ...(section.collageImageUrls || []), ...(siteImages || [])].filter(Boolean) as string[]));
+        return (
+          <div className="grid @3xl:grid-cols-[1fr_1.1fr] items-center" style={{ background: sectionBg }}>
+            <div className={`flex flex-col justify-center items-start px-8 @3xl:px-14 ${heroEmphasis ? "py-12 @3xl:py-20" : "py-10 @3xl:py-14"}`}>
+              {section.eyebrow && (
+                <Field
+                  editable={editable}
+                  as="div"
+                  className="text-[12px] tracking-[0.14em] font-semibold mb-4"
+                  style={{ color: accent }}
+                  selected={selectedFieldKey === fieldSel("eyebrow", section.eyebrow, "förtexten")?.key}
+                  onSelect={() => { const s = fieldSel("eyebrow", section.eyebrow, "förtexten"); s && onSelectField?.(s); }}
+                >
+                  {section.eyebrow.toUpperCase()}
+                </Field>
+              )}
+              <Field
+                editable={editable}
+                as="h1"
+                className={`font-heading leading-[1.08] mb-5 ${heroEmphasis ? "text-[length:calc(36px*var(--ycs-ts,1))] @3xl:text-[length:calc(52px*var(--ycs-ts,1))]" : "text-[length:calc(30px*var(--ycs-ts,1))] @3xl:text-[length:calc(40px*var(--ycs-ts,1))]"}`}
+                selected={selectedFieldKey === fieldSel("headline", section.headline, "rubriken")?.key}
+                onSelect={() => { const s = fieldSel("headline", section.headline, "rubriken"); s && onSelectField?.(s); }}
+              >
+                {section.headline}
+              </Field>
+              <Field
+                editable={editable}
+                as="p"
+                className={`leading-relaxed mb-7 max-w-[460px] ${heroEmphasis ? "text-[16.5px]" : "text-[15px]"}`}
+                style={{ color: palette.textDim }}
+                selected={selectedFieldKey === fieldSel("body", section.body, "brödtexten")?.key}
+                onSelect={() => { const s = fieldSel("body", section.body, "brödtexten"); s && onSelectField?.(s); }}
+              >
+                {section.body}
+              </Field>
+              {section.ctaLabel && (
+                <FieldBadge
+                  editable={editable}
+                  selected={selectedFieldKey === fieldSel("ctaLabel", section.ctaLabel, "knapptexten")?.key}
+                  onSelect={() => { const s = fieldSel("ctaLabel", section.ctaLabel, "knapptexten"); s && onSelectField?.(s); }}
+                >
+                  <CtaPill accent={accent} link={section.ctaLink} newTab={(section as any).ctaNewTab} basePath={basePath} onNavigate={onNavigate} shape={buttonShape} colorOverride={section.ctaColor} textColor={palette.text}>
+                    {section.ctaLabel}
+                  </CtaPill>
+                </FieldBadge>
+              )}
+            </div>
+            <PhotoMosaic
+              urls={mosaicUrls}
+              art={art}
+              fade
+              className={heroEmphasis ? "h-[360px] @3xl:h-[620px]" : "h-[300px] @3xl:h-[480px]"}
+              speed={heroEmphasis ? 80 : 70}
+            />
           </div>
         );
       }
@@ -6071,6 +6213,49 @@ function SectionBlockInner({
       const layout = section.layout || "centered";
       const darkArt = artBackground("dark", accent, secondary);
 
+      if (layout === "mosaic-glass") {
+        // Mörktonad vägg av rörliga foton med ett frostat glaskort i mitten.
+        const wall = Array.from(new Set([section.imageUrl, ...(siteImages || [])].filter(Boolean) as string[]));
+        return (
+          <div className="relative overflow-hidden flex items-center justify-center px-6 py-16 @3xl:py-24 min-h-[380px] @3xl:min-h-[460px]" style={{ background: "#17171A" }}>
+            <PhotoMosaic urls={wall} cols={5} art={darkArt} gap={10} tileRadius={8} speed={90} className="absolute inset-0" />
+            <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(12,12,14,0.58)" }} />
+            <div
+              className="relative text-center text-white rounded-2xl px-7 @3xl:px-12 py-9 @3xl:py-11 max-w-[560px] w-full"
+              style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.28)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "0 20px 60px rgba(0,0,0,0.35)" }}
+            >
+              <Field
+                editable={editable}
+                as="h2"
+                className="font-heading text-[length:calc(27px*var(--ycs-ts,1))] @3xl:text-[length:calc(34px*var(--ycs-ts,1))] leading-tight mb-3"
+                selected={selectedFieldKey === fieldSel("heading", section.heading, "rubriken")?.key}
+                onSelect={() => { const s = fieldSel("heading", section.heading, "rubriken"); s && onSelectField?.(s); }}
+              >
+                {section.heading}
+              </Field>
+              <Field
+                editable={editable}
+                as="p"
+                className="text-[15px] leading-relaxed mb-6 opacity-90"
+                selected={selectedFieldKey === fieldSel("body", section.body, "brödtexten")?.key}
+                onSelect={() => { const s = fieldSel("body", section.body, "brödtexten"); s && onSelectField?.(s); }}
+              >
+                {section.body}
+              </Field>
+              <FieldBadge
+                editable={editable}
+                selected={selectedFieldKey === fieldSel("ctaLabel", section.ctaLabel, "knapptexten")?.key}
+                onSelect={() => { const s = fieldSel("ctaLabel", section.ctaLabel, "knapptexten"); s && onSelectField?.(s); }}
+              >
+                <CtaPill accent={accent} link={section.ctaLink} newTab={(section as any).ctaNewTab} basePath={basePath} onNavigate={onNavigate} shape={buttonShape} colorOverride={section.ctaColor} textColor="#FFFFFF">
+                  {section.ctaLabel}
+                </CtaPill>
+              </FieldBadge>
+            </div>
+          </div>
+        );
+      }
+
       if (layout === "split") {
         return (
           <div className="grid @3xl:grid-cols-2">
@@ -7014,6 +7199,94 @@ function SectionBlockInner({
           {openLabel}
         </button>
       ) : null;
+      if (layout === "tabs") {
+        const items = section.items;
+        const ai = Math.min(tabIdx, Math.max(0, items.length - 1));
+        const cur = items[ai];
+        const paras = (cur?.body || "").split(/\n{2,}/);
+        const hasMore = paras.length > 1 || (cur?.body || "").length > 320;
+        const moreOpen = !!tabMore[ai];
+        const lead = paras[0] || "";
+        const rest = paras.length > 1 ? paras.slice(1).join("\n\n") : "";
+        const itemSel = cur ? gridItemSelection(ai, cur.title) : undefined;
+        const showImg = !!cur && (!!cur.imageUrl || (editable && !!itemSel && cur.imageUrl !== undefined));
+        return (
+          <div className="px-8 @3xl:px-14 py-14 @3xl:py-20 max-w-[1120px] mx-auto" style={{ background: sectionBg }}>
+            {section.heading && <div className="text-center">{heading}</div>}
+            {intro}
+            <div role="tablist" className="flex gap-1 overflow-x-auto border-b mb-8 @3xl:mb-10 -mx-2 px-2" style={{ borderColor: palette.cardBorder }}>
+              {items.map((it, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === ai}
+                  onClick={(e) => { e.stopPropagation(); setTabIdx(i); }}
+                  className="flex-shrink-0 px-4 @3xl:px-6 py-3 text-[14.5px] @3xl:text-[16px] -mb-px border-b-[3px] transition-colors"
+                  style={{ borderColor: i === ai ? accent : "transparent", color: i === ai ? palette.text : palette.textDim, fontWeight: i === ai ? 700 : 500 }}
+                >
+                  {it.title}
+                </button>
+              ))}
+            </div>
+            {cur && (
+              <div role="tabpanel" className={`grid gap-8 @3xl:gap-14 items-center ${showImg ? "@3xl:grid-cols-[1.05fr_1fr]" : ""}`}>
+                <div className="min-w-0">
+                  <Field
+                    editable={editable}
+                    as="h3"
+                    className="font-heading text-[length:calc(26px*var(--ycs-ts,1))] @3xl:text-[length:calc(34px*var(--ycs-ts,1))] leading-[1.12] mb-4"
+                    selected={selectedFieldKey === fieldSel("title", cur.title, "rubriken i rutan", ai)?.key}
+                    onSelect={() => { const s = fieldSel("title", cur.title, "rubriken i rutan", ai); s && onSelectField?.(s); }}
+                  >
+                    {cur.title}
+                  </Field>
+                  <Field
+                    editable={editable}
+                    as="p"
+                    className="text-[15px] leading-relaxed whitespace-pre-line"
+                    style={{ color: palette.textDim }}
+                    selected={selectedFieldKey === fieldSel("body", cur.body, "texten i rutan", ai)?.key}
+                    onSelect={() => { const s = fieldSel("body", cur.body, "texten i rutan", ai); s && onSelectField?.(s); }}
+                  >
+                    {editable || !hasMore ? cur.body : moreOpen ? cur.body : (rest ? lead : (cur.body.slice(0, 300).replace(/\s+\S*$/, "") + "…"))}
+                  </Field>
+                  {!editable && hasMore && (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setTabMore((m) => ({ ...m, [ai]: !moreOpen })); }}
+                      aria-expanded={moreOpen}
+                      className="mt-3 text-[14px] font-semibold underline underline-offset-4"
+                      style={{ color: palette.text }}
+                    >
+                      {moreOpen ? t("Visa mindre ↑") : t("Läs mer ↓")}
+                    </button>
+                  )}
+                  {cur.ctaLabel && (
+                    <div className="mt-6">
+                      <CtaPill accent={accent} link={cur.ctaLink} basePath={basePath} onNavigate={onNavigate} shape={buttonShape} textColor={palette.text}>
+                        {cur.ctaLabel}
+                      </CtaPill>
+                    </div>
+                  )}
+                </div>
+                {showImg && (
+                  <div className="relative aspect-[4/3] @3xl:aspect-[5/4] rounded-xl overflow-hidden">
+                    <ImageOrArt
+                      imageUrl={cur.imageUrl}
+                      art={art}
+                      fill
+                      selectable={!!itemSel}
+                      selected={!!itemSel && selectedImageKey === itemSel.key}
+                      onSelect={() => itemSel && onSelectImage?.(itemSel)}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      }
       if (layout === "side-by-side") {
         return (
           <div className="grid @3xl:grid-cols-[0.8fr_1.2fr] gap-8 @3xl:gap-14 px-8 @3xl:px-14 py-14 @3xl:py-20 max-w-[1040px] mx-auto" style={{ background: sectionBg }}>

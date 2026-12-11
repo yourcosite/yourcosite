@@ -120,7 +120,7 @@ export interface SiteTheme {
   ctaLayout?: CtaLayout;
 }
 
-export type HeroLayout = "centered" | "split-left" | "split-right" | "overlay-bottom" | "fade-bottom" | "fade-both" | "card-over" | "collage" | "quad" | "editorial" | "beam";
+export type HeroLayout = "centered" | "split-left" | "split-right" | "overlay-bottom" | "fade-bottom" | "fade-both" | "card-over" | "collage" | "quad" | "editorial" | "beam" | "mosaic";
 export type AboutLayout = "text-left" | "centered" | "stats-split" | "image-full" | "image-stats" | "image-left" | "image-right" | "portrait-left" | "portrait-right" | "landscape-top" | "landscape-bottom";
 // Om oss-layouter som visar en bild (imageUrl) tillsammans med texten.
 export const ABOUT_IMAGE_LAYOUTS: string[] = ["image-full", "image-stats", "image-left", "image-right", "portrait-left", "portrait-right", "landscape-top", "landscape-bottom"];
@@ -130,13 +130,13 @@ export const GRID_LAYOUTS: GridLayout[] = [
 ];
 export type GridLayout = "cards" | "alternating-rows" | "list" | "numbered" | "bento" | "icon-row" | "divided-columns" | "intro-divided" | "icon-cards" | "icon-circles" | "icon-list" | "icon-top-rule" | "image-cta-cards";
 export type TestimonialsLayout = "single-quote" | "carousel-row" | "side-by-side" | "full-bleed" | "carousel-arrows";
-export type CtaLayout = "centered" | "split" | "image-bleed" | "dark-split" | "fade-bottom" | "fade-both";
+export type CtaLayout = "centered" | "split" | "image-bleed" | "dark-split" | "fade-bottom" | "fade-both" | "mosaic-glass";
 export type ContactLayout = "centered" | "split-info";
 export type FaqLayout = "stacked" | "two-column";
 export type BookingLayout = "standard" | "compact" | "image-left" | "image-right" | "image-background";
 export type MapLayout = "inline" | "full-bleed";
 export type VideoLayout = "inline" | "full-bleed";
-export type ToggleLayout = "list" | "cards" | "side-by-side";
+export type ToggleLayout = "list" | "cards" | "side-by-side" | "tabs";
 // Liggande mallar: "framed" (en inramad bild), "landscape-2" (två bilder sida vid sida).
 // Stående mallar: "portrait-1" till "portrait-4" (en till fyra stående bilder på rad).
 export type ImageLayout = "plain" | "fade-top" | "fade-bottom" | "fade-both" | "tall" | "tall-fade-both" | "row-3" | "row-4" | "framed" | "landscape-2" | "portrait-1" | "portrait-2" | "portrait-3" | "portrait-4" | "captioned" | "big-two-small" | "portrait-landscape";

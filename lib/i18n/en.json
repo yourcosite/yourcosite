@@ -3409,5 +3409,16 @@
   "Denna månad": "This month",
   "Förra månaden": "Last month",
   "Inget att jämföra med": "Nothing to compare with",
-  "Föregående: {v1}": "Previous: {v1}"
+  "Föregående: {v1}": "Previous: {v1}",
+  "Rörlig fotomosaik": "Moving photo mosaic",
+  "Fotomosaik med glaskort": "Photo mosaic with glass card",
+  "Flikar med bild": "Tabs with image",
+  "Läs mer ↓": "Read more ↓",
+  "Visa mindre ↑": "Show less ↑",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: rörlig fotomosaik i toppen, fotomosaik med glaskort som avslut och flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Change layout with one click: portrait or landscape images, with or without text, and captions. New: a moving photo mosaic at the top, a photo mosaic with a glass card as a closing section, and tabs with images for services. If the content does not fit, the system suggests a better template.",
+  "Rörlig fotomosaik och flikar": "Moving photo mosaic and tabs",
+  "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Three new templates: a top image with a moving mosaic of your own photos, a closing section with a photo mosaic behind a glass card, and tabs where each tab shows a heading, text, image and button. Pick them under Templates or ask Millie.",
+  "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Change the top image on the home page to the moving photo mosaic layout",
+  "Tre nya mallar": "Three new templates",
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Under Templates you will now find a moving photo mosaic for the top image, a photo mosaic with a glass card as a closing section, and tabs with images for your services."
 }

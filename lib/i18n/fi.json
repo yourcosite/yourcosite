@@ -3409,5 +3409,16 @@
   "Denna månad": "Tämä kuukausi",
   "Förra månaden": "Viime kuukausi",
   "Inget att jämföra med": "Ei vertailukohtaa",
-  "Föregående: {v1}": "Edellinen: {v1}"
+  "Föregående: {v1}": "Edellinen: {v1}",
+  "Rörlig fotomosaik": "Liikkuva kuvamosaiikki",
+  "Fotomosaik med glaskort": "Kuvamosaiikki lasikortilla",
+  "Flikar med bild": "Välilehdet kuvalla",
+  "Läs mer ↓": "Lue lisää ↓",
+  "Visa mindre ↑": "Näytä vähemmän ↑",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: rörlig fotomosaik i toppen, fotomosaik med glaskort som avslut och flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Vaihda ulkoasua yhdellä napsautuksella: pysty- tai vaakakuvia, tekstillä tai ilman, ja kuvatekstejä. Uutta: liikkuva kuvamosaiikki ylhäällä, kuvamosaiikki lasikortilla päätöksenä ja välilehdet kuvalla palveluille. Jos sisältö ei sovi, järjestelmä ehdottaa parempaa pohjaa.",
+  "Rörlig fotomosaik och flikar": "Liikkuva kuvamosaiikki ja välilehdet",
+  "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Kolme uutta pohjaa: yläkuva, jossa on liikkuva mosaiikki omista kuvistasi, päätösosio, jossa kuvamosaiikki on lasikortin takana, sekä välilehdet, joissa jokainen välilehti näyttää otsikon, tekstin, kuvan ja painikkeen. Valitse ne kohdasta Pohjat tai pyydä Milliea.",
+  "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Vaihda etusivun yläkuva liikkuvan kuvamosaiikin ulkoasuun",
+  "Tre nya mallar": "Kolme uutta pohjaa",
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Pohjat-kohdasta löydät nyt liikkuvan kuvamosaiikin yläkuvalle, kuvamosaiikin lasikortilla päätökseksi sekä välilehdet kuvalla palveluillesi."
 }

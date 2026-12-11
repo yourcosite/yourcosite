@@ -3409,5 +3409,16 @@
   "Denna månad": "Este mes",
   "Förra månaden": "El mes pasado",
   "Inget att jämföra med": "Nada con qué comparar",
-  "Föregående: {v1}": "Anterior: {v1}"
+  "Föregående: {v1}": "Anterior: {v1}",
+  "Rörlig fotomosaik": "Mosaico de fotos en movimiento",
+  "Fotomosaik med glaskort": "Mosaico de fotos con tarjeta de cristal",
+  "Flikar med bild": "Pestañas con imagen",
+  "Läs mer ↓": "Leer más ↓",
+  "Visa mindre ↑": "Ver menos ↑",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: rörlig fotomosaik i toppen, fotomosaik med glaskort som avslut och flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Cambia el diseño con un clic: imágenes verticales u horizontales, con o sin texto, y pies de foto. Novedad: un mosaico de fotos en movimiento arriba, un mosaico de fotos con tarjeta de cristal como cierre y pestañas con imagen para servicios. Si el contenido no encaja, el sistema sugiere una plantilla mejor.",
+  "Rörlig fotomosaik och flikar": "Mosaico de fotos en movimiento y pestañas",
+  "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Tres plantillas nuevas: una imagen superior con un mosaico en movimiento de tus propias fotos, un cierre con mosaico de fotos tras una tarjeta de cristal y pestañas donde cada una muestra título, texto, imagen y botón. Elígelas en Plantillas o pídeselas a Millie.",
+  "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Cambia la imagen superior de la página de inicio al diseño de mosaico de fotos en movimiento",
+  "Tre nya mallar": "Tres plantillas nuevas",
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "En Plantillas ahora encontrarás un mosaico de fotos en movimiento para la imagen superior, un mosaico con tarjeta de cristal como cierre y pestañas con imagen para tus servicios."
 }

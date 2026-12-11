@@ -3409,5 +3409,16 @@
   "Denna månad": "Ce mois-ci",
   "Förra månaden": "Le mois dernier",
   "Inget att jämföra med": "Rien à comparer",
-  "Föregående: {v1}": "Précédent : {v1}"
+  "Föregående: {v1}": "Précédent : {v1}",
+  "Rörlig fotomosaik": "Mosaïque de photos animée",
+  "Fotomosaik med glaskort": "Mosaïque de photos avec carte en verre",
+  "Flikar med bild": "Onglets avec image",
+  "Läs mer ↓": "Lire la suite ↓",
+  "Visa mindre ↑": "Voir moins ↑",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: rörlig fotomosaik i toppen, fotomosaik med glaskort som avslut och flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Changez de mise en page en un clic : images verticales ou horizontales, avec ou sans texte, et légendes. Nouveau : une mosaïque de photos animée en haut, une mosaïque de photos avec carte en verre en conclusion et des onglets avec image pour les services. Si le contenu ne convient pas, le système propose un meilleur modèle.",
+  "Rörlig fotomosaik och flikar": "Mosaïque de photos animée et onglets",
+  "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Trois nouveaux modèles : une image d’en-tête avec une mosaïque animée de vos propres photos, une conclusion avec mosaïque derrière une carte en verre, et des onglets où chacun affiche titre, texte, image et bouton. Choisissez-les sous Modèles ou demandez à Millie.",
+  "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Changer l’image d’en-tête de la page d’accueil pour la mise en page mosaïque de photos animée",
+  "Tre nya mallar": "Trois nouveaux modèles",
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Sous Modèles, vous trouvez désormais une mosaïque de photos animée pour l’image d’en-tête, une mosaïque avec carte en verre en conclusion et des onglets avec image pour vos services."
 }

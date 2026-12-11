@@ -3409,5 +3409,16 @@
   "Denna månad": "Denne måned",
   "Förra månaden": "Sidste måned",
   "Inget att jämföra med": "Intet at sammenligne med",
-  "Föregående: {v1}": "Forrige: {v1}"
+  "Föregående: {v1}": "Forrige: {v1}",
+  "Rörlig fotomosaik": "Bevægeligt fotomosaik",
+  "Fotomosaik med glaskort": "Fotomosaik med glaskort",
+  "Flikar med bild": "Faner med billede",
+  "Läs mer ↓": "Læs mere ↓",
+  "Visa mindre ↑": "Vis mindre ↑",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: rörlig fotomosaik i toppen, fotomosaik med glaskort som avslut och flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Skift layout med ét klik: stående eller liggende billeder, med eller uden tekst og billedtekster. Nyt: bevægeligt fotomosaik øverst, fotomosaik med glaskort som afslutning og faner med billede til ydelser. Passer indholdet ikke, foreslår systemet en bedre skabelon.",
+  "Rörlig fotomosaik och flikar": "Bevægeligt fotomosaik og faner",
+  "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Tre nye skabeloner: et topbillede med et bevægeligt mosaik af dine egne fotos, en afslutning med fotomosaik bag et glaskort og faner, hvor hver fane viser overskrift, tekst, billede og knap. Vælg dem under Skabeloner eller bed Millie om dem.",
+  "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Skift topbilledet på forsiden til layoutet bevægeligt fotomosaik",
+  "Tre nya mallar": "Tre nye skabeloner",
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Under Skabeloner finder du nu et bevægeligt fotomosaik til topbilledet, fotomosaik med glaskort som afslutning og faner med billede til dine ydelser."
 }

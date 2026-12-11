@@ -3409,5 +3409,16 @@
   "Denna månad": "Dieser Monat",
   "Förra månaden": "Letzter Monat",
   "Inget att jämföra med": "Kein Vergleich möglich",
-  "Föregående: {v1}": "Vorher: {v1}"
+  "Föregående: {v1}": "Vorher: {v1}",
+  "Rörlig fotomosaik": "Bewegte Fotomosaik",
+  "Fotomosaik med glaskort": "Fotomosaik mit Glaskarte",
+  "Flikar med bild": "Tabs mit Bild",
+  "Läs mer ↓": "Mehr lesen ↓",
+  "Visa mindre ↑": "Weniger anzeigen ↑",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: rörlig fotomosaik i toppen, fotomosaik med glaskort som avslut och flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Wechsle das Layout mit einem Klick: Hoch- oder Querformat, mit oder ohne Text, und Bildunterschriften. Neu: eine bewegte Fotomosaik oben, eine Fotomosaik mit Glaskarte als Abschluss und Tabs mit Bild für Leistungen. Passt der Inhalt nicht, schlägt das System eine bessere Vorlage vor.",
+  "Rörlig fotomosaik och flikar": "Bewegte Fotomosaik und Tabs",
+  "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Drei neue Vorlagen: ein Titelbild mit einer bewegten Mosaik aus deinen eigenen Fotos, ein Abschluss mit Fotomosaik hinter einer Glaskarte und Tabs, in denen jeder Tab Überschrift, Text, Bild und Button zeigt. Wähle sie unter Vorlagen oder bitte Millie darum.",
+  "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Ändere das Titelbild auf der Startseite auf das Layout bewegte Fotomosaik",
+  "Tre nya mallar": "Drei neue Vorlagen",
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Unter Vorlagen findest du jetzt eine bewegte Fotomosaik für das Titelbild, eine Fotomosaik mit Glaskarte als Abschluss und Tabs mit Bild für deine Leistungen."
 }
