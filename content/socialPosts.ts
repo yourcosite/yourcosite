@@ -150,4 +150,39 @@ export const SOCIAL_DRAFTS: SocialDraft[] = [
     imageUrl: "https://www.yourcosite.com/social/025-people.jpg",
     suggestedAt: "2026-12-13T17:30:00Z",
   },
+  {
+    inboxId: "026-contact-info",
+    caption:
+      "Make it easy to find you.\n\n1. Put your opening hours and address on one clear section, not buried in the footer.\n2. Add a phone number or email people can tap on their phone.\n3. Update it when something changes, like holiday hours.\n\nSomeone who wants to visit should know when you are open in a few seconds.\n\nIn YourCoSite, Millie can add an Opening hours and address section for you. Shown with a made up barbershop.\n\nyourcosite.com\n\n#websitetips #smallbusiness #webdesign #nocode",
+    imageUrl: "https://www.yourcosite.com/social/026-contact-info.jpg",
+    suggestedAt: "2026-12-14T17:30:00Z",
+  },
+  {
+    inboxId: "027-versions",
+    caption:
+      "Changed your mind? Go back.\n\nBefore every change in YourCoSite, a copy of your site is saved. Open Previous versions, pick one, and your site looks like it did then. Your current site is saved too, so you can undo the undo.\n\nThat makes it safe to try new things.\n\nShown with a made up barbershop.\n\nTry it at yourcosite.com\n\n#website #smallbusiness #AI #nocode",
+    imageUrl: "https://www.yourcosite.com/social/027-versions.jpg",
+    suggestedAt: "2026-12-15T17:30:00Z",
+  },
+  {
+    inboxId: "028-first-photo",
+    caption:
+      "One strong photo, first.\n\n1. Pick the photo that shows what you do best, and put it at the very top.\n2. Choose one with room for text, so the headline stays easy to read.\n3. Check it on a phone. The crop is different on a small screen.\n\nThe first picture sets the mood for the whole site.\n\nThese are made up example sites, built through a conversation: yourcosite.com\n\n#websitetips #smallbusiness #photography #webdesign",
+    imageUrl: "https://www.yourcosite.com/social/028-first-photo.jpg",
+    suggestedAt: "2026-12-17T17:30:00Z",
+  },
+  {
+    inboxId: "029-reviews",
+    caption:
+      "Show what customers say.\n\nThe Reviews section comes in several layouts: one big quote, cards side by side, a quote over a full image, or a carousel you can flip through. Pick one, and write in the words your customers really used.\n\nThe quotes here are made up, from a made up barbershop.\n\nTry it at yourcosite.com\n\n#website #smallbusiness #webdesign #nocode",
+    imageUrl: "https://www.yourcosite.com/social/029-reviews.jpg",
+    suggestedAt: "2026-12-18T17:30:00Z",
+  },
+  {
+    inboxId: "030-one-visitor",
+    caption:
+      "Write for one visitor.\n\n1. Picture one real customer and write as if you were talking to them.\n2. Say what you do in plain words, and skip the buzzwords.\n3. End with one clear next step, like Book a visit.\n\nA site that sounds like a person is easier to trust than one that sounds like a brochure.\n\nThese are made up example sites, built through a conversation: yourcosite.com\n\n#websitetips #smallbusiness #copywriting #webdesign",
+    imageUrl: "https://www.yourcosite.com/social/030-one-visitor.jpg",
+    suggestedAt: "2026-12-20T17:30:00Z",
+  },
 ];
