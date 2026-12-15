@@ -135,6 +135,30 @@ export default function CustomerDetailClient({
       setSyncing(false);
     }
   };
+  const [coEdit, setCoEdit] = useState(false);
+  const [coSaving, setCoSaving] = useState(false);
+  const [co, setCo] = useState({
+    orgNumber: customer.org_number ?? "",
+    vatNumber: customer.vat_number ?? "",
+    companyRepresentative: customer.company_representative ?? "",
+  });
+  const saveCompany = async () => {
+    setCoSaving(true);
+    try {
+      const res = await fetch(`/api/admin/customers/${customer.id}/company`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(co),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { alert(d.error || "Det gick inte att spara."); return; }
+      setCo({ orgNumber: d.org_number ?? co.orgNumber, vatNumber: d.vat_number ?? co.vatNumber, companyRepresentative: d.company_representative ?? co.companyRepresentative });
+      setCoEdit(false);
+      router.refresh();
+    } finally {
+      setCoSaving(false);
+    }
+  };
   const [sendingReceipt, setSendingReceipt] = useState(false);
   const resendReceipt = async () => {
     const to = customer.billing_email || customer.email;
@@ -477,14 +501,39 @@ export default function CustomerDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-5">
         <div className="flex flex-col gap-5">
           <div className="bg-surface border border-line rounded-2xl p-5.5">
-            <div className="font-semibold text-[15.5px] mb-3.5">Kontaktuppgifter</div>
+            <div className="flex items-center justify-between mb-3.5">
+              <div className="font-semibold text-[15.5px]">Kontaktuppgifter</div>
+              {canEdit && !coEdit && (
+                <button type="button" onClick={() => setCoEdit(true)} className="text-[12.5px] font-semibold text-ink-dim hover:text-ink">
+                  Ändra org.nr, moms och kontaktperson
+                </button>
+              )}
+            </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13.5px]">
               <Field label="Telefon" value={customer.phone} />
               <Field label="Land" value={customer.country && isCountry(customer.country) ? COUNTRY_NAMES[customer.country] : null} />
               <Field label="Språk" value={customer.language} />
-              <Field label="Org.nr" value={customer.org_number} />
-              <Field label="Momsnummer" value={customer.vat_number ?? null} />
-              <Field label="Kontaktperson" value={customer.company_representative ?? null} />
+              {coEdit ? (
+                <>
+                  <CoInput label="Org.nr" value={co.orgNumber} onChange={(v) => setCo((x) => ({ ...x, orgNumber: v }))} placeholder="556123-4567" />
+                  <CoInput label="Momsnummer" value={co.vatNumber} onChange={(v) => setCo((x) => ({ ...x, vatNumber: v }))} placeholder="SE556123456701" />
+                  <CoInput label="Kontaktperson" value={co.companyRepresentative} onChange={(v) => setCo((x) => ({ ...x, companyRepresentative: v }))} />
+                  <div className="col-span-2 flex gap-2.5">
+                    <button type="button" onClick={saveCompany} disabled={coSaving} className="bg-accent text-accent-ink font-semibold text-[13px] px-4 py-2 rounded-lg disabled:opacity-60">
+                      {coSaving ? "Sparar …" : "Spara"}
+                    </button>
+                    <button type="button" onClick={() => { setCoEdit(false); setCo({ orgNumber: customer.org_number ?? "", vatNumber: customer.vat_number ?? "", companyRepresentative: customer.company_representative ?? "" }); }} className="text-[13px] font-semibold text-ink-dim px-3 py-2">
+                      Avbryt
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Field label="Org.nr" value={co.orgNumber || null} />
+                  <Field label="Momsnummer" value={co.vatNumber || null} />
+                  <Field label="Kontaktperson" value={co.companyRepresentative || null} />
+                </>
+              )}
               <Field label="Adress" value={customer.address_street} />
               <Field
                 label="Postnr / ort"
@@ -762,6 +811,17 @@ export default function CustomerDetailClient({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function CoInput({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <div>
+      <dt className="text-[11.5px] text-ink-dim uppercase tracking-wide mb-0.5">{label}</dt>
+      <dd>
+        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full border border-line rounded-lg px-2.5 py-1.5 text-[13.5px] bg-surface" />
+      </dd>
     </div>
   );
 }
