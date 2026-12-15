@@ -356,6 +356,15 @@ export default function CustomerDetailClient({
                 {PLAN_LABELS[site.plan] ?? site.plan} — {formatMoney(planPrice(site.plan, cur), cur)}/mån
               </>
             )}
+            {(() => { const bb = billingBadge(customer); return (
+              <span title={bb.title}>
+                {" · "}
+                <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                  <span className="inline-block w-2 h-2 rounded-full" style={{ background: bb.dot }} />
+                  {bb.text}
+                </span>
+              </span>
+            ); })()}
             {!site && customer.chosen_plan && (
               <>
                 {" · "}Valde {PLAN_LABELS[customer.chosen_plan] ?? customer.chosen_plan} vid registrering
@@ -364,9 +373,6 @@ export default function CustomerDetailClient({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {(() => { const bb = billingBadge(customer); return (
-            <span title={bb.title} className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${bb.cls}`}>{bb.label}</span>
-          ); })()}
           {!customer.billing_exempt && (
             <button
               type="button"
