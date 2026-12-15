@@ -1,5 +1,6 @@
 "use client";
 
+import { billingBadge } from "@/lib/billingBadge";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -24,6 +25,9 @@ type Customer = {
   billing_email?: string | null;
   chosen_plan?: string | null;
   billing_setup_complete?: boolean;
+  billing_status?: string | null;
+  billing_exempt?: boolean | null;
+  stripe_subscription_id?: string | null;
   role: string;
   created_at: string;
   sites?: Site[];
@@ -321,9 +325,9 @@ export default function AdminCustomersClient({
                 </div>
               )}
               <div className="text-[12.5px] text-ink-dim mt-2">Skapad {formatDate(c.created_at)}</div>
-              {!c.billing_setup_complete && (
-                <span className="inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FDE68A] text-[#7C4A03]">BETALNING EJ KLAR</span>
-              )}
+              {(() => { const bb = billingBadge(c); return (
+                <span title={bb.title} className={`inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${bb.cls}`}>{bb.label}</span>
+              ); })()}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 pt-3 border-t border-line">
                 <Link href={`/admin/kunder/${c.id}`} className="text-[13px] font-semibold text-ink">Öppna</Link>
                 {canEdit ? (
@@ -400,14 +404,9 @@ export default function AdminCustomersClient({
                         </div>
                       );
                     })}
-                    {!c.billing_setup_complete && (
-                      <span
-                        className="ml-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FDE68A] text-[#7C4A03]"
-                        title="Kunden har inte kopplat ett betalkort än"
-                      >
-                        BETALNING EJ KLAR
-                      </span>
-                    )}
+                    {(() => { const bb = billingBadge(c); return (
+                      <span title={bb.title} className={`ml-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${bb.cls}`}>{bb.label}</span>
+                    ); })()}
                   </td>
                   <td className="py-3.5 px-5 text-ink-dim whitespace-nowrap">{formatDate(c.created_at)}</td>
                   <td className="py-3.5 px-5 text-right whitespace-nowrap">

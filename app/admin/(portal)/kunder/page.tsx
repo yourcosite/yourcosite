@@ -17,7 +17,7 @@ export default async function AdminCustomersPage() {
   const { data: customers, error: customersError } = await supabase
     .from("profiles")
     .select(
-      "id, email, full_name, phone, company_name, org_number, address_street, address_postal_code, address_city, billing_email, chosen_plan, billing_setup_complete, role, created_at, sites!owner_id(id, name, domain, slug, custom_domain, status, plan)"
+      "id, email, full_name, phone, company_name, org_number, address_street, address_postal_code, address_city, billing_email, chosen_plan, billing_setup_complete, billing_status, billing_exempt, stripe_subscription_id, role, created_at, sites!owner_id(id, name, domain, slug, custom_domain, status, plan)"
     )
     .order("created_at", { ascending: false });
 

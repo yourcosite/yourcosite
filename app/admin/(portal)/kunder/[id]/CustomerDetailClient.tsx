@@ -1,5 +1,6 @@
 "use client";
 
+import { billingBadge } from "@/lib/billingBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,6 +30,9 @@ type Customer = {
   billing_email: string | null;
   chosen_plan: string | null;
   billing_setup_complete: boolean;
+  billing_status?: string | null;
+  billing_exempt?: boolean | null;
+  stripe_subscription_id?: string | null;
   created_at: string;
   sites: Site[];
   country?: string | null;
@@ -360,23 +364,18 @@ export default function CustomerDetailClient({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {!customer.billing_setup_complete && (
-            <>
-              <span
-                className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FDE68A] text-[#7C4A03]"
-                title="Kunden har inte slutfört kortbetalningen, eller så har vi inte fått besked från Stripe än"
-              >
-                BETALNING EJ KLAR
-              </span>
-              <button
-                type="button"
-                onClick={syncBilling}
-                disabled={syncing}
-                className="text-[12px] font-semibold px-2.5 py-1 rounded-full border border-line bg-surface disabled:opacity-60"
-              >
-                {syncing ? "Kollar …" : "Synka betalning"}
-              </button>
-            </>
+          {(() => { const bb = billingBadge(customer); return (
+            <span title={bb.title} className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${bb.cls}`}>{bb.label}</span>
+          ); })()}
+          {!customer.billing_exempt && !(customer.stripe_subscription_id && customer.billing_status === "active") && (
+            <button
+              type="button"
+              onClick={syncBilling}
+              disabled={syncing}
+              className="text-[12px] font-semibold px-2.5 py-1 rounded-full border border-line bg-surface disabled:opacity-60"
+            >
+              {syncing ? "Kollar …" : "Synka betalning"}
+            </button>
           )}
           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${statusBadge}`}>{statusLabel}</span>
         </div>
