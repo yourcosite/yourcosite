@@ -3420,5 +3420,9 @@
   "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Three new templates: a top image with a moving mosaic of your own photos, a closing section with a photo mosaic behind a glass card, and tabs where each tab shows a heading, text, image and button. Pick them under Templates or ask Millie.",
   "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Change the top image on the home page to the moving photo mosaic layout",
   "Tre nya mallar": "Three new templates",
-  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Under Templates you will now find a moving photo mosaic for the top image, a photo mosaic with a glass card as a closing section, and tabs with images for your services."
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Under Templates you will now find a moving photo mosaic for the top image, a photo mosaic with a glass card as a closing section, and tabs with images for your services.",
+  "Du får det här mejlet för att din betalning hos YourCoSite har gått igenom. Det går inte att svara på mejlet.": "You are receiving this email because your payment to YourCoSite went through. You cannot reply to this email.",
+  "Tack, din betalning har gått igenom": "Thank you, your payment went through",
+  "Vi har tagit emot din kortbetalning och ditt konto är nu aktivt. Kvitto och fakturor hittar du hos Stripe och under Fakturering i kundzonen.": "We have received your card payment and your account is now active. You will find receipts and invoices at Stripe and under Billing in the customer area.",
+  "Öppna din översikt för att fortsätta bygga din sajt. Behöver du hjälp svarar supporten gärna.": "Open your overview to keep building your site. If you need help, support is happy to answer."
 }

@@ -29,6 +29,16 @@ export function buildOrderEmail(kind: string, p: OrderProfile) {
       note: { heading: t("Så här gör du"), text: t("Gå till din översikt och klicka på Skapa ny sajt. Den nya sajten får egna 30 ändringar per månad.") },
     };
   }
+  if (kind === "subscription") {
+    return {
+      ...common,
+      footer: t("Du får det här mejlet för att din betalning hos YourCoSite har gått igenom. Det går inte att svara på mejlet."),
+      subject: t("Tack, din betalning har gått igenom"),
+      title: t("Tack, din betalning har gått igenom"),
+      intro: `${hello}\n${t("Vi har tagit emot din kortbetalning och ditt konto är nu aktivt. Kvitto och fakturor hittar du hos Stripe och under Fakturering i kundzonen.")}`,
+      note: { heading: t("Så här gör du"), text: t("Öppna din översikt för att fortsätta bygga din sajt. Behöver du hjälp svarar supporten gärna.") },
+    };
+  }
   if (kind === "changes50") {
     return {
       ...common,

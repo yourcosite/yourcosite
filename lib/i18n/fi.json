@@ -3420,5 +3420,9 @@
   "Tre nya mallar: en toppbild med en rörlig fotomosaik av dina egna foton, ett avslut med fotomosaik bakom ett glaskort, och flikar där varje flik visar rubrik, text, bild och knapp. Välj dem under Mallar eller be Millie om dem.": "Kolme uutta pohjaa: yläkuva, jossa on liikkuva mosaiikki omista kuvistasi, päätösosio, jossa kuvamosaiikki on lasikortin takana, sekä välilehdet, joissa jokainen välilehti näyttää otsikon, tekstin, kuvan ja painikkeen. Valitse ne kohdasta Pohjat tai pyydä Milliea.",
   "Byt toppbilden på startsidan till layouten rörlig fotomosaik": "Vaihda etusivun yläkuva liikkuvan kuvamosaiikin ulkoasuun",
   "Tre nya mallar": "Kolme uutta pohjaa",
-  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Pohjat-kohdasta löydät nyt liikkuvan kuvamosaiikin yläkuvalle, kuvamosaiikin lasikortilla päätökseksi sekä välilehdet kuvalla palveluillesi."
+  "Under Mallar finns nu en rörlig fotomosaik till toppbilden, fotomosaik med glaskort som avslut och flikar med bild för dina tjänster.": "Pohjat-kohdasta löydät nyt liikkuvan kuvamosaiikin yläkuvalle, kuvamosaiikin lasikortilla päätökseksi sekä välilehdet kuvalla palveluillesi.",
+  "Du får det här mejlet för att din betalning hos YourCoSite har gått igenom. Det går inte att svara på mejlet.": "Saat tämän sähköpostin, koska maksusi YourCoSitelle meni läpi. Tähän viestiin ei voi vastata.",
+  "Tack, din betalning har gått igenom": "Kiitos, maksusi meni läpi",
+  "Vi har tagit emot din kortbetalning och ditt konto är nu aktivt. Kvitto och fakturor hittar du hos Stripe och under Fakturering i kundzonen.": "Olemme vastaanottaneet korttimaksusi ja tilisi on nyt aktiivinen. Kuitit ja laskut löydät Stripestä ja asiakasalueen Laskutus-osiosta.",
+  "Öppna din översikt för att fortsätta bygga din sajt. Behöver du hjälp svarar supporten gärna.": "Avaa yhteenveto jatkaaksesi sivustosi rakentamista. Jos tarvitset apua, tuki auttaa mielellään."
 }

@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { withErrorLog } from "@/lib/errorLog";
+import { activateBilling, alertUnmatched, idOf, resolveProfileId, sendPaymentMails } from "@/lib/stripeBilling";
 
 // Stripe skickar hit när en betalning lyckas eller misslyckas. Signaturen
 // kontrolleras med STRIPE_WEBHOOK_SECRET. Bara den här vägen får markera en
@@ -31,21 +32,30 @@ async function POST_handler(request: Request) {
     case "checkout.session.completed": {
       const s = event.data.object as Stripe.Checkout.Session;
       if (s.mode !== "subscription") break;
-      const userId = s.client_reference_id;
-      const customerId = byCustomer(s.customer);
-      if (!userId || !customerId) break;
-      await db.from("profiles").update({
-        stripe_customer_id: customerId,
-        stripe_subscription_id: typeof s.subscription === "string" ? s.subscription : s.subscription?.id ?? null,
-        billing_status: "active",
-        billing_setup_complete: true,
-        chosen_plan: "bas",
-      }).eq("id", userId);
+      const hint = {
+        userId: s.client_reference_id,
+        customerId: byCustomer(s.customer),
+        subscriptionId: idOf(s.subscription as any),
+        email: s.customer_details?.email || s.customer_email || null,
+      };
+      const match = await resolveProfileId(db, stripe, hint);
+      if (!match) { console.error("[stripe] checkout.session.completed utan matchande kund", hint); await alertUnmatched(event.type, hint); break; }
+      const first = await activateBilling(db, match.id, { customerId: hint.customerId, subscriptionId: hint.subscriptionId, plan: true });
+      if (first) await sendPaymentMails(db, match.id);
       break;
     }
     case "invoice.paid": {
-      const id = byCustomer((event.data.object as Stripe.Invoice).customer);
-      if (id) await db.from("profiles").update({ billing_status: "active", billing_setup_complete: true }).eq("stripe_customer_id", id);
+      const inv = event.data.object as Stripe.Invoice;
+      const customerId = byCustomer(inv.customer);
+      const hint = { customerId, subscriptionId: idOf((inv as any).subscription), email: inv.customer_email || null };
+      const match = await resolveProfileId(db, stripe, hint);
+      if (!match) {
+        // Tilläggsfakturor för kunder vi inte känner igen är inget att larma om.
+        if (!inv.metadata?.addon) await alertUnmatched(event.type, hint);
+        break;
+      }
+      const first = await activateBilling(db, match.id, { customerId, subscriptionId: hint.subscriptionId });
+      if (first && !inv.metadata?.addon) await sendPaymentMails(db, match.id);
       break;
     }
     case "invoice.payment_failed": {

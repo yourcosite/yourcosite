@@ -65,7 +65,7 @@ export function buildDemoContent(): SiteContent {
         seoDescription: "Klippning, skägg och rakning med kniv i Norrköping. Boka tid online.",
         sections: [
           {
-            id: "h-hero", type: "hero", layout: "fade-bottom",
+            id: "h-hero", type: "hero", layout: "mosaic",
             eyebrow: "BARBERSHOP I NORRKÖPING",
             headline: "Skarp stil, lugn stund",
             body: "Klippning, skägg och rakning med kniv. Hos oss får du en timme som är din, med kaffe, bra musik och en frisör som tar sig tid.",
@@ -121,7 +121,7 @@ export function buildDemoContent(): SiteContent {
             heading: "Nytt från Mörkvik",
           },
           {
-            id: "h-cta", type: "cta", layout: "dark-split",
+            id: "h-cta", type: "cta", layout: "mosaic-glass",
             heading: "Boka din tid i dag",
             body: "Välj behandling, dag och tid. Du får en bekräftelse direkt.",
             ctaLabel: "Boka tid", ctaLink: "/boka", imageUrl: img("herrklipp"),

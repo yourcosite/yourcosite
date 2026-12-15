@@ -119,6 +119,18 @@ export default function CustomerDetailClient({
       setSavingBilling(false);
     }
   };
+  const [syncing, setSyncing] = useState(false);
+  const syncBilling = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch(`/api/admin/customers/${customer.id}/sync-billing`, { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      alert(d.message || d.error || "Det gick inte att synka.");
+      if (res.ok) router.refresh();
+    } finally {
+      setSyncing(false);
+    }
+  };
   const saveExtraSites = async (n: number) => {
     setSavingSites(true);
     try {
@@ -349,12 +361,22 @@ export default function CustomerDetailClient({
         </div>
         <div className="flex items-center gap-2">
           {!customer.billing_setup_complete && (
-            <span
-              className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FDE68A] text-[#7C4A03]"
-              title="Kunden har inte kopplat ett betalkort än (korthantering är inte byggt än)"
-            >
-              BETALNING EJ KLAR
-            </span>
+            <>
+              <span
+                className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FDE68A] text-[#7C4A03]"
+                title="Kunden har inte slutfört kortbetalningen, eller så har vi inte fått besked från Stripe än"
+              >
+                BETALNING EJ KLAR
+              </span>
+              <button
+                type="button"
+                onClick={syncBilling}
+                disabled={syncing}
+                className="text-[12px] font-semibold px-2.5 py-1 rounded-full border border-line bg-surface disabled:opacity-60"
+              >
+                {syncing ? "Kollar …" : "Synka betalning"}
+              </button>
+            </>
           )}
           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${statusBadge}`}>{statusLabel}</span>
         </div>
