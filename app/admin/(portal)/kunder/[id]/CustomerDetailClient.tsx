@@ -135,6 +135,19 @@ export default function CustomerDetailClient({
       setSyncing(false);
     }
   };
+  const [sendingReceipt, setSendingReceipt] = useState(false);
+  const resendReceipt = async () => {
+    const to = customer.billing_email || customer.email;
+    if (!window.confirm(`Skicka betalningskvittot till ${to}?`)) return;
+    setSendingReceipt(true);
+    try {
+      const res = await fetch(`/api/admin/customers/${customer.id}/resend-receipt`, { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      alert(d.message || d.error || "Det gick inte att skicka.");
+    } finally {
+      setSendingReceipt(false);
+    }
+  };
   const saveExtraSites = async (n: number) => {
     setSavingSites(true);
     try {
@@ -381,6 +394,16 @@ export default function CustomerDetailClient({
               className="text-[12px] font-semibold px-2.5 py-1 rounded-full border border-line bg-surface disabled:opacity-60"
             >
               {syncing ? "Kollar …" : customer.stripe_subscription_id && customer.billing_status === "active" ? "Kolla mot Stripe" : "Synka betalning"}
+            </button>
+          )}
+          {!customer.billing_exempt && (
+            <button
+              type="button"
+              onClick={resendReceipt}
+              disabled={sendingReceipt}
+              className="text-[12px] font-semibold px-2.5 py-1 rounded-full border border-line bg-surface disabled:opacity-60"
+            >
+              {sendingReceipt ? "Skickar …" : "Skicka kvitto"}
             </button>
           )}
           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${statusBadge}`}>{statusLabel}</span>
