@@ -367,14 +367,14 @@ export default function CustomerDetailClient({
           {(() => { const bb = billingBadge(customer); return (
             <span title={bb.title} className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${bb.cls}`}>{bb.label}</span>
           ); })()}
-          {!customer.billing_exempt && !(customer.stripe_subscription_id && customer.billing_status === "active") && (
+          {!customer.billing_exempt && (
             <button
               type="button"
               onClick={syncBilling}
               disabled={syncing}
               className="text-[12px] font-semibold px-2.5 py-1 rounded-full border border-line bg-surface disabled:opacity-60"
             >
-              {syncing ? "Kollar …" : "Synka betalning"}
+              {syncing ? "Kollar …" : customer.stripe_subscription_id && customer.billing_status === "active" ? "Kolla mot Stripe" : "Synka betalning"}
             </button>
           )}
           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${statusBadge}`}>{statusLabel}</span>
