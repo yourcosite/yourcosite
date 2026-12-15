@@ -101,6 +101,26 @@ export async function alertUnmatched(what: string, hint: BillingHint) {
   }).catch(() => {});
 }
 
+// Hämtar momsnumret som kunden angav i Stripe-köpet (tax_id_collection) och
+// sparar det på kunden om vi inte redan har ett. Skriver aldrig över ett
+// nummer som är ifyllt, och får aldrig fälla betalningsflödet.
+export async function syncVatFromStripe(db: SupabaseClient, stripe: Stripe, profileId: string, customerId: string | null | undefined): Promise<string | null> {
+  if (!customerId) return null;
+  try {
+    const { data: p } = await db.from("profiles").select("vat_number").eq("id", profileId).maybeSingle();
+    if (p?.vat_number) return null;
+    const ids = await stripe.customers.listTaxIds(customerId, { limit: 10 });
+    const pick = ids.data.find((t) => t.type === "eu_vat") || ids.data[0];
+    if (!pick?.value) return null;
+    const value = pick.value.toUpperCase().replace(/\s+/g, "");
+    await db.from("profiles").update({ vat_number: value }).eq("id", profileId);
+    return value;
+  } catch (e) {
+    console.error("[stripe] kunde inte hämta momsnummer", e);
+    return null;
+  }
+}
+
 // Frågar Stripe direkt: har kunden en aktiv prenumeration? Används av adminknappen.
 export async function syncFromStripe(db: SupabaseClient, stripe: Stripe, profileId: string): Promise<{ ok: boolean; message: string }> {
   const { data: p } = await db.from("profiles").select("id, email, billing_email, stripe_customer_id, billing_setup_complete").eq("id", profileId).maybeSingle();
@@ -121,7 +141,8 @@ export async function syncFromStripe(db: SupabaseClient, stripe: Stripe, profile
       const first = await activateBilling(db, profileId, { customerId, subscriptionId: live.id, plan: true });
       if (live.status === "past_due") await db.from("profiles").update({ billing_status: "past_due" }).eq("id", profileId);
       if (first) await sendPaymentMails(db, profileId);
-      return { ok: true, message: first ? "Betalningen hittades i Stripe och kontot är nu markerat som betalande. Kvittensmejl är skickat." : "Kontot var redan markerat som betalande. Uppgifterna är uppdaterade från Stripe." };
+      const vat = await syncVatFromStripe(db, stripe, profileId, customerId);
+      return { ok: true, message: (vat ? `Momsnumret ${vat} hämtades från Stripe. ` : "") + (first ? "Betalningen hittades i Stripe och kontot är nu markerat som betalande. Kvittensmejl är skickat." : "Kontot var redan markerat som betalande. Uppgifterna är uppdaterade från Stripe.") };
     }
   }
   return { ok: false, message: "Det finns en kund i Stripe men ingen aktiv prenumeration. Kunden har alltså inte slutfört betalningen." };

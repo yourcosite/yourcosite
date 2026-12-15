@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { withErrorLog } from "@/lib/errorLog";
-import { activateBilling, alertUnmatched, idOf, resolveProfileId, sendPaymentMails } from "@/lib/stripeBilling";
+import { activateBilling, alertUnmatched, idOf, resolveProfileId, sendPaymentMails, syncVatFromStripe } from "@/lib/stripeBilling";
 
 // Stripe skickar hit när en betalning lyckas eller misslyckas. Signaturen
 // kontrolleras med STRIPE_WEBHOOK_SECRET. Bara den här vägen får markera en
@@ -42,6 +42,7 @@ async function POST_handler(request: Request) {
       if (!match) { console.error("[stripe] checkout.session.completed utan matchande kund", hint); await alertUnmatched(event.type, hint); break; }
       const first = await activateBilling(db, match.id, { customerId: hint.customerId, subscriptionId: hint.subscriptionId, plan: true });
       if (first) await sendPaymentMails(db, match.id);
+      await syncVatFromStripe(db, stripe, match.id, hint.customerId);
       break;
     }
     case "invoice.paid": {
@@ -56,6 +57,7 @@ async function POST_handler(request: Request) {
       }
       const first = await activateBilling(db, match.id, { customerId, subscriptionId: hint.subscriptionId });
       if (first && !inv.metadata?.addon) await sendPaymentMails(db, match.id);
+      await syncVatFromStripe(db, stripe, match.id, customerId);
       break;
     }
     case "invoice.payment_failed": {
