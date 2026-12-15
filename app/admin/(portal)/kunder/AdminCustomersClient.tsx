@@ -12,6 +12,8 @@ type Site = {
   plan: string;
 };
 
+type SortKey = "name" | "company" | "email" | "site" | "status" | "payment" | "created";
+
 type Customer = {
   id: string;
   email: string;
@@ -121,15 +123,57 @@ export default function AdminCustomersClient({
   const updateField = (field: keyof FormState) => (value: string) =>
     setForm((f) => ({ ...f, [field]: value }));
 
-  const filtered = customers.filter((c) => {
-    const q = search.toLowerCase();
-    return (
-      !q ||
-      (c.full_name ?? "").toLowerCase().includes(q) ||
-      c.email.toLowerCase().includes(q) ||
-      (c.company_name ?? "").toLowerCase().includes(q)
-    );
-  });
+  const [sortKey, setSortKey] = useState<SortKey>("created");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const setSort = (k: SortKey) => {
+    if (k === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(k); setSortDir(k === "created" ? "desc" : "asc"); }
+  };
+
+  const sortValue = (c: Customer, k: SortKey): string | number => {
+    const sites = c.sites ?? [];
+    switch (k) {
+      case "name": return (c.full_name ?? "").toLowerCase();
+      case "company": return (c.company_name ?? "").toLowerCase();
+      case "email": return c.email.toLowerCase();
+      case "site": return sites.map((x) => x.domain || x.name || "").filter(Boolean).sort()[0]?.toLowerCase() ?? "";
+      case "status": return sites.some((x) => x.status === "live") ? 0 : sites.length ? 1 : 2;
+      case "payment": {
+        const b = billingBadge(c);
+        return b.label === "BETALNING MISSLYCKADES" ? 0 : b.label === "BETALNING EJ KLAR" ? 1 : b.label === "FAKTURA" ? 2 : b.label === "KORT KOPPLAT" ? 3 : 4;
+      }
+      default: return c.created_at;
+    }
+  };
+
+  const filtered = customers
+    .filter((c) => {
+      const q = search.toLowerCase();
+      return (
+        !q ||
+        (c.full_name ?? "").toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        (c.company_name ?? "").toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      const va = sortValue(a, sortKey);
+      const vb = sortValue(b, sortKey);
+      // Tomma värden hamnar alltid sist, oavsett riktning.
+      if (va === "" && vb !== "") return 1;
+      if (vb === "" && va !== "") return -1;
+      const r = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), "sv");
+      return sortDir === "asc" ? r : -r;
+    });
+
+  const SortTh = ({ k, children }: { k: SortKey; children: React.ReactNode }) => (
+    <th className="py-3 px-5 font-semibold" aria-sort={sortKey === k ? (sortDir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" onClick={() => setSort(k)} className="inline-flex items-center gap-1 font-semibold hover:text-ink">
+        {children}
+        <span className={sortKey === k ? "text-ink" : "text-ink-dim/40"}>{sortKey === k ? (sortDir === "asc" ? "▲" : "▼") : "↕"}</span>
+      </button>
+    </th>
+  );
 
   const openAdd = () => {
     setForm(EMPTY_FORM);
@@ -279,7 +323,8 @@ export default function AdminCustomersClient({
         <div className="text-[13.5px] text-warm font-medium mb-4">{error}</div>
       )}
 
-      <div className="flex items-center gap-2 bg-surface border border-line rounded-[10px] px-3.5 py-2 w-full md:w-[280px] mb-5">
+      <div className="flex flex-wrap items-center gap-3 mb-5">
+      <div className="flex items-center gap-2 bg-surface border border-line rounded-[10px] px-3.5 py-2 w-full md:w-[280px]">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#6B6A66" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="11" cy="11" r="7" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -290,6 +335,25 @@ export default function AdminCustomersClient({
           placeholder="Sök namn, företag eller e-post"
           className="border-none outline-none text-[13.5px] flex-1 bg-transparent"
         />
+      </div>
+      <label className="flex items-center gap-2 text-[13px] text-ink-dim">
+        Sortera
+        <select
+          value={`${sortKey}:${sortDir}`}
+          onChange={(e) => { const [k, d] = e.target.value.split(":"); setSortKey(k as SortKey); setSortDir(d as "asc" | "desc"); }}
+          className="border border-line rounded-lg px-2.5 py-2 text-[13px] bg-surface text-ink"
+        >
+          <option value="created:desc">Nyast först</option>
+          <option value="created:asc">Äldst först</option>
+          <option value="name:asc">Namn A–Ö</option>
+          <option value="name:desc">Namn Ö–A</option>
+          <option value="company:asc">Företag A–Ö</option>
+          <option value="email:asc">E-post A–Ö</option>
+          <option value="site:asc">Sajt A–Ö</option>
+          <option value="status:asc">Sajtstatus (live först)</option>
+          <option value="payment:asc">Betalning (problem först)</option>
+        </select>
+      </label>
       </div>
 
       {/* Mobil: kunderna som kort (tabellen nedan är för bred för en telefon). */}
@@ -358,12 +422,12 @@ export default function AdminCustomersClient({
         <div className="overflow-x-auto"><table className="w-full border-collapse min-w-[520px]">
           <thead>
             <tr className="text-left text-[12px] text-ink-dim uppercase tracking-wide bg-bg">
-              <th className="py-3 px-5 font-semibold">Namn</th>
-              <th className="py-3 px-5 font-semibold">Företag</th>
-              <th className="py-3 px-5 font-semibold">E-post</th>
-              <th className="py-3 px-5 font-semibold">Sajt</th>
-              <th className="py-3 px-5 font-semibold">Status</th>
-              <th className="py-3 px-5 font-semibold">Skapad</th>
+              <SortTh k="name">Namn</SortTh>
+              <SortTh k="company">Företag</SortTh>
+              <SortTh k="email">E-post</SortTh>
+              <SortTh k="site">Sajt</SortTh>
+              <SortTh k="status">Status</SortTh>
+              <SortTh k="created">Skapad</SortTh>
               <th className="py-3 px-5 font-semibold" />
             </tr>
           </thead>
