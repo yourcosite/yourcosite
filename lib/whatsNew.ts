@@ -15,6 +15,13 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-16-utkast-publicera",
+    date: "2026-12-16",
+    icon: "🛡️",
+    title: msg("Utkast: ändra utan att publicera"),
+    text: msg("Nu kan du bygga om i lugn och ro. Dina ändringar syns bara för dig tills du trycker Publicera ändringar. Vill du hellre att allt går live direkt väljer du det under Publicera."),
+  },
+  {
     id: "2026-12-11-mosaik-flikar",
     date: "2026-12-11",
     icon: "🖼️",

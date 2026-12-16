@@ -82,7 +82,17 @@ async function POST_handler(request: Request) {
     if (!slug) slug = `${slugify(site.name || "sajt")}-${Math.random().toString(36).slice(2, 7)}`;
   }
 
-  const { error } = await admin.from("sites").update({ status: "live", slug, published_at: new Date().toISOString() }).eq("id", site.id);
+  // Utkast och publicera: nya sajter får utkastläge från start (ändringar syns
+  // först när kunden publicerar dem). Sajter som redan har valt ett läge behåller
+  // det, och i utkastläget fryses det som publiceras nu som den live-versionen.
+  const { data: modeRow } = await admin.from("sites").select("publish_mode, published_at").eq("id", site.id).maybeSingle();
+  const modeColumnExists = !!modeRow && "publish_mode" in modeRow;
+  const mode: "direct" | "draft" = !modeColumnExists ? "direct" : modeRow?.published_at ? ((modeRow.publish_mode as string) === "draft" ? "draft" : "direct") : "draft";
+  const base = { status: "live", slug, published_at: new Date().toISOString() };
+  let { error } = await admin.from("sites").update(modeColumnExists ? { ...base, publish_mode: mode, live_content: mode === "draft" ? site.content : null } : base).eq("id", site.id);
+  if (error && modeColumnExists && /live_content|publish_mode/i.test(error.message)) {
+    ({ error } = await admin.from("sites").update(base).eq("id", site.id));
+  }
   if (error) {
     const hint = /slug|column/i.test(error.message) ? " (kör supabase/andringar-spark.sql)" : "";
     return NextResponse.json({ error: error.message + hint }, { status: 500 });

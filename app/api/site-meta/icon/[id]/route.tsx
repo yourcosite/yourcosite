@@ -1,3 +1,4 @@
+import { publicContentOf } from "@/lib/publicContent";
 import { ImageResponse } from "next/og";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidSiteContent } from "@/lib/contentModel";
@@ -27,8 +28,9 @@ async function logoDataUri(url: string): Promise<string | null> {
 
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const admin = createAdminClient();
-  const { data } = await admin.from("sites").select("name, content, status").eq("id", params.id).maybeSingle();
-  const content = data && isValidSiteContent(data.content) ? data.content : null;
+  const { data } = await admin.from("sites").select("*").eq("id", params.id).maybeSingle();
+  const live = data ? publicContentOf(data) : null;
+  const content = isValidSiteContent(live) ? live : null;
   const name = data?.name || "?";
   const bg = content?.theme.accentColor && /^#[0-9a-f]{6}$/i.test(content.theme.accentColor) ? content.theme.accentColor : "#17171A";
   const logoUrl = absoluteUrl(content?.logoUrl);

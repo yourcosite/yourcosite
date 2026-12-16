@@ -1,3 +1,4 @@
+import { publicContentOf } from "@/lib/publicContent";
 import { ImageResponse } from "next/og";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidSiteContent } from "@/lib/contentModel";
@@ -9,8 +10,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const admin = createAdminClient();
-  const { data } = await admin.from("sites").select("name, content, status").eq("id", params.id).maybeSingle();
-  const content = data && isValidSiteContent(data.content) ? data.content : null;
+  const { data } = await admin.from("sites").select("*").eq("id", params.id).maybeSingle();
+  const live = data ? publicContentOf(data) : null;
+  const content = isValidSiteContent(live) ? live : null;
   const hex = (c: string | undefined, d: string) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : d);
   const accent = hex(content?.theme.accentColor, "#C6FF5E");
   const bg = content?.theme.backgroundMode === "dark" ? hex(content?.theme.secondaryColors?.[0], "#17171A") : "#17171A";

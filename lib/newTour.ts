@@ -15,6 +15,17 @@ export type NewTour = { id: string; date: string; steps: TourStep[] };
 
 export const NEW_TOURS: NewTour[] = [
   {
+    id: "utkast-publicera-2026-12",
+    date: "2026-12-16",
+    steps: [
+      {
+        selectors: ['[data-tour="publish"]'],
+        title: msg("Ändra utan att publicera"),
+        text: msg("Under Publicera väljer du om ändringar ska synas direkt eller först när du själv publicerar dem. Med utkast ser besökarna den gamla versionen tills du trycker Publicera ändringar."),
+      },
+    ],
+  },
+  {
     id: "mosaik-flikar-2026-12",
     date: "2026-12-11",
     steps: [
