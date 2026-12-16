@@ -3446,5 +3446,15 @@
   "Varje ändring syns på sajten med en gång.": "Every change shows on the site right away.",
   "Sajten publiceras direkt, det finns inget utkast.": "The site publishes immediately, there is no draft.",
   "Sajten är inte publicerad än.": "The site is not published yet.",
-  "Det finns ingen publicerad version att gå tillbaka till.": "There is no published version to go back to."
+  "Det finns ingen publicerad version att gå tillbaka till.": "There is no published version to go back to.",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: en egen sektion med rörlig fotomosaik, som också finns i toppen och som avslut, samt flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Change layout with one click: portrait or landscape images, with or without text, and captions. New: a section of its own with a moving photo mosaic, which is also available at the top and as a closing section, plus tabs with images for services. If the content does not fit, the system suggests a better template.",
+  "Fotomosaik": "Photo mosaic",
+  "Bred mosaik med text ovanför": "Wide mosaic with text above",
+  "Mosaik med glaskort": "Mosaic with glass card",
+  "Text bredvid mosaik": "Text beside mosaic",
+  "fotomosaiken": "the photo mosaic",
+  "Fotomosaik som egen sektion": "Photo mosaic as its own section",
+  "Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik.": "Put a moving wall of your photos anywhere on the page, with or without a heading and text. You will find it under Templates as Photo mosaic.",
+  "Lägg till en fotomosaik med glaskort på startsidan": "Add a photo mosaic with a glass card to the home page",
+  "Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd.": "Under Templates there is now Photo mosaic: a moving wall of your photos that you can place anywhere on the page. Choose a layout and press Use."
 }

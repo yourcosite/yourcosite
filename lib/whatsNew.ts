@@ -15,6 +15,14 @@ export type WhatsNewEntry = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-16-fotomosaik-sektion",
+    date: "2026-12-16",
+    icon: "🖼️",
+    title: msg("Fotomosaik som egen sektion"),
+    text: msg("Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik."),
+    try: msg("Lägg till en fotomosaik med glaskort på startsidan"),
+  },
+  {
     id: "2026-12-16-utkast-publicera",
     date: "2026-12-16",
     icon: "🛡️",

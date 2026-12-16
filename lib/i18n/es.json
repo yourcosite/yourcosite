@@ -3446,5 +3446,15 @@
   "Varje ändring syns på sajten med en gång.": "Cada cambio se ve en el sitio de inmediato.",
   "Sajten publiceras direkt, det finns inget utkast.": "El sitio se publica al instante, no hay borrador.",
   "Sajten är inte publicerad än.": "El sitio aún no está publicado.",
-  "Det finns ingen publicerad version att gå tillbaka till.": "No hay una versión publicada a la que volver."
+  "Det finns ingen publicerad version att gå tillbaka till.": "No hay una versión publicada a la que volver.",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: en egen sektion med rörlig fotomosaik, som också finns i toppen och som avslut, samt flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Cambia el diseño con un clic: imágenes verticales u horizontales, con o sin texto, y pies de foto. Novedad: una sección propia con mosaico de fotos en movimiento, que también existe arriba y como cierre, además de pestañas con imagen para servicios. Si el contenido no encaja, el sistema sugiere una plantilla mejor.",
+  "Fotomosaik": "Mosaico de fotos",
+  "Bred mosaik med text ovanför": "Mosaico ancho con texto encima",
+  "Mosaik med glaskort": "Mosaico con tarjeta de cristal",
+  "Text bredvid mosaik": "Texto junto al mosaico",
+  "fotomosaiken": "el mosaico de fotos",
+  "Fotomosaik som egen sektion": "Mosaico de fotos como sección propia",
+  "Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik.": "Pon un muro en movimiento de tus fotos donde quieras en la página, con o sin título y texto. Lo encuentras en Plantillas como Mosaico de fotos.",
+  "Lägg till en fotomosaik med glaskort på startsidan": "Añade un mosaico de fotos con tarjeta de cristal a la página de inicio",
+  "Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd.": "En Plantillas ahora hay Mosaico de fotos: un muro en movimiento de tus fotos que puedes colocar en cualquier parte de la página. Elige un diseño y pulsa Usar."
 }

@@ -448,6 +448,27 @@ const RAW_SECTION_SCHEMA = {
       type: "object",
       properties: {
         id: { type: "string" },
+        type: { const: "mosaic" },
+        layout: {
+          type: "string",
+          enum: ["wall", "glass", "side"],
+          description:
+            "Utseende: \"wall\" (rubrik och text ovanför en bred, rörlig fotomosaik), \"glass\" (mosaiken täcker hela sektionen med ett frostat glaskort ovanpå) eller \"side\" (text till vänster, mosaik till höger).",
+        },
+        heading: { type: "string", description: "Kort rubrik. Valfri." },
+        body: { type: "string", description: "Kort text under rubriken. Valfri." },
+        ctaLabel: { type: "string", description: "Knapptext. Valfri, utelämna om kunden inte vill ha en knapp." },
+        ctaLink: { type: "string" },
+        bgColor: BG_COLOR_SCHEMA,
+      },
+      required: ["id", "type", "layout"],
+      description:
+        "Rörlig fotomosaik: kolumner av kundens egna foton som glider långsamt. Bilderna hämtas automatiskt från de foton sajten redan har — hitta ALDRIG på bildadresser och utelämna \"imageUrls\". Bra som stämningsskapande avbrott, inte som ersättning för ett galleri. Kräver minst några foton på sajten.",
+    },
+    {
+      type: "object",
+      properties: {
+        id: { type: "string" },
         type: { const: "newsList" },
         heading: { type: "string" },
         bgColor: BG_COLOR_SCHEMA,

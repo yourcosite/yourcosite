@@ -3446,5 +3446,15 @@
   "Varje ändring syns på sajten med en gång.": "Chaque modification apparaît tout de suite sur le site.",
   "Sajten publiceras direkt, det finns inget utkast.": "Le site est publié immédiatement, il n’y a pas de brouillon.",
   "Sajten är inte publicerad än.": "Le site n’est pas encore publié.",
-  "Det finns ingen publicerad version att gå tillbaka till.": "Il n’y a pas de version publiée à laquelle revenir."
+  "Det finns ingen publicerad version att gå tillbaka till.": "Il n’y a pas de version publiée à laquelle revenir.",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: en egen sektion med rörlig fotomosaik, som också finns i toppen och som avslut, samt flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Changez la mise en page en un clic : images en portrait ou en paysage, avec ou sans texte, et légendes. Nouveau : une section à part avec une mosaïque de photos animée, qui existe aussi en haut de page et en conclusion, ainsi que des onglets avec image pour les services. Si le contenu ne convient pas, le système propose un meilleur modèle.",
+  "Fotomosaik": "Mosaïque de photos",
+  "Bred mosaik med text ovanför": "Mosaïque large avec texte au-dessus",
+  "Mosaik med glaskort": "Mosaïque avec carte en verre",
+  "Text bredvid mosaik": "Texte à côté de la mosaïque",
+  "fotomosaiken": "la mosaïque de photos",
+  "Fotomosaik som egen sektion": "Mosaïque de photos en section à part",
+  "Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik.": "Placez un mur animé de vos photos où vous voulez sur la page, avec ou sans titre et texte. Vous le trouverez sous Modèles : Mosaïque de photos.",
+  "Lägg till en fotomosaik med glaskort på startsidan": "Ajouter une mosaïque de photos avec carte en verre à la page d’accueil",
+  "Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd.": "Sous Modèles, il y a maintenant Mosaïque de photos : un mur animé de vos photos que vous pouvez placer n’importe où sur la page. Choisissez une mise en page et appuyez sur Utiliser."
 }

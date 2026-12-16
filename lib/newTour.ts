@@ -15,6 +15,17 @@ export type NewTour = { id: string; date: string; steps: TourStep[] };
 
 export const NEW_TOURS: NewTour[] = [
   {
+    id: "fotomosaik-sektion-2026-12",
+    date: "2026-12-16",
+    steps: [
+      {
+        selectors: ['[data-tour="chat-mallar"]'],
+        title: msg("Fotomosaik som egen sektion"),
+        text: msg("Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd."),
+      },
+    ],
+  },
+  {
     id: "utkast-publicera-2026-12",
     date: "2026-12-16",
     steps: [

@@ -3446,5 +3446,15 @@
   "Varje ändring syns på sajten med en gång.": "Jokainen muutos näkyy sivustolla heti.",
   "Sajten publiceras direkt, det finns inget utkast.": "Sivusto julkaistaan heti, luonnosta ei ole.",
   "Sajten är inte publicerad än.": "Sivustoa ei ole vielä julkaistu.",
-  "Det finns ingen publicerad version att gå tillbaka till.": "Julkaistua versiota, johon palata, ei ole."
+  "Det finns ingen publicerad version att gå tillbaka till.": "Julkaistua versiota, johon palata, ei ole.",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: en egen sektion med rörlig fotomosaik, som också finns i toppen och som avslut, samt flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Vaihda ulkoasu yhdellä napsautuksella: pysty- tai vaakakuvat, tekstillä tai ilman, ja kuvatekstit. Uutta: oma osio liikkuvalle valokuvamosaiikille, joka löytyy myös yläosasta ja päätösosiona, sekä välilehdet kuvalla palveluille. Jos sisältö ei sovi, järjestelmä ehdottaa parempaa pohjaa.",
+  "Fotomosaik": "Valokuvamosaiikki",
+  "Bred mosaik med text ovanför": "Leveä mosaiikki ja teksti yllä",
+  "Mosaik med glaskort": "Mosaiikki lasikortilla",
+  "Text bredvid mosaik": "Teksti mosaiikin vieressä",
+  "fotomosaiken": "valokuvamosaiikki",
+  "Fotomosaik som egen sektion": "Valokuvamosaiikki omana osionaan",
+  "Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik.": "Lisää liikkuva seinä kuvistasi minne tahansa sivulle, otsikolla ja tekstillä tai ilman. Löydät sen kohdasta Pohjat nimellä Valokuvamosaiikki.",
+  "Lägg till en fotomosaik med glaskort på startsidan": "Lisää etusivulle valokuvamosaiikki lasikortilla",
+  "Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd.": "Kohdassa Pohjat on nyt Valokuvamosaiikki: liikkuva seinä kuvistasi, jonka voit sijoittaa minne tahansa sivulle. Valitse asettelu ja paina Käytä."
 }
