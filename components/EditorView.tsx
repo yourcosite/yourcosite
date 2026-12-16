@@ -579,9 +579,10 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
     () => !!site && !!content && !demo && hasUnpublishedChanges(content, site),
     [site, content, demo],
   );
-  const draftAction = async (action: "publish" | "discard") => {
-    if (!site) return;
-    if (action === "discard" && !window.confirm(t("Kasta alla opublicerade ändringar? Sajten går tillbaka till den publicerade versionen."))) return;
+  const draftAction = async (action: "publish" | "discard"): Promise<boolean> => {
+    if (!site) return false;
+    if (action === "discard" && !window.confirm(t("Kasta alla opublicerade ändringar? Sajten går tillbaka till den publicerade versionen."))) return false;
+    let ok = false;
     setDraftBusy(action);
     setDraftError("");
     try {
@@ -592,12 +593,13 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) { setDraftError(d.error || t("Något gick fel.")); }
-      else if (action === "publish") setSite((prev) => (prev ? { ...prev, live_content: d.live_content } : prev));
-      else if (isValidSiteContent(d.content)) setContent(d.content);
+      else if (action === "publish") { setSite((prev) => (prev ? { ...prev, live_content: d.live_content } : prev)); ok = true; }
+      else if (isValidSiteContent(d.content)) { setContent(d.content); ok = true; }
     } catch {
       setDraftError(t("Något gick fel."));
     }
     setDraftBusy("");
+    return ok;
   };
   const [addonLimitHit, setAddonLimitHit] = useState(false);
   const [addonBusy, setAddonBusy] = useState(false);
@@ -2084,6 +2086,26 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
                   ? t("Det var din sista ändring för den här månaden. Du kan lägga till fler när du vill.")
                   : t("Du har {n} ändringar kvar den här månaden. Behöver du fler kan du lägga till 50 extra.", { n: data.usage.limit - data.usage.used }),
                 buyMore: true,
+              },
+            ]
+          : []),
+        // Utkastläge: Millies ändring syns inte för besökarna än. En liten ruta
+        // med en knapp så man kan publicera direkt härifrån.
+        ...(!isQuestion && !data.noChange && !demo && site?.status === "live" && site?.publish_mode === "draft"
+          ? [
+              {
+                from: "bot" as const,
+                text: t("Ligger som utkast. Besökarna ser den förra versionen tills du publicerar."),
+                actions: [
+                  {
+                    label: t("Publicera ändringar"),
+                    run: () => {
+                      void draftAction("publish").then((ok) => {
+                        if (ok) setMessages((m) => [...m, { from: "bot", text: t("Publicerat! Besökarna ser nu den nya versionen.") }]);
+                      });
+                    },
+                  },
+                ],
               },
             ]
           : []),
