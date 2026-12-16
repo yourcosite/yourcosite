@@ -50,6 +50,7 @@ import { createClient } from "@/lib/supabase/client";
 import { siteAddress } from "@/lib/siteAddress";
 import { installDemoFetch } from "@/lib/demoClient";
 import { ADDON_PRICES, currencyForLocale, formatMoney } from "@/lib/pricing";
+import { hasUnpublishedChanges } from "@/lib/publicContent";
 import { isValidSiteContent, GRID_LAYOUTS, GALLERY_LAYOUTS, TEAM_LAYOUTS, MENU_LAYOUTS, MAX_GALLERY_IMAGES, MAX_TEAM_MEMBERS, MAX_MENU_CATEGORIES, MAX_MENU_ITEMS, MAX_FIXTURES, FIXTURES_LAYOUTS, MENU_TAGS, type GalleryLayout, type GridLayout, type TeamLayout, type MenuLayout, type SiteContent } from "@/lib/contentModel";
 import GridLayoutThumb from "@/components/GridLayoutThumb";
 import SectionGalleryModal from "@/components/editor/SectionGalleryModal";
@@ -272,6 +273,9 @@ type SiteMeta = {
   language?: string | null;
   currency?: string | null;
   translations?: SiteTranslations | null;
+  // Utkast och publicera: i läget "draft" ser besökarna live_content tills kunden publicerar.
+  publish_mode?: "direct" | "draft" | null;
+  live_content?: unknown;
 };
 
 // Chattredigeraren — till skillnad från /webbplats (som bara VISAR sajten,
@@ -300,6 +304,7 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const tourChecked = useRef(false);
   const [dockMenu, setDockMenu] = useState<null | "edit" | "tips">(null);
   const campaignsPin = useNewPin("campaigns-2026-11", (site as { created_at?: string | null } | null)?.created_at);
+  const publishPin = useNewPin("draft-publish-2026-12", (site as { created_at?: string | null } | null)?.created_at);
   const editPin = useNewPin("field-tools-2026-12", (site as { created_at?: string | null } | null)?.created_at);
   const [content, setContent] = useState<SiteContent | null>(null);
   // Nytt-rundan (lib/newTour.ts). Nya kunder får den först vid ett senare besök,
@@ -567,6 +572,33 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
   const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
   const [addonOpen, setAddonOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [draftBusy, setDraftBusy] = useState<"" | "publish" | "discard">("");
+  const [draftError, setDraftError] = useState("");
+  // Finns det ändringar i arbetskopian som inte är publicerade än? (bara i utkastläge)
+  const unpublished = useMemo(
+    () => !!site && !!content && !demo && hasUnpublishedChanges(content, site),
+    [site, content, demo],
+  );
+  const draftAction = async (action: "publish" | "discard") => {
+    if (!site) return;
+    if (action === "discard" && !window.confirm(t("Kasta alla opublicerade ändringar? Sajten går tillbaka till den publicerade versionen."))) return;
+    setDraftBusy(action);
+    setDraftError("");
+    try {
+      const res = await fetch("/api/sites/publish-changes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ siteId: site.id, action }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { setDraftError(d.error || t("Något gick fel.")); }
+      else if (action === "publish") setSite((prev) => (prev ? { ...prev, live_content: d.live_content } : prev));
+      else if (isValidSiteContent(d.content)) setContent(d.content);
+    } catch {
+      setDraftError(t("Något gick fel."));
+    }
+    setDraftBusy("");
+  };
   const [addonLimitHit, setAddonLimitHit] = useState(false);
   const [addonBusy, setAddonBusy] = useState(false);
   const [addonDone, setAddonDone] = useState(false);
@@ -2305,8 +2337,9 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
               {t("Förhandsgranska")}
             </Link>
             <button type="button" data-tour="publish" onClick={() => setPublishOpen(true)} disabled={!site} className="hidden md:flex items-center gap-1.5 text-[13px] font-semibold bg-accent text-accent-ink px-3.5 py-2 rounded-lg disabled:opacity-60">
-              {site?.status === "live" && <span className="w-2 h-2 rounded-full bg-[#16A34A]" />}
-              {site?.status === "live" ? t("Publicerad") : t("Publicera")}
+              {site?.status === "live" && <span className={`w-2 h-2 rounded-full ${unpublished ? "bg-[#D97706]" : "bg-[#16A34A]"}`} />}
+              {unpublished ? t("Publicera ändringar") : site?.status === "live" ? t("Publicerad") : t("Publicera")}
+              <NewPin id="draft-publish-2026-12" show={publishPin.show} onDismiss={publishPin.dismiss} />
             </button>
               </>
             )}
@@ -2356,6 +2389,23 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
           </div>
         )}
         </div>
+
+        {unpublished && (
+          <div className="flex-shrink-0 bg-[#FEF3C7] border-b border-[#F3D98B] text-[#7C4A03] px-3.5 md:px-5 py-2 flex items-center gap-3 flex-wrap text-[13px]" role="status">
+            <span className="w-2 h-2 rounded-full bg-[#D97706] flex-shrink-0" />
+            <span className="font-semibold">{t("Du har ändringar som inte är publicerade än.")}</span>
+            <span className="hidden md:inline">{t("Besökarna ser fortfarande den förra versionen.")}</span>
+            {draftError && <span className="text-red-700">{draftError}</span>}
+            <span className="ml-auto flex items-center gap-2">
+              <button type="button" onClick={() => draftAction("discard")} disabled={!!draftBusy} className="font-semibold underline disabled:opacity-60">
+                {draftBusy === "discard" ? t("Kastar …") : t("Kasta ändringarna")}
+              </button>
+              <button type="button" data-tour="publish-changes" onClick={() => draftAction("publish")} disabled={!!draftBusy} className="font-semibold bg-[#7C4A03] text-white rounded-lg px-3.5 py-1.5 disabled:opacity-60">
+                {draftBusy === "publish" ? t("Publicerar …") : t("Publicera ändringar")}
+              </button>
+            </span>
+          </div>
+        )}
 
         <div className="flex-1 min-h-0 relative">
           {loadError && (
@@ -2528,6 +2578,9 @@ export default function EditorView({ demo = false }: { demo?: boolean }) {
             <PublishModal
               siteId={site.id}
               status={site.status}
+              publishMode={site.publish_mode === "draft" ? "draft" : "direct"}
+              hasUnpublished={unpublished}
+              onPublishMode={(m, live) => setSite((prev) => (prev ? { ...prev, publish_mode: m, live_content: live } : prev))}
               onStatus={(st) => setSite((prev) => (prev ? { ...prev, status: st } : prev))}
               onAddress={(a) => setSite((prev) => (prev ? { ...prev, custom_domain: a.custom_domain, custom_domain_status: a.status, ...(a.slug ? { slug: a.slug } : {}) } : prev))}
               onClose={() => setPublishOpen(false)}

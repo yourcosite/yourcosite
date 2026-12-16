@@ -1,3 +1,4 @@
+import { publicContentOf } from "@/lib/publicContent";
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSiteNewsArticles } from "@/lib/newsArticles";
@@ -37,7 +38,9 @@ export async function findPublicSite(by: { slug?: string; host?: string }): Prom
     else if (/\.yourcosite\.com$/i.test(by.host.replace(/:\d+$/, ""))) return { state: "none" };
     else q = q.ilike("custom_domain", normalizeHost(by.host).replace(/[%_]/g, ""));
   } else return { state: "none" };
-  const { data } = await q.maybeSingle();
+  const { data: row } = await q.maybeSingle();
+  // I utkastläget ser besökarna senast publicerade versionen, inte arbetskopian.
+  const data = row ? { ...row, content: publicContentOf(row) } : row;
   if (!data || !isValidSiteContent(data.content)) return { state: "none" };
   // Har sajten en aktiv egen domän visas den bara där, inte på subdomänen.
   if (by.host && platformSubdomain(by.host) && data.custom_domain && data.custom_domain_status === "active") return { state: "none" };

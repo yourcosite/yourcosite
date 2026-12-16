@@ -17,12 +17,18 @@ type DomainInfo = {
 export default function PublishModal({
   siteId,
   status,
+  publishMode,
+  hasUnpublished,
+  onPublishMode,
   onStatus,
   onAddress,
   onClose,
 }: {
   siteId: string;
   status: "draft" | "live" | "pausad";
+  publishMode: "direct" | "draft";
+  hasUnpublished: boolean;
+  onPublishMode: (mode: "direct" | "draft", live: unknown) => void;
   onStatus: (s: "draft" | "live") => void;
   // Meddelar redigeraren när den egna domänen eller gratisadressen ändras, så att toppfältet stämmer.
   onAddress?: (a: { custom_domain: string | null; slug: string | null; status: string | null }) => void;
@@ -98,6 +104,27 @@ export default function PublishModal({
     setBusy("");
   };
 
+  const [modeBusy, setModeBusy] = useState(false);
+  const changeMode = async (mode: "direct" | "draft") => {
+    if (mode === publishMode) return;
+    if (mode === "direct" && hasUnpublished && !window.confirm(t("Alla ändringar du har gjort i utkastet publiceras nu. Fortsätta?"))) return;
+    setModeBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/sites/publish-changes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ siteId, action: "mode", mode }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) setError(d.error || t("Något gick fel."));
+      else onPublishMode(mode, d.live_content ?? null);
+    } catch {
+      setError(t("Något gick fel."));
+    }
+    setModeBusy(false);
+  };
+
   const connect = async () => {
     setBusy("domain");
     setError("");
@@ -152,7 +179,11 @@ export default function PublishModal({
         ) : (
           <>
             <div className="font-semibold text-[18px] mb-1.5">{t("Din sajt är publicerad")}</div>
-            <p className="text-[13px] text-ink-dim mb-4">{t("Alla ändringar du gör från och med nu syns direkt på din publicerade sajt. Du behöver inte publicera igen.")}</p>
+            <p className="text-[13px] text-ink-dim mb-4">
+              {publishMode === "draft"
+                ? t("Dina ändringar syns bara för dig tills du publicerar dem. Tryck på Publicera ändringar när du är nöjd.")
+                : t("Alla ändringar du gör från och med nu syns direkt på din publicerade sajt. Du behöver inte publicera igen.")}
+            </p>
             {publicUrl && (
               <div className="mb-5">
                 <div className="text-[12px] text-ink-dim uppercase tracking-wide mb-1">{t("Adress")}</div>
@@ -164,6 +195,24 @@ export default function PublishModal({
                 </div>
               </div>
             )}
+
+            <div className="mb-5">
+              <div className="text-[12px] text-ink-dim uppercase tracking-wide mb-1.5">{t("Så publiceras ändringar")}</div>
+              <div className="grid gap-2">
+                {([
+                  ["draft", t("Utkast först"), t("Ändringar syns inte för besökarna förrän du trycker Publicera ändringar. Bra när du bygger om eller testar.")],
+                  ["direct", t("Publicera direkt"), t("Varje ändring syns på sajten med en gång.")],
+                ] as const).map(([m, title, text]) => (
+                  <label key={m} className={`flex items-start gap-2.5 border rounded-xl px-3.5 py-2.5 cursor-pointer ${publishMode === m ? "border-ink bg-bg" : "border-line"}`}>
+                    <input type="radio" name="publish-mode" checked={publishMode === m} disabled={modeBusy} onChange={() => changeMode(m)} className="mt-1" />
+                    <span>
+                      <span className="block font-semibold text-[14px]">{title}</span>
+                      <span className="block text-[12.5px] text-ink-dim">{text}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
 
             <label className="flex items-start gap-2.5 mb-5 cursor-pointer">
               <input type="checkbox" checked={showcase} onChange={(e) => toggleShowcase(e.target.checked)} className="mt-1" />

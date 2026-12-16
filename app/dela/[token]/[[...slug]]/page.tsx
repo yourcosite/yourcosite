@@ -47,7 +47,7 @@ export default async function SharedPreview({
   return (
     <div>
       <div className="bg-[#17171A] text-white text-[12.5px] text-center px-4 py-2">
-        Delad förhandsvisning av {site.name}. Sajten är inte publicerad ännu och ingenting kan ändras här. Bokningar som görs är riktiga och sparas hos ägaren.
+        Delad förhandsvisning av {site.name}. Det här är den senaste arbetskopian, som kan skilja sig från den publicerade sajten. Ingenting kan ändras här. Bokningar som görs är riktiga och sparas hos ägaren.
       </div>
       {/* siteId skickas medvetet inte med: ett testinskick i kontaktformuläret ska inte sparas hos kunden. */}
       <SitePreview
