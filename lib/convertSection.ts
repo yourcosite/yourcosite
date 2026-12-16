@@ -5,7 +5,7 @@
 
 type Sec = Record<string, any>;
 
-export const CONVERTIBLE_TYPES = ["hero", "about", "grid", "testimonials", "cta", "faq", "toggle", "gallery", "image"];
+export const CONVERTIBLE_TYPES = ["hero", "about", "grid", "testimonials", "cta", "faq", "toggle", "gallery", "image", "mosaic"];
 
 const TEXT_KEYS = ["title", "body", "name", "question", "answer", "quote", "author", "caption"];
 function textOf(items: unknown): Sec[] {
@@ -40,7 +40,7 @@ export function convertSection(old: Sec, type: string, layout: string): Sec | nu
     body = (carry.items as Sec[]).map((i) => [i.title || i.name || i.question, i.body || i.answer || i.quote].filter(Boolean).join(": ")).filter(Boolean).join("\n\n").slice(0, 1500);
   }
   const imageUrl: string | undefined =
-    old.imageUrl || (Array.isArray(old.items) ? old.items.find((i: Sec) => i?.imageUrl)?.imageUrl : undefined);
+    old.imageUrl || (Array.isArray(old.imageUrls) ? old.imageUrls[0] : undefined) || (Array.isArray(old.items) ? old.items.find((i: Sec) => i?.imageUrl)?.imageUrl : undefined);
   const base: Sec = { id: old.id, type, layout };
   if (Object.keys(carry).length) base.carry = carry;
   for (const k of KEEP) if (old[k] !== undefined) base[k] = old[k];
@@ -81,6 +81,16 @@ export function convertSection(old: Sec, type: string, layout: string): Sec | nu
         ? src.map((i: Sec) => ({ title: i.title || i.question || i.name, body: i.body || i.answer || "Skriv texten här.", ...(i.imageUrl ? { imageUrl: i.imageUrl } : {}) }))
         : [1, 2, 3].map(() => ({ title: title || "Rubrik", body: body || "Skriv texten här." }));
       return { ...base, heading: title || "Läs mer", ...(old.intro ? { intro: old.intro } : {}), items };
+    }
+    case "mosaic": {
+      // Egna foton tas med från tidigare sektion; saknas de används sajtens foton.
+      const urls: string[] = [
+        ...(Array.isArray(old.imageUrls) ? old.imageUrls : []),
+        ...(Array.isArray(old.items) ? old.items.map((i: Sec) => i?.imageUrl) : []),
+        old.imageUrl,
+      ].filter((u): u is string => typeof u === "string" && !!u);
+      const uniq = Array.from(new Set(urls)).slice(0, 24);
+      return { ...base, heading: title || "Ur vår vardag", ...(body ? { body: body.slice(0, 400) } : {}), ...(cta ?? {}), ...(uniq.length ? { imageUrls: uniq } : {}) };
     }
     case "gallery": {
       const src: Sec[] = Array.isArray(old.items) ? old.items.filter((i: Sec) => i?.imageUrl) : [];
