@@ -570,6 +570,31 @@ export interface NewsListSection {
   bgColor?: string;
 }
 
+export type MosaicLayout = "wall" | "glass" | "side";
+export const MOSAIC_LAYOUTS: MosaicLayout[] = ["wall", "glass", "side"];
+
+// Egen sektion med rörlig fotomosaik: kolumner av foton som glider långsamt.
+// "wall" = rubrik och text ovanför en bred mosaik, "glass" = mosaik i hela
+// bredden med ett glaskort ovanpå, "side" = text bredvid mosaiken. Bilderna
+// hämtas från sajtens egna foton (samma pool som hero "mosaic"); imageUrls
+// används först om de finns. Rubrik och text är valfria.
+export interface MosaicSection {
+  id: string;
+  type: "mosaic";
+  layout: MosaicLayout;
+  heading?: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaLink?: string;
+  ctaNewTab?: boolean;
+  ctaColor?: string;
+  // Valfria egna foton (sätts i kod, aldrig av AI:n). Saknas de används
+  // sajtens övriga foton.
+  imageUrls?: string[];
+  // Se HeroSection.bgColor — samma princip.
+  bgColor?: string;
+}
+
 // Bokningssektion: visar sajtens bokningsbara paket och lediga tider så att
 // besökaren kan boka direkt på sidan. Själva paketen, tiderna och
 // bokningarna hanteras av kunden på /bokningar i panelen (tabellerna
@@ -714,6 +739,7 @@ export type Section = (
   | EmbedSection
   | MenuSection
   | FixturesSection
+  | MosaicSection
 ) &
   SectionExtras;
 
@@ -847,6 +873,7 @@ const VALID_SECTION_TYPES = [
   "embed",
   "menu",
   "fixtures",
+  "mosaic",
 ];
 
 // Samma sidkoll som isValidSiteContent gör per sida, brytes ut för sig så

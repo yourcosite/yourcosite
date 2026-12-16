@@ -178,6 +178,11 @@ export function buildDemoContent(): SiteContent {
             heading: "Så jobbar vi",
             body: "Vi lyssnar först. Sedan klipper vi, och vi säger till om något inte går att göra så som du tänkt. Ingen ska gå härifrån med en frisyr han inte är nöjd med.",
           },
+          {
+            id: "t-mosaic", type: "mosaic", layout: "wall",
+            heading: "Ett litet urval från stolarna",
+            body: "Skägg, skinfade och klassiska snitt. Det här är vad som händer hos oss en vanlig vecka.",
+          },
         ],
       },
       {

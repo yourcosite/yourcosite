@@ -2339,6 +2339,7 @@ export function siteImagePool(content: SiteContent): string[] {
     for (const s of page.sections as any[]) {
       add(s.imageUrl);
       (s.collageImageUrls || []).forEach(add);
+      (s.imageUrls || []).forEach(add);
       for (const key of ["items", "testimonials", "quotes"]) {
         if (Array.isArray(s[key])) s[key].forEach((it: any) => add(it?.imageUrl));
       }
@@ -3572,6 +3573,8 @@ function sectionLabel(section: Section, te: ReturnType<typeof useT>): string {
       return h ? te("flödessektionen “{h}”", { h }) : te("flödessektionen");
     case "newsList":
       return te("nyhetssektionen “{h}”", { h });
+    case "mosaic":
+      return te("fotomosaiken");
     case "booking":
       return te("bokningssektionen “{h}”", { h });
     case "fixtures":
@@ -7907,6 +7910,86 @@ function SectionBlockInner({
           {headingEl("text-center")}
           {bodyEl("mb-7 text-center")}
           {flow}
+        </div>
+      );
+    }
+
+    case "mosaic": {
+      const layout = section.layout || "wall";
+      const wall = Array.from(new Set([...(section.imageUrls || []), ...(siteImages || [])].filter(Boolean) as string[]));
+      const darkArt = artBackground("dark", accent, secondary);
+      const hasText = !!(section.heading || section.body || section.ctaLabel);
+      const textBlock = (cls: string, headCls: string, bodyCls: string, white: boolean) => (
+        <div className={cls}>
+          {(section.heading || editable) && (
+            <Field
+              editable={editable}
+              as="h2"
+              className={headCls}
+              selected={selectedFieldKey === fieldSel("heading", section.heading ?? "", "rubriken")?.key}
+              onSelect={() => { const s = fieldSel("heading", section.heading ?? "", "rubriken"); s && onSelectField?.(s); }}
+            >
+              {section.heading}
+            </Field>
+          )}
+          {(section.body || editable) && (
+            <Field
+              editable={editable}
+              as="p"
+              className={bodyCls}
+              style={white ? undefined : { color: palette.textDim }}
+              selected={selectedFieldKey === fieldSel("body", section.body ?? "", "brödtexten")?.key}
+              onSelect={() => { const s = fieldSel("body", section.body ?? "", "brödtexten"); s && onSelectField?.(s); }}
+            >
+              {section.body}
+            </Field>
+          )}
+          {section.ctaLabel && (
+            <FieldBadge
+              editable={editable}
+              selected={selectedFieldKey === fieldSel("ctaLabel", section.ctaLabel, "knapptexten")?.key}
+              onSelect={() => { const s = fieldSel("ctaLabel", section.ctaLabel!, "knapptexten"); s && onSelectField?.(s); }}
+            >
+              <CtaPill accent={accent} link={section.ctaLink} newTab={section.ctaNewTab} basePath={basePath} onNavigate={onNavigate} shape={buttonShape} colorOverride={section.ctaColor} textColor={white ? "#FFFFFF" : palette.text}>
+                {section.ctaLabel}
+              </CtaPill>
+            </FieldBadge>
+          )}
+        </div>
+      );
+
+      if (layout === "glass") {
+        return (
+          <div className="relative overflow-hidden flex items-center justify-center px-6 py-16 @3xl:py-24 min-h-[380px] @3xl:min-h-[480px]" style={{ background: "#17171A" }}>
+            <PhotoMosaic urls={wall} cols={5} art={darkArt} gap={10} tileRadius={8} speed={90} className="absolute inset-0" />
+            {hasText && (
+              <>
+                <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(12,12,14,0.5)" }} />
+                <div
+                  className="relative text-center text-white rounded-2xl px-7 @3xl:px-12 py-9 @3xl:py-11 max-w-[560px] w-full"
+                  style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.28)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "0 20px 60px rgba(0,0,0,0.35)" }}
+                >
+                  {textBlock("", "font-heading text-[length:calc(27px*var(--ycs-ts,1))] @3xl:text-[length:calc(34px*var(--ycs-ts,1))] leading-tight mb-3", "text-[15px] leading-relaxed mb-6 opacity-90", true)}
+                </div>
+              </>
+            )}
+          </div>
+        );
+      }
+
+      if (layout === "side") {
+        return (
+          <div className="grid @3xl:grid-cols-[1fr_1.1fr] items-center" style={{ background: sectionBg }}>
+            {textBlock("flex flex-col justify-center items-start px-8 @3xl:px-14 py-10 @3xl:py-14", "font-heading leading-[1.1] mb-4 text-[length:calc(28px*var(--ycs-ts,1))] @3xl:text-[length:calc(38px*var(--ycs-ts,1))]", "leading-relaxed mb-6 max-w-[460px] text-[15px]", false)}
+            <PhotoMosaic urls={wall} art={art} fade className="h-[300px] @3xl:h-[460px]" />
+          </div>
+        );
+      }
+
+      return (
+        <div className="px-6 @3xl:px-10 pt-12 @3xl:pt-16 pb-2" style={{ background: sectionBg }}>
+          {hasText && textBlock("max-w-[640px] mx-auto text-center flex flex-col items-center mb-6", "font-heading text-[length:calc(27px*var(--ycs-ts,1))] @3xl:text-[length:calc(34px*var(--ycs-ts,1))] leading-tight mb-3", "text-[15px] leading-relaxed mb-6", false)}
+          <PhotoMosaic urls={wall} cols={5} art={art} fade gap={10} tileRadius={8} speed={90} className="h-[300px] @3xl:h-[420px] max-w-[1100px] mx-auto" />
         </div>
       );
     }

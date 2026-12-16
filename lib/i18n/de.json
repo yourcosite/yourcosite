@@ -3446,5 +3446,15 @@
   "Varje ändring syns på sajten med en gång.": "Jede Änderung erscheint sofort auf der Website.",
   "Sajten publiceras direkt, det finns inget utkast.": "Die Website wird sofort veröffentlicht, es gibt keinen Entwurf.",
   "Sajten är inte publicerad än.": "Die Website ist noch nicht veröffentlicht.",
-  "Det finns ingen publicerad version att gå tillbaka till.": "Es gibt keine veröffentlichte Version, zu der zurückgekehrt werden kann."
+  "Det finns ingen publicerad version att gå tillbaka till.": "Es gibt keine veröffentlichte Version, zu der zurückgekehrt werden kann.",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: en egen sektion med rörlig fotomosaik, som också finns i toppen och som avslut, samt flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Layout mit einem Klick wechseln: Hoch- oder Querformat, mit oder ohne Text, und Bildunterschriften. Neu: ein eigener Abschnitt mit bewegter Fotomosaik, die es auch oben und als Abschluss gibt, sowie Tabs mit Bild für Leistungen. Passt der Inhalt nicht, schlägt das System eine bessere Vorlage vor.",
+  "Fotomosaik": "Fotomosaik",
+  "Bred mosaik med text ovanför": "Breite Mosaik mit Text darüber",
+  "Mosaik med glaskort": "Mosaik mit Glaskarte",
+  "Text bredvid mosaik": "Text neben der Mosaik",
+  "fotomosaiken": "die Fotomosaik",
+  "Fotomosaik som egen sektion": "Fotomosaik als eigener Abschnitt",
+  "Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik.": "Platziere eine bewegte Wand aus deinen Fotos, wo du willst, mit oder ohne Überschrift und Text. Du findest sie unter Vorlagen als Fotomosaik.",
+  "Lägg till en fotomosaik med glaskort på startsidan": "Füge der Startseite eine Fotomosaik mit Glaskarte hinzu",
+  "Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd.": "Unter Vorlagen gibt es jetzt Fotomosaik: eine bewegte Wand aus deinen Fotos, die du überall auf der Seite platzieren kannst. Wähle ein Layout und drücke Verwenden."
 }

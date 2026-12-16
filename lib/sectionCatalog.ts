@@ -99,6 +99,7 @@ export const SECTION_CATALOG: CatalogType[] = [
   },
   { type: "menu", name: msg("Meny"), layouts: [L("classic", msg("Klassisk")), L("elegant", msg("Elegant")), L("cards", msg("Kort")), L("tabs", msg("Flikar"))] },
   { type: "contactForm", name: msg("Kontaktformulär"), layouts: [L("centered", msg("Centrerad")), L("split-map", msg("Formulär och karta"))] },
+  { type: "mosaic", name: msg("Fotomosaik"), layouts: [L("wall", msg("Bred mosaik med text ovanför")), L("glass", msg("Mosaik med glaskort")), L("side", msg("Text bredvid mosaik"))] },
   { type: "fixtures", name: msg("Matcher och resultat"), layouts: [L("list", msg("Lista")), L("cards", msg("Kort"))] },
 ];
 
@@ -110,6 +111,10 @@ export function sampleContent(type: string, layout: string): SiteContent | null 
   let section: Section | undefined = demo.pages.flatMap((p) => p.sections).find((s) => s.type === type);
   if (!section && type === "image") {
     section = { id: "gallery-sample", type: "image", layout: "plain", imageUrl: "/images/salong-herr.jpg" } as Section;
+  }
+  if (type === "mosaic") {
+    const imgs = ["herr", "herrklipp", "sax", "verktyg", "herrtvatt", "spegel", "plattang", "klipp"].map((n) => `/images/salong-${n}.jpg`);
+    section = { id: "gallery-sample", type: "mosaic", layout: "wall", heading: "Ett litet urval från stolarna", body: "Skägg, skinfade och klassiska snitt.", imageUrls: imgs } as Section;
   }
   if (!section && type === "toggle") {
     const faq = demo.pages.flatMap((p) => p.sections).find((s) => s.type === "faq") as any;

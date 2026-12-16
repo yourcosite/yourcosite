@@ -3446,5 +3446,15 @@
   "Varje ändring syns på sajten med en gång.": "Hver ændring vises på sitet med det samme.",
   "Sajten publiceras direkt, det finns inget utkast.": "Sitet udgives med det samme, der er ingen kladde.",
   "Sajten är inte publicerad än.": "Sitet er ikke udgivet endnu.",
-  "Det finns ingen publicerad version att gå tillbaka till.": "Der er ingen udgivet version at gå tilbage til."
+  "Det finns ingen publicerad version att gå tillbaka till.": "Der er ingen udgivet version at gå tilbage til.",
+  "Byt layout med ett klick: stående eller liggande bilder, med eller utan text, och bildtexter. Nytt: en egen sektion med rörlig fotomosaik, som också finns i toppen och som avslut, samt flikar med bild för tjänster. Passar innehållet inte föreslår systemet en bättre mall.": "Skift layout med et klik: stående eller liggende billeder, med eller uden tekst, og billedtekster. Nyt: en selvstændig sektion med bevægelig fotomosaik, som også findes øverst og som afslutning, samt faner med billede til ydelser. Passer indholdet ikke, foreslår systemet en bedre skabelon.",
+  "Fotomosaik": "Fotomosaik",
+  "Bred mosaik med text ovanför": "Bred mosaik med tekst ovenover",
+  "Mosaik med glaskort": "Mosaik med glaskort",
+  "Text bredvid mosaik": "Tekst ved siden af mosaik",
+  "fotomosaiken": "fotomosaikken",
+  "Fotomosaik som egen sektion": "Fotomosaik som egen sektion",
+  "Lägg en rörlig vägg av dina foton var du vill på sidan, med eller utan rubrik och text. Du hittar den under Mallar som Fotomosaik.": "Læg en bevægelig væg af dine fotos, hvor du vil på siden, med eller uden overskrift og tekst. Du finder den under Skabeloner som Fotomosaik.",
+  "Lägg till en fotomosaik med glaskort på startsidan": "Tilføj en fotomosaik med glaskort på forsiden",
+  "Under Mallar finns nu Fotomosaik: en rörlig vägg av dina foton som du kan lägga var som helst på sidan. Välj en layout och tryck Använd.": "Under Skabeloner findes nu Fotomosaik: en bevægelig væg af dine fotos, som du kan placere hvor som helst på siden. Vælg et layout og tryk Brug."
 }
