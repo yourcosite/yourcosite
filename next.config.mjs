@@ -35,8 +35,29 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 
+// Strikt Content-Security-Policy för appens inloggade delar (inte kundsajterna,
+// som får ha egna spårningskoder). Körs i RAPPORTLÄGE: ingenting blockeras, men
+// överträdelser loggas via /api/csp-report så policyn kan finslipas innan den
+// görs tvingande. Inline-skript tillåts tills nonces införs.
+const appCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://js.stripe.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  `connect-src 'self' ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""} https://api.stripe.com`,
+  "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "report-uri /api/csp-report",
+].join("; ");
+const appPrefixes = ["admin", "dashboard", "redigera", "sidor", "bokningar", "installningar", "fakturering", "support", "nyheter", "forbattra", "bygger", "forslag", "webbplats"];
+
 nextConfig.headers = async () => [
   { source: "/:path*", headers: securityHeaders },
+  ...appPrefixes.map((p) => ({ source: `/${p}/:path*`, headers: [{ key: "Content-Security-Policy-Report-Only", value: appCsp }] })),
   // Inloggade delar och adminportalen ska aldrig hamna i sökmotorer.
   ...["admin", "dashboard", "redigera", "sidor", "bokningar", "installningar", "fakturering", "avboka", "support"].map((p) => ({
     source: `/${p}/:path*`,

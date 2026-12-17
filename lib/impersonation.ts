@@ -1,3 +1,4 @@
+import { signingSecret } from "@/lib/signingSecret";
 import { createHmac, timingSafeEqual } from "crypto";
 
 // "Logga in som kund" byter ut adminens session mot kundens. För att kunna
@@ -13,7 +14,7 @@ export const IMPERSONATION_RT_COOKIE = "ycs_imp_rt";
 export const IMPERSONATION_MAX_AGE = 60 * 60 * 8; // 8 timmar
 
 function secret(): string {
-  return process.env.SUPABASE_SERVICE_ROLE_KEY || "dev-secret";
+  return signingSecret();
 }
 
 function sign(payload: string): string {

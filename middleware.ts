@@ -140,7 +140,7 @@ export async function middleware(request: NextRequest) {
   // Personal som "loggat in som kund" (signerad kaka) behöver inte kundens kod.
   const impersonated = !!user && hasVerifiedFactor(user) && aal !== "aal2" && (await impersonatingCustomer(request.cookies.get("ycs_imp")?.value, user.id));
   const mfaPending = !!user && hasVerifiedFactor(user) && aal !== "aal2" && !impersonated;
-  const MFA_OPEN_API = ["/api/public/", "/api/analytics/", "/api/auth/", "/api/log-error", "/api/cron/", "/api/kalender/"];
+  const MFA_OPEN_API = ["/api/public/", "/api/analytics/", "/api/auth/", "/api/log-error", "/api/csp-report", "/api/cron/", "/api/kalender/"];
   if (mfaPending && path.startsWith("/api/") && !MFA_OPEN_API.some((p) => path.startsWith(p))) {
     return NextResponse.json({ error: "Verifiera med din tvåstegskod först." }, { status: 401 });
   }
