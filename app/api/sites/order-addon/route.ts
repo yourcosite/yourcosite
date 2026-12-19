@@ -5,7 +5,7 @@ import { getCurrentPublishedSite } from "@/lib/supabase/currentSite";
 import { rateLimited } from "@/lib/rateLimit";
 import { sendEmail, escapeHtml } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { withErrorLog } from "@/lib/errorLog";
+import { withErrorLog, logError } from "@/lib/errorLog";
 import { autoActivateAddon, buyLanguage } from "@/lib/stripeAddons";
 import { brandedEmail } from "@/lib/emailBrand";
 import { buildOrderEmail } from "@/lib/orderEmails";
@@ -71,6 +71,8 @@ async function POST_handler(request: Request) {
     : ({ mode: "manual" } as const);
   if (auto.mode === "failed") {
     console.error("[order-addon] automatiskt köp misslyckades", kind, user.id, auto.error);
+    // Syns i /admin/fel (och som larmmejl), så vi ser orsaken när en kund nekas.
+    await logError({ source: "server", message: `Tilläggsköp misslyckades (${kind}): ${auto.error}`, userId: user.id, context: "order-addon" }).catch(() => {});
     return NextResponse.json({ error: t("Betalningen gick inte igenom. Kontrollera ditt kort under Fakturering och försök igen.") }, { status: 402 });
   }
   const lines = [
