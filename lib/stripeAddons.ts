@@ -105,10 +105,28 @@ export async function syncSubscriptionAddons(admin: Admin, userId: string): Prom
   }
 }
 
+async function defaultPaymentMethod(stripe: Stripe, customerId: string, subscriptionId: string | null): Promise<string | null> {
+  try {
+    if (subscriptionId) {
+      const sub = await stripe.subscriptions.retrieve(subscriptionId);
+      const spm = sub.default_payment_method;
+      if (spm) return typeof spm === "string" ? spm : spm.id;
+    }
+    const cust = await stripe.customers.retrieve(customerId);
+    if (!("deleted" in cust && cust.deleted)) {
+      const cpm = (cust as Stripe.Customer).invoice_settings?.default_payment_method;
+      if (cpm) return typeof cpm === "string" ? cpm : cpm.id;
+    }
+  } catch (e) {
+    console.error("[stripeAddons] kunde inte hämta betalmetod", e);
+  }
+  return null;
+}
+
 // Engångsköp som dras direkt från kortet (50 extra ändringar). Fakturan
 // märks med metadata så att webhooken inte räknar ett misslyckat tilläggsköp
 // som att kundens prenumeration är försenad.
-async function chargeOnce(stripe: Stripe, customerId: string, kind: AddonKind, userId: string): Promise<{ ok: boolean; error?: string }> {
+async function chargeOnce(stripe: Stripe, customerId: string, subscriptionId: string | null, kind: AddonKind, userId: string): Promise<{ ok: boolean; error?: string }> {
   let invoiceId: string | null = null;
   try {
     const invoice = await stripe.invoices.create({
@@ -122,7 +140,11 @@ async function chargeOnce(stripe: Stripe, customerId: string, kind: AddonKind, u
     if (!invoiceId) throw new Error("Fakturan saknar id.");
     await stripe.invoiceItems.create({ customer: customerId, invoice: invoiceId, pricing: { price: await priceFor(stripe, kind) }, ...taxRates() });
     await stripe.invoices.finalizeInvoice(invoiceId);
-    const paid = await stripe.invoices.pay(invoiceId);
+    // Kortet sparas av Checkout på prenumerationen och är inte alltid kundens
+    // standardkort, så vi anger det uttryckligen. Annars kan en fristående
+    // faktura sakna betalmetod och dragningen misslyckas trots giltigt kort.
+    const pm = await defaultPaymentMethod(stripe, customerId, subscriptionId);
+    const paid = await stripe.invoices.pay(invoiceId, pm ? { payment_method: pm } : {});
     if (paid.status !== "paid") throw new Error("Betalningen gick inte igenom.");
     return { ok: true };
   } catch (e) {
@@ -145,7 +167,7 @@ export async function autoActivateAddon(admin: Admin, userId: string, email: str
   if (!p?.stripe_customer_id || !p.stripe_subscription_id || p.billing_exempt || p.billing_status !== "active") return { mode: "manual" };
 
   if (kind === "changes50") {
-    const paid = await chargeOnce(stripe, p.stripe_customer_id, "changes50", userId);
+    const paid = await chargeOnce(stripe, p.stripe_customer_id, p.stripe_subscription_id, "changes50", userId);
     if (!paid.ok) return { mode: "failed", error: paid.error || "Betalningen gick inte igenom." };
     const { error } = await admin.from("change_addons").insert({ owner_id: userId, month: monthKey(), amount: 50, ...(siteId ? { site_id: siteId } : {}) });
     if (error) {
