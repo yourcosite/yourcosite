@@ -178,4 +178,32 @@ export const SOCIAL_DRAFTS: SocialDraft[] = [
     imageUrl: "https://www.yourcosite.com/social/034-real-words.jpg",
     suggestedAt: "2026-12-20T17:30:00Z",
   },
+  {
+    inboxId: "041-mosaic",
+    caption:
+      "New in YourCoSite: a moving wall of your photos.\n\nPut a photo mosaic anywhere on your page, with or without a heading and text. Pick one of three layouts: a wide mosaic with text above, a mosaic with a glass card on top, or text beside the mosaic.\n\nYou find it under Templates and layouts in the editor, as Photo mosaic. Or just ask Millie. Shown here with a made up barbershop.\n\nTry it at yourcosite.com\n\n#website #smallbusiness #webdesign #nocode",
+    imageUrl: "https://www.yourcosite.com/social/041-mosaic.jpg",
+    suggestedAt: "2026-12-21T17:30:00Z",
+  },
+  {
+    inboxId: "042-draft",
+    caption:
+      "New in YourCoSite: change your site without publishing.\n\nChoose Draft first, and your changes stay between you and the editor. Visitors keep seeing the published version until you press Publish changes. Prefer everything live straight away? Choose Publish directly instead.\n\nPerfect for when you rebuild a page or want to try something out. You can read about it under What is new in the editor, shown here with a made up barbershop.\n\nTry it at yourcosite.com\n\n#website #smallbusiness #webdesign #nocode",
+    imageUrl: "https://www.yourcosite.com/social/042-draft.jpg",
+    suggestedAt: "2026-12-23T17:30:00Z",
+  },
+  {
+    inboxId: "043-faq",
+    caption:
+      "Answer questions before they are asked.\n\n1. Write down the three questions you get most often.\n2. Answer each one in a sentence or two, in plain words.\n3. Put them on your page in a short list, where people can open one at a time.\n\nVisitors find what they need without having to write to you, and you spend less time answering the same thing twice.\n\nShown here: a made up hair salon, built with YourCoSite, on desktop and on mobile.\n\nyourcosite.com\n\n#websitetips #smallbusiness #webdesign #customerservice",
+    imageUrl: "https://www.yourcosite.com/social/043-faq.jpg",
+    suggestedAt: "2026-12-26T17:30:00Z",
+  },
+  {
+    inboxId: "044-emms-treatments",
+    caption:
+      "Built with YourCoSite: Emm's massage in Borensberg.\n\nThe treatments page opens with a warm photo of oil, candles and stones, and leads straight on to the list of treatments. It looks just as calm on a phone as on a computer.\n\nTake a look at emmsmassage.se\n\nWant a site of your own? yourcosite.com\n\n#builtwithyourcosite #website #smallbusiness #madeinsweden",
+    imageUrl: "https://www.yourcosite.com/social/044-emms-treatments.jpg",
+    suggestedAt: "2026-12-27T17:30:00Z",
+  },
 ];
