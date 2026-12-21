@@ -109,4 +109,11 @@ export const SOCIAL_DRAFTS: SocialDraft[] = [
     imageUrl: "https://www.yourcosite.com/social/045-christmas.jpg",
     suggestedAt: "2026-12-24T17:30:00Z",
   },
+  {
+    inboxId: "046-carl-johan",
+    caption:
+      "Built with YourCoSite: Restaurang Carl-Johan at Bergs slussar by Göta Canal.\n\nA big photo of the dining room, a clear badge that says booking is open, and a menu that leads straight to dining, events, parties and catering. It works just as well on a phone as on a computer.\n\nTake a look at restaurangcarljohan.se\n\nWant a site of your own? yourcosite.com\n\n#builtwithyourcosite #website #smallbusiness #madeinsweden",
+    imageUrl: "https://www.yourcosite.com/social/046-carl-johan.jpg",
+    suggestedAt: "2026-12-28T17:30:00Z",
+  },
 ];
