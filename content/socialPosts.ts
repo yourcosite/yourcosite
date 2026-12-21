@@ -105,7 +105,7 @@ export const SOCIAL_DRAFTS: SocialDraft[] = [
   {
     inboxId: "045-christmas",
     caption:
-      "Merry Christmas from YourCoSite.\n\nThank you to everyone who has built a site with us this year. We wish you a calm and happy Christmas, and a good start to the new year.\n\nA candle from emmsmassage.se, a site built with YourCoSite.\n\nyourcosite.com\n\n#merrychristmas #smallbusiness #website #builtwithyourcosite",
+      "Merry Christmas from YourCoSite.\n\nThank you to everyone who has built a site with us this year. We wish you a calm and happy Christmas, and a good start to the new year.\n\nA few of the sites built with YourCoSite, from made up examples to real ones like emmsmassage.se and gotahotell.se.\n\nyourcosite.com\n\n#merrychristmas #smallbusiness #website #builtwithyourcosite",
     imageUrl: "https://www.yourcosite.com/social/045-christmas.jpg",
     suggestedAt: "2026-12-24T17:30:00Z",
   },
